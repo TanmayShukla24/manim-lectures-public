@@ -4,7 +4,14 @@
 # example: tools/run_render.sh phy552 lec5.py Lecture5 lecture5 "PHY552 Lecture 5: The electric multipole expansion" 6 -qm
 set -euo pipefail
 SERIES=$1; SCRIPT=$2; CLS=$3; NAME=$4; TITLE=$5; CHUNKS=${6:-8}; Q=${7:--qm}
-REPO=${REPO:-TanmayShukla24/manim-lectures}
+# RULE: always ask Tanmay "public or private?" before making a video or series, then set VISIBILITY.
+VISIBILITY=${VISIBILITY:?set VISIBILITY=public or VISIBILITY=private (ask Tanmay first)}
+case "$VISIBILITY" in
+  public)  DEFAULT_REPO=TanmayShukla24/manim-lectures-public;;
+  private) DEFAULT_REPO=TanmayShukla24/manim-lectures;;
+  *) echo "VISIBILITY must be public or private"; exit 1;;
+esac
+REPO=${REPO:-$DEFAULT_REPO}
 BASE=${VIDEO_ROOT:-/mnt/d/video lects}
 case "$SERIES" in
   phy552) DEST="$BASE/PHY552";;
