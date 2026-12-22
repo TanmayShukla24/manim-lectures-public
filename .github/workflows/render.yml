@@ -58,6 +58,7 @@ jobs:
         env:
           SCENES: ${{ matrix.chunk.scenes }}
           SRTOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.srt
+          DUCKOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.ducks.json
         run: |
           mkdir -p ../out
           manim ${{ inputs.quality }} --disable_caching -o part_${{ matrix.chunk.id }}.mp4 --media_dir ../media ${{ inputs.script }} ${{ inputs.cls }}
@@ -82,4 +83,5 @@ jobs:
           path: |
             ${{ inputs.name }}.mkv
             ${{ inputs.name }}.srt
+            ${{ inputs.name }}.ducks.json
           retention-days: 7
