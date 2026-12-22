@@ -1,0 +1,85 @@
+name: render-lecture
+on:
+  workflow_dispatch:
+    inputs:
+      script:   {description: "Script file in src/ (e.g. lec5.py)", required: true, default: "lec5.py"}
+      cls:      {description: "Scene class name (e.g. Lecture5)", required: true, default: "Lecture5"}
+      name:     {description: "Output file name without extension", required: true, default: "lecture5"}
+      title:    {description: "Video title metadata", required: true, default: "PHY552 Lecture 5: The electric multipole expansion"}
+      chunks:   {description: "Number of parallel chunks", required: true, default: "8"}
+      quality:  {description: "manim quality flag: -qm (720p30) or -ql (480p15 preview)", required: true, default: "-qm"}
+      kokoro:   {description: "Download Kokoro TTS model files (true/false)", required: true, default: "true"}
+      extra_pip: {description: "Extra pip packages, space separated (optional)", required: false, default: ""}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "matrix=$(python3 tools/plan.py '${{ inputs.script }}' '${{ inputs.chunks }}')" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2-dev libpango1.0-dev pkg-config python3-dev \
+            texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra texlive-science dvisvgm cm-super fonts-dejavu
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Python packages
+        run: pip install manim==0.22.1 kokoro-onnx soundfile scipy numpy pillow contourpy ${{ inputs.extra_pip }}
+      - name: Kokoro model files (cached)
+        id: kc
+        if: inputs.kokoro == 'true'
+        uses: actions/cache@v4
+        with:
+          path: src/kokoro.onnx
+          key: kokoro-model-v1
+      - name: Download Kokoro model
+        if: inputs.kokoro == 'true' && steps.kc.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o src/kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -L -o src/voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+      - name: Voices file
+        if: inputs.kokoro == 'true'
+        run: test -f src/voices.bin || curl -L -o src/voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+      - name: Render chunk ${{ matrix.chunk.id }} (scenes ${{ matrix.chunk.scenes }})
+        working-directory: src
+        env:
+          SCENES: ${{ matrix.chunk.scenes }}
+          SRTOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.srt
+        run: |
+          mkdir -p ../out
+          manim ${{ inputs.quality }} --disable_caching -o part_${{ matrix.chunk.id }}.mp4 --media_dir ../media ${{ inputs.script }} ${{ inputs.cls }}
+          cp "$(find ../media/videos -name 'part_${{ matrix.chunk.id }}.mp4' | head -1)" ../out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.chunk.id }}
+          path: out/
+          retention-days: 1
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: "part-*"}
+      - run: python3 tools/merge.py "${{ inputs.name }}" "${{ inputs.title }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.name }}
+          path: |
+            ${{ inputs.name }}.mkv
+            ${{ inputs.name }}.srt
+          retention-days: 7
