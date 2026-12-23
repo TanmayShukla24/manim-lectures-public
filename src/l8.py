@@ -36,8 +36,11 @@ class Lecture8(PH):
         p1 = pill("iron draws field lines in", BC, 5.4).move_to(P2(-3.2, 0.6))
         p2 = pill("a superconductor pushes them out", BC, 7.0).move_to(P2(-2.6, -0.7))
         p3 = pill("today: the far field", GLD, 4.6).move_to(P2(3.6, 0.9))
-        self.nar("Last time, iron drew field lines in, and a superconductor pushed them out. Today we study the magnetic field far from a current, and the dipole moment that controls it.",
-                 [FadeIn(h), FadeIn(p1), FadeIn(p2)],
+        kb = X(r"\mathbf{K}_b=\mathbf{M}\times\hat{\mathbf{n}}", 40).move_to(P2(-3.0, 2.0))
+        self.nar("Last time we described magnetized matter through its bound currents. Then we borrowed the methods of electrostatics to solve for the field. Iron drew field lines in, and a superconductor pushed them out. Today we study the magnetic field far from a current, and the dipole moment that controls it.",
+                 [FadeIn(h), FadeIn(kb)],
+                 still(),
+                 [FadeIn(p1), FadeIn(p2)],
                  FadeIn(p3))
 
     def sc01_nomono(self):
@@ -50,7 +53,7 @@ class Lecture8(PH):
         m2 = magnet(P2(-4.6, -0.5)).scale(0.62)
         m3 = magnet(P2(-2.2, -0.5)).scale(0.62)
         e1 = X(r"\nabla\cdot\mathbf{B}=0", 40).move_to(P2(3.2, 2.2))
-        e2 = X(r"\mathbf{A}=\frac{\mu_0}{4\pi}\sum_l\frac{1}{r^{l+1}}\oint r'^lP_l(\cos\gamma)\,d\mathbf{l}'", 28).move_to(P2(2.4, 0.7))
+        e2 = X(r"\mathbf{A}=\frac{\mu_0I}{4\pi}\sum_l\frac{1}{r^{l+1}}\oint r'^lP_l(\cos\gamma)\,d\mathbf{l}'", 28).move_to(P2(2.4, 0.7))
         e3 = X(r"l=0:\ \ \oint d\mathbf{l}'=0", 38).move_to(P2(3.2, -0.7))
         p4 = pill("the dipole is the leading term", GRNc, 5.8, 0.7, 24).move_to(P2(3.2, -2.1))
         self.nar("Magnetic charge has never been found, and the divergence of B is zero. Cut a magnet in half, and you get two smaller magnets, never a lone pole. So in the expansion of the vector potential, the monopole term is absent. The l equals zero term is the integral of dl prime around a closed loop, which vanishes. The dipole is therefore the leading term.",
@@ -81,7 +84,7 @@ class Lecture8(PH):
     def sc03_origin(self):
         h = ttl("Where magnetic moments come from")
         c = P2(-3.3, -0.2)
-        orb = Circle(radius=1.3, color=GREY_B, stroke_width=3).move_to(c)
+        orb = Ellipse(width=2.6, height=0.8, color=GREY_B, stroke_width=3).move_to(c)
         ch = chg(c + P2(1.3, 0), 1, 0.17)
         la = arr(c, c + P2(0, 1.8), GLD, 5, 0.22)
         ll = X(r"\mathbf{L}", 32, GLD).move_to(c + P2(0.4, 1.7))
@@ -144,6 +147,7 @@ class Lecture8(PH):
                     pill("a current loop has moment m = I A, along its normal", GLD, 10.4, 0.75, 24),
                     pill("far away its field has the same form as an electric dipole", PHI, 10.4, 0.75, 24),
                     pill("it feels torque m × B and energy −m · B", GRNc, 10.4, 0.75, 24)).arrange(DOWN, buff=0.35).move_to(P2(0, 0.3))
+        ps = with_icons(ps, ['nomono', 'loop', 'dipole', 'torque'])
         nx = pill("next: Ampère's law in media", GLD, 6.4, 0.75, 24).move_to(P2(0, -2.9))
         self.nar("Here is what to keep. There is no magnetic charge, so the dipole is the leading term. A current loop has moment I times area, along its normal. Far away, its field has the same form as an electric dipole. It feels a torque and has energy, just like the electric dipole. Next time we look at Ampère's law in media.",
                  FadeIn(h),

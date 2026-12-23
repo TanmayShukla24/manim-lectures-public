@@ -35,10 +35,12 @@ class Lecture3(PH):
         h = ttl("Last time")
         l1 = X(r"\nabla^2\Phi=-\frac{\rho}{\epsilon_0}\ \ \text{in}\ V", 40).move_to(P2(0, 1.5))
         l2 = X(r"G_D=\frac{1}{4\pi\epsilon_0|\mathbf{r}-\mathbf{r}'|}+F,\qquad G_D=0\ \text{on}\ S", 36).move_to(P2(0, 0.2))
-        p = pill("today: finding F without any hard mathematics", GLD, 8.2).move_to(P2(0, -1.6))
-        self.nar("Last time we met boundary value problems. The Dirichlet Green function is the Coulomb potential plus a correction F, chosen to vanish on the surface. Today we find F with a trick that needs almost no mathematics.",
+        p = pill("today: finding F without any hard mathematics", GLD, 8.2).move_to(P2(0, -2.4))
+        u = pill("unique: a guess that fits is the answer", GRNc, 7.6).move_to(P2(0, -1.1))
+        self.nar("Last time we met boundary value problems. The Dirichlet Green function is the Coulomb potential plus a correction F, chosen to vanish on the surface. We also proved the solution unique, so any guess that satisfies the conditions is the answer. Today we find F with a trick that needs almost no mathematics.",
                  [FadeIn(h), FadeIn(l1)],
                  FadeIn(l2),
+                 FadeIn(u),
                  FadeIn(p))
 
     def sc01_idea(self):
@@ -120,11 +122,11 @@ class Lecture3(PH):
         xl = Text("distance from the foot of the charge", font_size=22, color=GREY_B).next_to(ax, DOWN, buff=0.15)
         yl = Text("−σ", font_size=26, color=GREY_B).next_to(ax.get_y_axis(), UP, buff=0.1)
         e1 = X(r"\sigma=-\epsilon_0\frac{\partial\Phi}{\partial z}\Big|_{z=0}", 36).move_to(P2(3.4, 2.2))
-        e2 = X(r"\sigma=-\frac{q\,d{2\pi\left(\rho^2+d^2\right)^{3/2}}", 36).move_to(P2(3.4, 0.9))
+        e2 = X(r"\sigma=-\frac{q\,d}{2\pi\left(r^2+d^2\right)^{3/2}}", 36).move_to(P2(3.4, 0.9))
         t3 = tg("largest right under the charge, falling fast", P2(3.4, -0.2), GREY_B, 24, 5.4)
         e3 = X(r"\int\sigma\,dA=-q", 40).move_to(P2(3.4, -1.4))
         t4 = tg("the plate carries exactly the image charge", P2(3.4, -2.5), GRNc, 24, 5.4)
-        self.nar("Now we can read off the charge the plate carries. The surface charge density is minus epsilon zero times the normal derivative of the potential. Taking the derivative gives minus q d over two pi, times rho squared plus d squared to the three halves. It is largest right under the charge, and falls off quickly. Integrate over the whole plane, and the total is exactly minus q.",
+        self.nar("Now we can read off the charge on the plate, at distance r from the foot of the charge. The surface charge density is minus epsilon zero times the normal derivative of the potential. Taking the derivative gives minus q d over two pi, times r squared plus d squared to the three halves. It is largest right under the charge, and falls off quickly. Integrate over the whole plane, and the total is exactly minus q.",
                  FadeIn(h),
                  FadeIn(e1),
                  FadeIn(e2),
@@ -145,7 +147,7 @@ class Lecture3(PH):
         e1 = X(r"F=-\frac{q^2}{4\pi\epsilon_0(2d)^2}=-\frac{q^2}{16\pi\epsilon_0d^2}", 32).move_to(P2(3.4, 1.8))
         t2 = tg("toward the plate", P2(3.4, 0.9), GREY_B, 24, 5)
         e3 = X(r"W=-\frac{q^2}{16\pi\epsilon_0d}", 36).move_to(P2(3.4, -0.2))
-        t4 = tg("half of the energy of the pair, −q²/(8πε₀d)", P2(3.4, -1.2), GREY_B, 24, 5.6)
+        t4 = tg(r"half of the pair energy, $-\frac{q^2}{8\pi\epsilon_0d}$", P2(3.4, -1.2), GREY_B, 24, 5.6)
         half = Rectangle(width=5.4, height=2.6, color=GREY_D, stroke_width=0).set_fill(EC, 0.12).move_to(P2(cx, py + 1.3))
         t5 = tg("the field fills only the half above the plate", P2(3.4, -2.4), GLD, 24, 5.6)
         self.nar("The charge is attracted to its image. The force is Coulomb's law for charges q and minus q separated by two d, so it points toward the plate. The same force is exerted by the induced charge on the plate. The energy needed to bring the charge in from far away is half the energy of the pair. The reason is that the field fills only half of space, the half above the plate.",
@@ -198,8 +200,8 @@ class Lecture3(PH):
         yl = Text("|F|", font_size=26, color=GREY_B).next_to(ax.get_y_axis(), UP, buff=0.1)
         e1 = X(r"F=-\frac{q^2}{4\pi\epsilon_0}\frac{a\,y}{\left(y^2-a^2\right)^2}", 34).move_to(P2(3.4, 1.9))
         t2 = tg("grows without bound near the surface", P2(3.4, 0.7), GREY_B, 24, 5.4)
-        p3 = pill("neutral: add +aq/y at the centre", EC, 6.2, 0.75, 22).move_to(P2(3.2, -0.5))
-        p4 = pill("at potential V: add 4πε₀aV at centre", PHI, 6.2, 0.75, 22).move_to(P2(3.2, -1.7))
+        p3 = pill(r"neutral: add $+\frac{a}{y}q$ at the centre", EC, 6.2, 0.75, 22).move_to(P2(3.2, -0.5))
+        p4 = pill(r"at potential $V$: add $4\pi\epsilon_0aV$ at centre", PHI, 6.2, 0.75, 22).move_to(P2(3.2, -1.7))
         self.nar("The force on the charge is attractive, and has a simple closed form. It grows without bound as the charge approaches the surface, and falls like one over y cubed far away. If the sphere is isolated and neutral, add a second image, plus a q over y, at the centre. If it is held at potential V, add instead a charge four pi epsilon zero a V at the centre.",
                  [FadeIn(h), FadeIn(e1)],
                  [Create(ax), Create(g), FadeIn(xl), FadeIn(yl), FadeIn(t2)],
@@ -226,7 +228,7 @@ class Lecture3(PH):
             return f
 
         cs = contours(pot, [0.15, 0.3, 0.5, 0.8, 1.3, 2.2], (O[0] + 0.02, O[0] + 3.6), (O[1] + 0.02, O[1] + 2.6), col=PHI, w=2.5, n=150)
-        pl = pill("angle π/n needs 2n − 1 images", GLD, 5.6, 0.75, 24).move_to(P2(3.3, -2.3))
+        pl = pill(r"angle $\pi/n$ needs $2n-1$ images", GLD, 5.6, 0.75, 24).move_to(P2(3.3, -2.3))
         self.nar("Images also work for two planes meeting at a right angle. A charge q in the corner needs three images, not one. Reflect across the vertical plane to get minus q. Reflect across the horizontal plane to get another minus q. The charge diagonally opposite is plus q. Together they make the potential zero on both planes, and the equipotentials in the corner follow. The angle must be pi over an integer, otherwise the images land inside the region.",
                  [FadeIn(h), FadeIn(horiz), FadeIn(vert), FadeIn(shade)],
                  FadeIn(q0),
@@ -254,8 +256,9 @@ class Lecture3(PH):
         ps = VGroup(pill("replace the boundary by image charges outside the region", GLD, 10.4, 0.7, 24),
                     pill("the image potential must meet the boundary condition", EC, 10.4, 0.7, 24),
                     pill("plane: image −q at the mirror point", PHI, 10.4, 0.7, 24),
-                    pill("sphere: image q′ = −aq/y at a²/y", PHI, 10.4, 0.7, 24),
+                    pill(r"sphere: image $q'=-\frac{a}{y}q$ at $\frac{a^2}{y}$", PHI, 10.4, 0.7, 24),
                     pill("charge density, force and energy come from the real region only", GRNc, 10.4, 0.7, 24)).arrange(DOWN, buff=0.28).move_to(P2(0, 0.25))
+        ps = with_icons(ps, ['mirror', 'one', 'grounded', 'sphere', 'charge'])
         nx = pill("next: Laplace's equation and separation of variables", GLD, 9.0, 0.8, 24).move_to(P2(0, -3.0))
         self.nar("Here is what to keep. Replace the boundary by image charges outside the region. The image potential must meet the boundary condition, and uniqueness does the rest. For a plane the image is minus q at the mirror point. For a sphere it is minus a over y times q, at a squared over y. Charge density, force and energy all come from the real region only. Next time we handle problems where no image exists.",
                  FadeIn(h),

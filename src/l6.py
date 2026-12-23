@@ -23,8 +23,11 @@ class Lecture6(PH):
         e1 = X(r"U=-\mathbf{p}\cdot\mathbf{E}", 44).move_to(P2(-3.0, 0.8))
         p1 = pill("a dipole turns to line up with E", GLD, 6.0).move_to(P2(-3.0, -0.6))
         p2 = pill("today: matter is full of dipoles", PHI, 6.0).move_to(P2(3.6, 0.1))
-        self.nar("Last time we met the dipole, which turns to line up with an electric field. Today we ask what happens when matter, which is full of tiny dipoles, sits in a field.",
-                 [FadeIn(h), FadeIn(e1), FadeIn(p1)],
+        series = X(r"\Phi=\frac{Q}{4\pi\epsilon_0r}+\frac{\mathbf{p}\cdot\hat{\mathbf{r}}}{4\pi\epsilon_0r^2}+\cdots", 38).move_to(P2(0, 2.2))
+        self.nar("Last time we expanded the potential of any source into a series of moments. The total charge comes first, and the dipole moment comes next. A dipole in an external field turns to line up with it. Today we ask what happens when matter, which is full of tiny dipoles, sits in a field.",
+                 FadeIn(h),
+                 FadeIn(series),
+                 [FadeIn(e1), FadeIn(p1)],
                  FadeIn(p2))
 
     def sc01_molecules(self):
@@ -150,7 +153,7 @@ class Lecture6(PH):
             return x + al * a ** 3 * (3 * u[0] * u - x) / r ** 3
 
         sph = Circle(radius=a, color=GREY_B, stroke_width=4, fill_color=GREY_D, fill_opacity=0.3).move_to(c)
-        kt = X(r"\kappa=5", 30).move_to(c + P2(0, 0.0))
+        kt = X(r"\kappa=5\ \text{(example)}", 28).move_to(c + P2(0, 0.0))
         ua = VGroup(arr(P2(-6.3, 2.4), P2(-4.3, 2.4), EC, 5, 0.22), X(r"\mathbf{E}_0", 32).move_to(P2(-3.6, 2.4)))
         lines = VGroup()
         for y in np.linspace(-1.0, 1.0, 6):
@@ -176,6 +179,7 @@ class Lecture6(PH):
                     pill("bound charge appears on surfaces and inside the material", EC, 10.4, 0.75, 24),
                     pill("D = ε₀E + P has free charge as its only source", PHI, 10.4, 0.75, 24),
                     pill("a linear dielectric weakens E by κ and raises C by κ", GRNc, 10.4, 0.75, 24)).arrange(DOWN, buff=0.35).move_to(P2(0, 0.3))
+        ps = with_icons(ps, ['polar', 'bound', 'free', 'capacitor'])
         nx = pill("next: a magnetic field with no currents", GLD, 7.4, 0.75, 24).move_to(P2(0, -2.9))
         self.nar("Here is what to keep. Polarization is the dipole moment per unit volume. It produces bound charge on surfaces and inside the material. D equals epsilon zero E plus P, and only free charge sources it. A linear dielectric weakens the field by kappa, and raises capacitance by kappa. Next time we turn to magnetic fields.",
                  FadeIn(h),

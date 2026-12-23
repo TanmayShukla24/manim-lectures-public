@@ -91,7 +91,7 @@ class Lecture0(PH):
             rows.append(VGroup(ic, eq, lb))
         box = SurroundingRectangle(e4b, color=GLD, buff=0.1)
         self.nar("In the eighteen sixties, James Clerk Maxwell collected everything known about electricity and magnetism into four equations. The first says that electric charge is the source of electric field. The second says there are no magnetic charges, so magnetic field lines never begin or end. The third says a changing magnetic field makes a circulating electric field, which is how a generator works. The fourth says a current makes a circulating magnetic field. Maxwell added the second term himself, a changing electric field, and it turned out to predict light. Add one more rule, the Lorentz force, which says how fields push on charges, and you have all of classical electromagnetism.",
-                 Write(h), FadeIn(rows[0]), FadeIn(rows[1]), FadeIn(rows[2]), FadeIn(rows[3]), Create(box), FadeIn(rows[4]))
+                 Write(h), [FadeIn(rows[0][0]), FadeIn(rows[0][1]), FadeIn(rows[0][2])], [FadeIn(rows[1][0]), FadeIn(rows[1][1]), FadeIn(rows[1][2])], [FadeIn(rows[2][0]), FadeIn(rows[2][1]), FadeIn(rows[2][2])], [FadeIn(rows[3][0]), FadeIn(e4a), FadeIn(rows[3][2])], [FadeIn(e4b), Create(box)], [FadeIn(rows[4][0]), FadeIn(rows[4][1]), FadeIn(rows[4][2])])
 
     def sc03_hard(self):
         h1 = Text("four equations fit on one slide", font_size=30, color=GREY_B).shift(UP * 3.0)

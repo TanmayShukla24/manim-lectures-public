@@ -50,8 +50,10 @@ class Lecture4(PH):
         im = charge(c + DOWN * 2.0, -1, 0.18).set_opacity(0.6)
         p1 = pill("an image exists only for special shapes", GLD, 7.0).move_to(P2(3.0, 0.9))
         p2 = pill("today: a method for any simple boundary", PHI, 7.0).move_to(P2(3.0, -0.5))
-        self.nar("Last time we replaced a plate or a sphere by image charges. That works only for special geometries. Today we meet a method that handles any boundary built from simple shapes.",
+        mline = DashedLine(c + LEFT * 2.0 + DOWN * 0.7, c + RIGHT * 2.0 + DOWN * 0.7, color=GLD, stroke_width=4)
+        self.nar("Last time we replaced a plate or a sphere by image charges. Each image was placed so that the boundary condition came out right, and uniqueness did the rest. That works only for special geometries. Today we meet a method that handles any boundary built from simple shapes.",
                  [FadeIn(h), FadeIn(plate), FadeIn(qa), FadeIn(im)],
+                 Create(mline),
                  FadeIn(p1),
                  FadeIn(p2))
 
@@ -143,7 +145,7 @@ class Lecture4(PH):
 
         c1 = cmap(1)
         c2 = cmap(3)
-        c3 = cmap(41)
+        c3 = cmap(39)
         t1 = tg("1 term", P2(3.0, 2.0), GLD, 30, 4)
         t2 = tg("2 terms", P2(3.0, 2.0), GLD, 30, 4)
         t3 = tg("20 terms", P2(3.0, 2.0), GLD, 30, 4)
@@ -291,6 +293,7 @@ class Lecture4(PH):
                     pill("spheres: powers of r and Legendre polynomials", PHI, 10.4, 0.7, 24),
                     pill("cylinders: Bessel functions", GRNc, 10.4, 0.7, 24),
                     pill("orthogonality of each family gives the coefficients", GLD, 10.4, 0.7, 24)).arrange(DOWN, buff=0.28).move_to(P2(0, 0.25))
+        ps = with_icons(ps, ['region', 'sine', 'legendre', 'bessel', 'one'])
         nx = pill("next: what a distant observer sees, the multipole expansion", GLD, 10.4, 0.7, 24).move_to(P2(0, -3.0))
         self.nar("To summarise, choose coordinates in which the boundary is a constant surface. Planes lead to sines and exponentials. Spheres lead to powers of r and Legendre polynomials. Cylinders lead to Bessel functions. Orthogonality of each family gives the coefficients. Next time we ask what a distant observer sees, which is the multipole expansion.",
                  FadeIn(h),

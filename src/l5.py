@@ -34,8 +34,10 @@ class Lecture5(PH):
         e1 = X(r"\Phi\to\frac{3V}{2}\frac{a^2}{r^2}\cos\theta", 44).move_to(P2(-2.6, 0.9))
         p1 = pill("far from the shell, one term wins", GLD, 6.8).move_to(P2(-2.6, -0.5))
         p2 = pill("today: why, for any source", PHI, 5.6).move_to(P2(4.0, 0.2))
-        self.nar("Last time, the potential outside two hemispheres fell like one over r squared far away. Today we ask why, and the answer works for any source.",
-                 [FadeIn(h), FadeIn(e1)],
+        gen = X(r"\Phi=\sum_l\left(A_lr^l+\frac{B_l}{r^{l+1}}\right)P_l(\cos\theta)", 32).move_to(P2(-2.6, -2.0))
+        self.nar("Last time we solved Laplace's equation on spheres, using powers of r and Legendre polynomials. The potential outside two charged hemispheres fell like one over r squared far away. Only one term of the series was left that far out. Today we ask why, and the answer works for any source.",
+                 [FadeIn(h), FadeIn(gen)],
+                 FadeIn(e1),
                  FadeIn(p1),
                  FadeIn(p2))
 
@@ -92,9 +94,9 @@ class Lecture5(PH):
         g2 = ax.plot(lambda r: 1 / r ** 2, x_range=[1, 4, 0.02], color=EC, stroke_width=5)
         g3 = ax.plot(lambda r: 1 / r ** 3, x_range=[1, 4, 0.02], color=GRNc, stroke_width=5)
         xl = tg("distance r", P2(-3.4, -2.55), GREY_B, 22, 4)
-        l0 = pill("l = 0  monopole  1/r", GLD, 5.0, 0.65, 24).move_to(P2(3.2, 0.6))
-        l1 = pill("l = 1  dipole  1/r²", EC, 5.0, 0.65, 24).move_to(P2(3.2, -0.4))
-        l2 = pill("l = 2  quadrupole  1/r³", GRNc, 5.0, 0.65, 24).move_to(P2(3.2, -1.4))
+        l0 = pill(r"$l=0$ monopole $\sim\frac{1}{r}$", GLD, 5.0, 0.65, 24).move_to(P2(3.2, 0.6))
+        l1 = pill(r"$l=1$ dipole $\sim\frac{1}{r^2}$", EC, 5.0, 0.65, 24).move_to(P2(3.2, -0.4))
+        l2 = pill(r"$l=2$ quadrupole $\sim\frac{1}{r^3}$", GRNc, 5.0, 0.65, 24).move_to(P2(3.2, -1.4))
         p5 = pill("far away, the lowest nonzero term wins", PHI, 6.6, 0.65, 24).move_to(P2(3.2, -2.5))
         self.nar("Insert this series into the potential of a charge distribution. The l equals zero term falls like one over r, and is the monopole. The l equals one term falls like one over r squared, and is the dipole. The l equals two term falls like one over r cubed, and is the quadrupole. The farther we go, the fewer terms matter, and the lowest nonzero one wins.",
                  [FadeIn(h), FadeIn(e)],
@@ -130,7 +132,7 @@ class Lecture5(PH):
         qp = charge((c[0], c[1] + 0.4), 1, 0.14)
         qm = charge((c[0], c[1] - 0.4), -1, 0.14)
         e1 = X(r"\mathbf{E}=\frac{1}{4\pi\epsilon_0r^3}\left[3(\mathbf{p}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{p}\right]", 30).move_to(P2(3.2, 2.2))
-        t2 = pill("falls like 1/r³", GLD, 3.6, 0.6, 24).move_to(P2(3.2, 1.2))
+        t2 = pill(r"falls like $\frac{1}{r^3}$", GLD, 3.6, 0.6, 24).move_to(P2(3.2, 1.2))
         axp = c + UP * 1.9
         aa = arr(axp + DOWN * 0.5, axp + UP * 0.6, WHITE, 5, 0.2)
         e4 = X(r"\text{axis:}\ \ E=\frac{2p}{4\pi\epsilon_0r^3}", 32).move_to(P2(3.2, 0.0))
@@ -172,13 +174,13 @@ class Lecture5(PH):
         m1 = X(r"O", 30).move_to(O1 + UP * 0.55)
         m2 = X(r"O'", 30).move_to(O2 + DOWN * 0.5)
         d2 = Dot(O2, radius=0.1, color=WHITE)
-        pa = arr(O2, O1, GLD, 5, 0.22)
+        pa = arr(O1, O2, GLD, 5, 0.22)
         pl = X(r"\mathbf{a}", 30, GLD).move_to(O2 + 0.5 * (O1 - O2) + DOWN * 0.4 + RIGHT * 0.2)
         t2 = tg("a single charge at O has no dipole moment", P2(3.0, 1.9), GREY_B, 24, 5.8)
-        t3 = tg("seen from O′ it has the dipole moment q a", P2(3.0, 0.6), GREY_B, 24, 5.8)
+        t3 = tg("about O′ its dipole moment is −q a", P2(3.0, 0.6), GREY_B, 24, 5.8)
         e4 = X(r"\mathbf{p}'=\mathbf{p}-Q\,\mathbf{a}", 40).move_to(P2(3.0, -0.8))
         p1 = pill("a moment is origin independent only if all lower moments vanish", GLD, 10.6, 0.7, 24).move_to(P2(0, -2.8))
-        self.nar("One subtlety is that a multipole moment depends on the choice of origin. A single charge sitting at the origin has no dipole moment. Shift the origin away, and the same charge has a dipole moment equal to q times the displacement. The new moment is the old one minus Q times the shift. So the lowest nonzero moment is the one that does not depend on the origin.",
+        self.nar("One subtlety is that a multipole moment depends on the choice of origin. A single charge sitting at the origin has no dipole moment. Shift the origin away, by a displacement a, and the same charge now has a dipole moment of minus q times a. The new moment is the old one minus Q times the shift. So the lowest nonzero moment is the one that does not depend on the origin.",
                  [FadeIn(h)],
                  [FadeIn(q), FadeIn(m1), FadeIn(t2)],
                  [FadeIn(d2), FadeIn(m2), FadeIn(pa), FadeIn(pl), FadeIn(t3)],
@@ -207,8 +209,9 @@ class Lecture5(PH):
         h = ttl("What to keep")
         ps = VGroup(pill("far away, the potential is a sum of multipole terms", GLD, 10.6, 0.75, 24),
                     pill("monopole Q, dipole p, quadrupole tensor", EC, 10.6, 0.75, 24),
-                    pill("dipole: E falls like 1/r³, torque p × E, energy −p · E", PHI, 10.6, 0.75, 24),
+                    pill(r"dipole: $E\sim\frac{1}{r^3}$, torque $\mathbf{p}\times\mathbf{E}$, energy $-\mathbf{p}\cdot\mathbf{E}$", PHI, 10.6, 0.75, 24),
                     pill("the lowest nonzero moment does not depend on the origin", GRNc, 10.6, 0.75, 24)).arrange(DOWN, buff=0.35).move_to(P2(0, 0.3))
+        ps = with_icons(ps, ['falloff', 'moments', 'dipole', 'origin'])
         nx = pill("next: matter is made of tiny dipoles", GLD, 7.4, 0.75, 24).move_to(P2(0, -2.9))
         self.nar("Here is what to keep. Far from a source, the potential is a sum of terms falling like one over r to the l plus one. The first are the total charge, the dipole moment and the quadrupole tensor. A dipole makes a field of one over r cubed, feels a torque, and has energy minus p dot E. The lowest nonzero moment does not depend on the origin. Next time we use dipoles to understand what happens inside matter.",
                  FadeIn(h),

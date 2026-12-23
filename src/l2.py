@@ -39,10 +39,15 @@ class Lecture2(PH):
         l1 = X(r"\mathbf{E}=-\nabla\Phi-\frac{\partial\mathbf{A}}{\partial t}", 40).move_to(P2(0, 1.4))
         l2 = X(r"\nabla^2\Phi=-\frac{\rho}{\epsilon_0}", 46).move_to(P2(0, -0.3))
         p = pill("today: what if there are boundaries?", GLD, 7.2).move_to(P2(0, -2.0))
-        self.nar("Last time we met Maxwell's equations and the potentials. For static charges the scalar potential obeys Poisson's equation. Today we ask how to solve it when there are boundaries.",
-                 [FadeIn(h), FadeIn(l1)],
+        wall = Line(P2(4.6, -0.9), P2(4.6, 1.5), color=GREY_B, stroke_width=8)
+        q = charge((3.5, 0.3), 1, 0.2)
+        free = X(r"\Phi=\frac{1}{4\pi\epsilon_0}\int\frac{\rho(\mathbf{r}')}{|\mathbf{r}-\mathbf{r}'|}d^3r'", 32).move_to(P2(-1.0, -0.3))
+        self.nar("Last time we met Maxwell's equations and the potentials. They trade the two fields for a scalar potential and a vector potential. For static charges the scalar potential obeys Poisson's equation. In empty space its solution is a sum of Coulomb terms, one for every piece of charge. Today we ask what changes when a boundary is in the way.",
+                 FadeIn(h),
+                 FadeIn(l1),
                  FadeIn(l2),
-                 FadeIn(p))
+                 [FadeOut(l2), FadeIn(free)],
+                 [FadeIn(wall), FadeIn(q), FadeIn(p)])
 
     def sc01_problem(self):
         h = ttl("Real problems have edges")
@@ -226,6 +231,7 @@ class Lecture2(PH):
                     pill("Dirichlet or Neumann data on all of S: the answer is unique", EC, 9.6, 0.8, 24),
                     pill("G is the response to a unit point source", GRNc, 9.6, 0.8, 24),
                     pill("Dirichlet G = Coulomb + F, and it is zero on S", PHI, 9.6, 0.8, 24)).arrange(DOWN, buff=0.4).move_to(P2(0, 0.1))
+        ps = with_icons(ps, ['region', 'one', 'spike', 'grounded'])
         nx = pill("next: finding F with the method of images", GLD, 8.0, 0.8, 24).move_to(P2(0, -3.0))
         self.nar("Here is what to keep. Poisson's equation inside the region, together with a condition on the surface, defines the problem. Data on the whole surface gives a unique answer. The Green function is the response to a unit point source. For a Dirichlet problem it is the Coulomb potential plus a correction F that makes it vanish on the surface. Next time we find F by the method of images.",
                  FadeIn(h),

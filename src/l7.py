@@ -38,11 +38,14 @@ class Lecture7(PH):
         p1 = pill("bound charge changes the field", GLD, 6.2).move_to(P2(-3.0, 0.6))
         p2 = pill("D has only free charge as its source", EC, 7.4).move_to(P2(-2.4, -0.7))
         p3 = pill("today: the same story for B", BC, 5.2).move_to(P2(4.0, 0.0))
-        self.nar("Last time, bound charge changed the electric field, and D had only free charge as its source. Today the magnetic field gets the same treatment.",
-                 [FadeIn(h), FadeIn(p1), FadeIn(p2)],
+        dd = X(r"\mathbf{D}=\epsilon_0\mathbf{E}+\mathbf{P}", 40).move_to(P2(-2.6, -2.1))
+        self.nar("Last time we saw that a polarized material carries bound charge, which changes the electric field. We collected the polarization into a new field D, with only free charge as its source. In a linear material the result is simply a weaker electric field. Today the magnetic field gets the same treatment, with currents in place of charges.",
+                 [FadeIn(h), FadeIn(p1)],
+                 [FadeIn(p2), FadeIn(dd)],
+                 still(),
                  FadeIn(p3))
 
-    def sc01_scalar(self):
+    def sc02_scalar(self):
         h = ttl("A scalar potential for H")
         reg = RoundedRectangle(corner_radius=0.2, width=5.0, height=3.6, color=GREY_B, stroke_width=3).move_to(P2(-3.4, -0.3))
         rl = tg("no free current in this region", P2(-3.4, 1.0), GREY_B, 24, 4.4)
@@ -58,7 +61,7 @@ class Lecture7(PH):
                  [FadeIn(e3), Create(bx)],
                  FadeIn(p4))
 
-    def sc02_magnetization(self):
+    def sc01_magnetization(self):
         h = ttl("Magnetization and bound current")
         c = P2(-3.4, -0.2)
         cyl = Rectangle(width=2.0, height=3.2, color=GREY_B, stroke_width=3, fill_color=GREY_D, fill_opacity=0.25).move_to(c)
@@ -70,7 +73,7 @@ class Lecture7(PH):
         e3 = X(r"\mathbf{J}_b=\nabla\times\mathbf{M}", 38).move_to(P2(3.2, -0.3))
         e4 = X(r"\mathbf{H}=\frac{\mathbf{B}}{\mu_0}-\mathbf{M},\ \ \nabla\times\mathbf{H}=\mathbf{J}_f", 32).move_to(P2(3.2, -1.7))
         bx = SurroundingRectangle(e4, color=GRNc, buff=0.2, stroke_width=3)
-        self.nar("The magnetization M is the magnetic dipole moment per unit volume. A uniformly magnetized cylinder has no net current inside, but a surface current circulating around its side. The bound surface current is M cross n hat. Where M varies, there is also a bound volume current, the curl of M. Ampère's law then involves H, whose curl is sourced only by free current.",
+        self.nar("The magnetization M is the magnetic dipole moment per unit volume. A uniformly magnetized cylinder has no net current inside, but a surface current circulating around its side. The bound surface current is M cross n hat. Where M varies, there is also a bound volume current, the curl of M. Ampère's law then involves a new field H, equal to B over mu zero minus M, whose curl is sourced only by free current.",
                  [FadeIn(h), FadeIn(cyl), FadeIn(ma), FadeIn(ml), FadeIn(e1)],
                  FadeIn(cs),
                  FadeIn(e2),
@@ -100,7 +103,7 @@ class Lecture7(PH):
         ua = VGroup(arr(P2(-6.3, 2.4), P2(-4.3, 2.4), BC, 5, 0.22), X(r"\mathbf{B}_0", 32, BC).move_to(P2(-3.5, 2.4)))
         lines = sphere_lines(c, a, 5.0, np.linspace(-1.5, 1.5, 7))
         e1 = X(r"B_{\text{in}}=\frac{3\kappa_m}{\kappa_m+2}B_0", 36).move_to(P2(3.2, 1.6))
-        p2 = pill("κ = 5: lines crowd in", BC, 4.0, 0.7, 24).move_to(P2(3.2, 0.2))
+        p2 = pill("κ = 5 (example): lines crowd in", BC, 4.0, 0.7, 24).move_to(P2(3.2, 0.2))
         e3 = X(r"m=4\pi a^3\frac{\kappa_m-1}{\kappa_m+2}\frac{B_0}{\mu_0}", 32).move_to(P2(3.2, -1.3))
         self.nar("Place a sphere of permeability mu in a uniform field B zero. By the electric analogy, the interior field is uniform, and B inside is three kappa over kappa plus two, times B zero. For large kappa the field lines crowd into the sphere, which is why iron concentrates flux. Outside, the sphere looks like a magnetic dipole of moment m.",
                  [FadeIn(h), FadeIn(sph), FadeIn(ua)],
@@ -131,6 +134,7 @@ class Lecture7(PH):
                     pill("magnetization gives bound surface and volume currents", GLD, 10.4, 0.75, 24),
                     pill("the electric results carry over: E → H, D → B, ε → μ", PHI, 10.4, 0.75, 24),
                     pill("iron draws field lines in, a superconductor pushes them out", GRNc, 10.4, 0.75, 24)).arrange(DOWN, buff=0.35).move_to(P2(0, 0.3))
+        ps = with_icons(ps, ['laplace', 'surfcurrent', 'swap', 'crowd'])
         nx = pill("next: magnetic multipoles", GLD, 5.6, 0.75, 24).move_to(P2(0, -2.9))
         self.nar("Here is what to keep. With no free current, H is the gradient of a potential that obeys Laplace's equation. Magnetization gives bound currents, on surfaces and inside. The electric results carry over, with E to H, D to B, and epsilon to mu. Iron draws field lines in, while a superconductor pushes them out. Next time we study magnetic multipoles.",
                  FadeIn(h),

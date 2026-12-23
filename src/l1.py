@@ -266,7 +266,7 @@ class Lecture1(PH):
         l1 = X(r"\nabla^2\Phi=-\frac{\rho}{\epsilon_0}", 40).move_to(P2(3.0, 2.0))
         l2 = X(r"\Phi=\frac{q}{4\pi\epsilon_0 r}", 44).move_to(P2(3.0, 0.7))
         l3 = X(r"\mathbf{E}=-\nabla\Phi=\frac{q}{4\pi\epsilon_0 r^2}\hat{\mathbf{r}}", 38).move_to(P2(3.0, -0.8))
-        t3 = tg("the Coulomb field, falling off as 1/r²", P2(3.0, -1.9), GREY_B, 24, 5.4)
+        t3 = tg(r"the Coulomb field, falling off as $\frac{1}{r^2}$", P2(3.0, -1.9), GREY_B, 24, 5.4)
         self.nar("Test the machinery on the simplest case, a single point charge at rest. Nothing depends on time, so the wave equation for phi collapses to Poisson's equation. Its solution is phi equals q over four pi epsilon zero r. Taking minus the gradient recovers the Coulomb field, pointing away from the charge and falling as one over r squared.",
                  [FadeIn(h), FadeIn(q)],
                  FadeIn(l1),
@@ -299,6 +299,7 @@ class Lecture1(PH):
                     pill("four equations: Gauss, no monopoles, Faraday, Ampère–Maxwell", EC, 9.6, 0.8, 24),
                     pill("potentials trade six unknowns for four, with a gauge freedom", PHI, 9.6, 0.8, 24),
                     pill("Lorenz gauge: wave equations, retarded solutions", GRNc, 9.6, 0.8, 24)).arrange(DOWN, buff=0.4).move_to(P2(0, 0.1))
+        ps = with_icons(ps, ['charge', 'eqs', 'pot', 'wave'])
         nx = pill("next: boundaries, and the Green function", GLD, 7.6, 0.8, 24).move_to(P2(0, -3.0))
         self.nar("Here is the picture to keep. Charge and current are the sources, and four equations tell us the fields. The potentials trade six unknowns for four, at the price of a gauge freedom. In the Lorenz gauge they obey wave equations, whose solutions are retarded. Next time we turn to boundaries, which is where the real work of the course starts.",
                  FadeIn(h),
