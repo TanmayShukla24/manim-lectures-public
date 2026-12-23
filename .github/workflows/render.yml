@@ -9,6 +9,8 @@ on:
       chunks:   {description: "Number of parallel chunks", required: true, default: "8"}
       quality:  {description: "manim quality flag: -qm (720p30) or -ql (480p15 preview)", required: true, default: "-qm"}
       kokoro:   {description: "Download Kokoro TTS model files (true/false)", required: true, default: "true"}
+      only_scenes: {description: "Incremental: scene keys to re-render, comma separated, e.g. 03,05b (empty = everything)", required: false, default: ""}
+      reuse_run: {description: "Incremental: run id of an earlier render (same chunks number and scenes) whose parts are reused for the untouched chunks", required: false, default: ""}
       extra_pip: {description: "Extra pip packages, space separated (optional)", required: false, default: ""}
 jobs:
   plan:
@@ -18,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: echo "matrix=$(python3 tools/plan.py '${{ inputs.script }}' '${{ inputs.chunks }}')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 tools/plan.py '${{ inputs.script }}' '${{ inputs.chunks }}' '${{ inputs.only_scenes }}')" >> "$GITHUB_OUTPUT"
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -59,6 +61,7 @@ jobs:
           SCENES: ${{ matrix.chunk.scenes }}
           SRTOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.srt
           DUCKOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.ducks.json
+          SCENEOUT: ${{ github.workspace }}/out/part_${{ matrix.chunk.id }}.scenes.json
         run: |
           mkdir -p ../out
           manim ${{ inputs.quality }} --disable_caching -o part_${{ matrix.chunk.id }}.mp4 --media_dir ../media ${{ inputs.script }} ${{ inputs.cls }}
@@ -67,13 +70,18 @@ jobs:
         with:
           name: part-${{ matrix.chunk.id }}
           path: out/
-          retention-days: 1
+          retention-days: 7
   merge:
     needs: render
     runs-on: ubuntu-latest
+    permissions: {actions: read, contents: read}
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+      - name: Reused parts from an earlier run
+        if: inputs.reuse_run != ''
+        uses: actions/download-artifact@v4
+        with: {path: parts, pattern: "part-*", run-id: "${{ inputs.reuse_run }}", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {path: parts, pattern: "part-*"}
       - run: python3 tools/merge.py "${{ inputs.name }}" "${{ inputs.title }}"
@@ -84,4 +92,5 @@ jobs:
             ${{ inputs.name }}.mkv
             ${{ inputs.name }}.srt
             ${{ inputs.name }}.ducks.json
+            ${{ inputs.name }}.scenes.json
           retention-days: 7

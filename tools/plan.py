@@ -14,5 +14,6 @@ for m in mods:
 keys=sorted(keys)
 n=min(chunks,len(keys));size=-(-len(keys)//n)
 groups=[keys[i:i+size] for i in range(0,len(keys),size)]
-out=[{"id":f"{i:02d}","scenes":",".join(g)} for i,g in enumerate(groups)]
+only=set(x for x in (sys.argv[3] if len(sys.argv)>3 else '').split(',') if x)
+out=[{"id":f"{i:02d}","scenes":",".join(g)} for i,g in enumerate(groups) if not only or only&set(g)]
 print(json.dumps(out))
