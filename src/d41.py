@@ -385,7 +385,7 @@ class D41(BS):
                  lambda: [mid(2), cp.show(3)] + paint(2, 3, 2),
                  lambda: [cp.show(5), at(lo, 3, -0.2), at(hi, 3, 0.2), FadeOut(md)] + paint(3, 3),
                  lambda: [cp.show(8)] + paint(3, 3, ans=(3,)) + [FadeIn(cost_)])
-        other = Text("index 3 (returned) or index 6: both are peaks", font_size=24, color=GRNc).move_to(P2(-3.0, -2.4))
+        other = Text("index 3 (returned) or index 6: both are peaks", font_size=22, color=GRNc).move_to(P2(-3.0, -2.13))
         self.nar("Any peak is accepted.", lambda: paint(0, 7, ans=(3, 6)) + [FadeIn(other)])
 
     def sc90_recap(self):

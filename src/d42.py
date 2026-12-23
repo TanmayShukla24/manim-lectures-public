@@ -537,7 +537,8 @@ class D42(BS):
                         r = Rectangle(width=wd, height=0.34, color=col, stroke_width=2).set_fill(col, 0.3).move_to(P2(x + wd / 2, y))
                         g.add(r)
                         x += wd
-                    g.add(Text(" + ".join(map(str, d)) + f" = {sum(d)}", font_size=20).move_to(P2(-2.45, y), aligned_edge=LEFT))
+                    parts = [str(v) for v in d] if len(d) <= 3 else [str(d[0]), "...", str(d[-1])]
+                    g.add(Text(" + ".join(parts) + f" = {sum(d)}", font_size=20).move_to(P2(-2.45, y), aligned_edge=LEFT))
                     shown.append(g)
                     out.append(FadeIn(g))
                 return out

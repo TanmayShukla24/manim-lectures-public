@@ -315,8 +315,8 @@ class D45(BS):
                  [FadeIn(title), FadeIn(G.g), FadeIn(tgt.t)],
                  lambda: G.paint(gold=[(0, 3), (1, 0)]), FadeIn(br))
         self.nar("Start at the top right corner.", lambda: [FadeIn(cp.g)] + G.paint(gold=[(0, 3)], mark=(0, 3)), lambda: cp.show(1))
-        big = badge("too big: step left", REDc, fs=22).move_to(P2(1.9, 2.75))
-        small = badge("too small: step down", GLD, fs=22).move_to(P2(4.95, 2.75))
+        big = badge("too big: step left", REDc, fs=20).move_to(P2(1.7, 2.75))
+        small = badge("too small: step down", GLD, fs=20).move_to(P2(5.05, 2.75))
         self.nar("If the value is too big, the whole column below is too big, so step left.",
                  FadeIn(big), lambda: cp.show(4))
         self.nar("If it is too small, the row to the left is too small, so step down.",
