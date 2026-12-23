@@ -4,6 +4,10 @@ from common import *
 from kit.layout import LayoutMixin
 import contourpy
 
+def still():
+    # counted as a narration step (a bare Wait is not, which made later visuals one sentence early)
+    return Animation(VectorizedPoint(), run_time=1.0)
+
 if os.name != 'nt':
     Text.set_default(font='DejaVu Serif')
 
