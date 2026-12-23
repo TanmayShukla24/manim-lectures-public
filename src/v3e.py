@@ -1,4 +1,5 @@
 from v3a import *
+from v3c import bitrow
 
 
 class We:
