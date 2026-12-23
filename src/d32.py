@@ -14,7 +14,7 @@ class D32(DS):
         keep = Var("largest", 5, P2(2.2, 1.2), GRNc, 36)
         rev = txt("three reversals", 3.2, 0.2, GLD, 28)
         names = ["merging", "arithmetic tricks", "XOR", "windows", "prefix sums"]
-        tiles = VGroup(*[badge(n, BLUEc, 24).move_to(P2(-4.8 + 2.4 * k, -2.4)) for k, n in enumerate(names)])
+        tiles = VGroup(*[badge(n, BLUEc, 24) for n in names]).arrange(RIGHT, buff=0.35).move_to(P2(0, -2.4))
         self.nar("Last time we kept running values and used two pointers to edit an array in place. Three reversals rotated an array. Today we meet merging, arithmetic tricks, XOR, windows and prefix sums.",
                  Q([FadeIn(h), FadeIn(A.g), FadeIn(keep.t), FadeIn(S.g), FadeIn(F.g)], lambda: [S.to(1), F.to(3)]),
                  Q(lambda: [FadeOut(S.g), FadeOut(F.g), FadeIn(rev)] + arcswap(A, 0, 1),
@@ -301,8 +301,8 @@ class D32(DS):
         h = self.title_bar("6. Sum K with negative numbers")
         vals = [1, -1, 5, -2, 3]
         A = AV(vals, cx=-3.0, y=1.5, w=0.9, fs=30, idx=False)
-        kt = txt("K = 3", -5.7, 2.35, GLD, 30)
-        g = tag("best", "prefix sums and a map", GRNc, -2.7, 2.55)
+        kt = txt("K = 3", -5.9, 2.55, GLD, 28)
+        g = tag("best", "prefix sums and a map", GRNc, -2.4, 2.55)
         win = frame(A, 0, 0)
         down = txt("window [1]: sum 1", -3.0, -0.6, GLD, 26)
         down2 = txt("grow to [1, -1]: sum 0, it went down", -3.0, -0.6, REDc, 26)

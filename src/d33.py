@@ -196,7 +196,7 @@ class D33(DS):
                    "    if (x == cand) c++;",
                    "return c > n / 2 ? cand : -1;"], 0.55, 2.1, lh=0.43)
         cand = Var("cand", "?", P2(-4.8, -1.1), GLD, 34)
-        cnt = Var("count", 0, P2(-2.6, -1.1), GRNc, 34)
+        cnt = Var("count", 0, P2(-2.0, -1.1), GRNc, 34)
         P = Ptr(A, "x", 0, BLUEc, up=True)
         pairs = [(0, 2), (1, 4), (3, 5)]
         arcs = VGroup(*[ArcBetweenPoints(A.c[i] + DOWN * 0.85, A.c[j] + DOWN * 0.85, angle=PI * 0.4, color=col, stroke_width=4)
