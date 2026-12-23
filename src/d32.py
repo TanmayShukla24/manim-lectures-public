@@ -311,13 +311,13 @@ class D32(DS):
         PT = [txt(str(v), A.c[i][0], 0.4, PUR, 30) for i, v in enumerate(pre)]
         eq = mt(r"P_i - P_j = K \iff P_j = P_i - K", -3.0, -0.55, WHITE, 40)
         ml = txt("map: prefix -> first index", -3.0, -1.35, PUR, 24)
-        need = [txt(s, -3.0, -2.55, GLD, 26) for s in
+        need = [txt(s, -3.4, -2.55, GLD, 22) for s in
                 ["i = 0: need 1 - 3 = -2, not stored", "i = 1: need 0 - 3 = -3, not stored", "i = 2: need 5 - 3 = 2, not stored",
                  "i = 3: need 3 - 3 = 0, stored at -1: length 4", "i = 4: need 6 - 3 = 3, stored at 3: length 1"]]
         ent = lambda k, v, p: badge(f"{k} : {v}", PUR, 24, w=1.15).move_to(P2(-5.5 + 1.25 * p, -1.9))
         E = [ent(0, -1, 0), ent(1, 0, 1), ent(5, 2, 2), ent(3, 3, 3), ent(6, 4, 4)]
         best = Var("best", 0, P2(-5.7, -3.15), GRNc, 30)
-        keep = txt("0 already at -1: keep it", -2.0, -3.15, GLD, 24)
+        keep = txt("0 already at -1: keep it", -1.7, -3.15, GLD, 22)
         code = CP(["unordered_map<long long,int> pos;",
                    "pos[0] = -1;",
                    "long long p = 0;",
