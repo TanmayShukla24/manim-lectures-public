@@ -1,0 +1,26 @@
+[
+ {
+  "events": 1000,
+  "mb": 0.44,
+  "window_query_ms": 0.1,
+  "p99_query_ms": 0.1
+ },
+ {
+  "events": 10000,
+  "mb": 4.23,
+  "window_query_ms": 0.5,
+  "p99_query_ms": 1.7
+ },
+ {
+  "events": 100000,
+  "mb": 41.01,
+  "window_query_ms": 4.6,
+  "p99_query_ms": 21.5
+ },
+ {
+  "events": 300000,
+  "mb": 122.95,
+  "window_query_ms": 18.5,
+  "p99_query_ms": 77.0
+ }
+]

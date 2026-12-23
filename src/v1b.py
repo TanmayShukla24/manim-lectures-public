@@ -1,0 +1,185 @@
+from common import *
+from kit.layout import LayoutMixin
+from components.primitives import *
+from v1a import ttl
+
+
+class Vb:
+    def sc08_overview(self):
+        title = ttl("The engine in one line")
+        names = [("Ingest", "stream", BLUEc), ("Windows", "database", BLUEc), ("Sketches", "chip", PUR), ("Learner", "brain", GRNc), ("Drift", "bell", REDc), ("Decide", "gear", GLD)]
+        ns = [node(n, k, c, w=1.9, h=1.6, fs=22) for n, k, c in names]
+        row = VGroup(*ns).arrange(RIGHT, buff=0.35).shift(UP * 0.8)
+        links = [link(ns[i], ns[i + 1]) for i in range(5)]
+        judge = RoundedRectangle(corner_radius=0.15, width=12.6, height=0.9, color=PUR, stroke_width=3).set_fill(PUR, 0.1).shift(DOWN * 1.9)
+        jt = Text("Honest measurement of every stage", font_size=26, color=WHITE).move_to(judge)
+        self.nar("Here is the whole engine in one line, and the rest of the series fills in each box.", [FadeIn(title), LaggedStart(*[FadeIn(n) for n in ns], lag_ratio=0.2)])
+        self.nar("Events enter on the left, and a decision leaves on the right.", LaggedStart(*[Create(l) for l in links], lag_ratio=0.2))
+        self.nar("Ingest reads each event and puts it in order of when it happened, not only when it arrived.", Indicate(ns[0]))
+        self.nar("Windows keep short memories of the recent past, such as the last minute or the last hour.", Indicate(ns[1]))
+        self.nar("Sketches are tiny summaries that answer counting questions in a fixed amount of space.", Indicate(ns[2], color=PUR))
+        self.nar("The learner updates itself a little on every event, and learns what bad looks like.", Indicate(ns[3], color=GRNc))
+        self.nar("The drift detector rings a bell when the world changes and the learner goes stale.", Indicate(ns[4], color=REDc))
+        self.nar("The last stage decides what to do, and asks for expensive help only when it is unsure.", Indicate(ns[5], color=GLD))
+        self.nar("Under all of it sits a measurement layer, because a stream system is only as good as how honestly it is tested.", [FadeIn(judge), FadeIn(jt)])
+        self.nar("The next videos take these boxes one by one, and this video gives a short preview of each.", Indicate(row, color=GLD))
+
+    def sc09_promises(self):
+        title = ttl("Four promises")
+        pts = [("Fixed memory", "database", BLUEc), ("Constant work", "gear", GRNc), ("Reacts to change", "bell", REDc), ("Pays only when unsure", "brain", GLD)]
+        ns = [node(t, k, c, w=2.9, h=1.9, fs=22) for t, k, c in pts]
+        row = VGroup(*ns).arrange(RIGHT, buff=0.35).shift(UP * 0.3)
+        note = Text("Each promise gets a test, and a number, in a later video.", font_size=26, color=GREY_B).shift(DOWN * 2.2)
+        self.nar("The engine makes four promises, and each one answers a problem from the earlier scenes.", [FadeIn(title), FadeIn(row)])
+        self.nar("Fixed memory means the memory used does not grow however long the stream runs.", Indicate(ns[0], color=BLUEc))
+        self.nar("That answers the exact store, which kept growing without limit.", Indicate(ns[0], color=REDc))
+        self.nar("Constant work means each event costs the same small amount of time, so the delay never creeps up.", Indicate(ns[1], color=GRNc))
+        self.nar("Reacts to change means the engine notices when the world shifts, instead of quietly going stale.", Indicate(ns[2], color=REDc))
+        self.nar("Pays only when unsure means an expensive language model is called for the hard cases and not for every event.", Indicate(ns[3], color=GLD))
+        self.nar("These are promises we can break, so each one comes with a measurement that can fail.", FadeIn(note))
+        self.nar("If a promise does not hold in our tests, we will say so, and we will say by how much.", Indicate(note, color=GREY_B))
+
+    def sc10_windows(self):
+        title = ttl("Windows: a bounded memory of the past")
+        vals = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+        cells = VGroup(*[Square(0.8, color=GREY_B, stroke_width=2) for _ in vals]).arrange(RIGHT, buff=0).shift(UP * 0.8)
+        nums = VGroup(*[Text(str(v), font_size=28, color=WHITE).move_to(cells[i]) for i, v in enumerate(vals)])
+        frame = Rectangle(width=3.2, height=0.95, color=BLUEc, stroke_width=6).move_to((cells[0].get_center() + cells[3].get_center()) / 2)
+        tot = Text("sum of the last four = 9", font_size=30, color=BLUEc).shift(DOWN * 0.7)
+        tot2 = Text("sum of the last four = 11", font_size=30, color=BLUEc).move_to(tot)
+        eq = VGroup(M(r"S_t", 40, col=BLUEc), M(r"=\,S_{t-1}", 40), M(r"+\,x_t", 40, col=GRNc), M(r"-\,x_{t-W}", 40, col=REDc)).arrange(RIGHT, buff=0.15).shift(DOWN * 2.2)
+        self.nar("A window is a view of only the most recent part of the stream, such as the last four values here.", [FadeIn(title), FadeIn(cells), FadeIn(nums)])
+        self.nar("We want the total of the window, and the window moves forward with every new event.", [Create(frame), FadeIn(tot)])
+        self.nar("Adding the four numbers again on every event would be wasteful.", [frame.animate.shift(RIGHT * 0.8), Transform(tot, tot2)])
+        self.nar("Instead, keep the old total, add the value that just entered, and subtract the value that just left.", FadeIn(eq))
+        self.nar("That is two operations per event, whether the window holds four values or four million.", Indicate(eq, color=GLD))
+        self.nar("Windows also give a bounded memory, because anything older than the window is forgotten.", Indicate(frame, color=BLUEc))
+        self.nar("Video 2 covers the hard part, which is that events arrive out of order and some arrive late.", Indicate(title, color=GLD))
+        self.nar("We will build the window engine there and test it against the exact store.", Indicate(eq, color=GRNc))
+
+    def sc11_countmin(self):
+        title = ttl("Counting with a small table")
+        W, Dp = 8, 3
+        grid = VGroup(*[Square(0.62, color=GREY_B, stroke_width=2) for _ in range(W * Dp)]).arrange_in_grid(Dp, W, buff=0).shift(DOWN * 0.7)
+        nums = [[0] * W for _ in range(Dp)]
+        txt = VGroup(*[Text("0", font_size=24, color=WHITE).move_to(grid[r * W + c]) for r in range(Dp) for c in range(W)])
+        item = Text("user 417", font_size=28, color=GLD).shift(UP * 2.0 + LEFT * 3.2)
+        cols = [2, 5, 1]
+        hits = VGroup(*[SurroundingRectangle(grid[r * W + cols[r]], color=GLD, buff=0.02) for r in range(Dp)])
+        ar = VGroup(*[arrow_c(item.get_bottom(), grid[r * W + cols[r]].get_top(), GLD, 3, 0.15) for r in range(Dp)])
+        newtxt = VGroup(*[Text("1", font_size=24, color=GLD).move_to(grid[r * W + cols[r]]) for r in range(Dp)])
+        est = Text("estimate = the smallest of the three counters", font_size=26, color=GRNc).shift(DOWN * 3.0)
+        warn = Text("never too low, sometimes too high", font_size=26, color=REDc).shift(DOWN * 3.0)
+        self.nar("Counting how often each user appears sounds easy, until there are millions of different users.", [FadeIn(title), FadeIn(grid), FadeIn(txt)])
+        self.nar("A count min sketch counts everything in a small fixed table, here three rows of eight counters.", Indicate(grid, color=PUR))
+        self.nar("When an event from user four hundred seventeen arrives, we hash the user once for every row.", FadeIn(item))
+        self.nar("A hash is a fixed recipe that turns a name into a column number, so each row picks one counter.", [LaggedStart(*[Create(a) for a in ar], lag_ratio=0.2), Create(hits)])
+        self.nar("We add one to each of those three counters, and nothing else changes.", [FadeOut(txt), FadeIn(newtxt)])
+        self.nar("To ask how often that user appeared, we read the same three counters and take the smallest.", FadeIn(est))
+        self.nar("Other users sometimes land on the same counter, which only ever makes a counter too big.", Indicate(grid, color=REDc))
+        self.nar("So the estimate is never too low, and the smallest of the rows is the least damaged.", Transform(est, warn))
+        self.nar("The table never grows, and each event costs three additions.", Indicate(grid, color=GRNc))
+        self.nar("Video 3 proves how large the error can get and checks it on our stream.", Indicate(title, color=GLD))
+
+    def sc12_bloom(self):
+        title = ttl("Have we seen this before?")
+        cells = VGroup(*[Square(0.55, color=GREY_B, stroke_width=2) for _ in range(16)]).arrange(RIGHT, buff=0).shift(DOWN * 0.5)
+        bits = VGroup(*[Text("0", font_size=22, color=GREY_B).move_to(c) for c in cells])
+        a = Text("device A", font_size=26, color=GRNc).shift(UP * 1.5 + LEFT * 4.5)
+        b = Text("device B", font_size=26, color=BLUEc).shift(UP * 1.5)
+        c = Text("device C?", font_size=26, color=GLD).shift(UP * 1.5 + RIGHT * 4.5)
+        pa, pb, pc = [1, 6, 11], [3, 6, 13], [1, 3, 13]
+        arr = lambda src, idxs, col: VGroup(*[arrow_c(src.get_bottom(), cells[i].get_top(), col, 3, 0.15) for i in idxs])
+        aa, ab, ac = arr(a, pa, GRNc), arr(b, pb, BLUEc), arr(c, pc, GLD)
+        ones = lambda idxs, col: [Transform(bits[i], Text("1", font_size=22, color=col).move_to(cells[i])) for i in idxs]
+        verdict = Text("all three bits are 1, so C was probably seen", font_size=26, color=GLD).shift(DOWN * 1.8)
+        guar = Text("a no is always right; a yes can be wrong", font_size=26, color=REDc).shift(DOWN * 2.5)
+        self.nar("Sometimes we only need to know whether we have seen something before, such as a device.", [FadeIn(title), FadeIn(cells), FadeIn(bits)])
+        self.nar("A Bloom filter does that with a row of sixteen bits, all starting at zero.", Indicate(cells, color=PUR))
+        self.nar("When device A shows up, three hashes pick three positions, and we set those bits to one.", [FadeIn(a), Create(aa), *ones(pa, GRNc)])
+        self.nar("Device B does the same, and may share a position with A.", [FadeIn(b), Create(ab), *ones(pb, BLUEc)])
+        self.nar("Now device C arrives, and we ask whether all three of its positions are already one.", [FadeIn(c), Create(ac)])
+        self.nar("They are, so we say C was probably seen, even though C never appeared.", FadeIn(verdict))
+        self.nar("That is a false alarm, caused by A and B setting C's bits by chance.", Indicate(verdict, color=REDc))
+        self.nar("If even one position had been zero, we could be certain C was new.", Indicate(cells[0], color=GLD))
+        self.nar("So an answer of no is always right, and an answer of yes is right with a known probability.", FadeIn(guar))
+        self.nar("Video 3 shows how to choose the size so the false alarm rate stays where we want it.", Indicate(guar, color=GLD))
+
+    def sc13_quantile(self):
+        title = ttl("Percentiles without keeping everything")
+        ax = Axes(x_range=[0, 10, 1], y_range=[0, 4, 1], x_length=9.0, y_length=2.8, axis_config={"color": GREY_B, "include_ticks": False, "include_numbers": False}).shift(DOWN * 0.2)
+        curve = ax.plot(lambda x: 3.5 * np.exp(-0.5 * ((x - 3.2) / 1.3) ** 2) + 0.7 * np.exp(-0.5 * ((x - 7.0) / 1.6) ** 2), x_range=[0, 10], color=BLUEc, stroke_width=4)
+        cut = DashedLine(ax.c2p(7.4, 0), ax.c2p(7.4, 3.2), color=REDc)
+        cl = Text("99th percentile", font_size=24, color=REDc).next_to(cut, UP, buff=0.1)
+        lab = Text("how large are the amounts?", font_size=22, color=GREY_B).next_to(ax, DOWN, buff=0.2)
+        tag = Text("illustration", font_size=22, color=GOLD_E).to_corner(DR, buff=0.5)
+        small = VGroup(*[Rectangle(width=0.25, height=0.4 + 0.2 * i, color=PUR, stroke_width=0).set_fill(PUR, 0.8) for i in range(6)]).arrange(RIGHT, buff=0.1, aligned_edge=DOWN).shift(DOWN * 2.8 + RIGHT * 4.5)
+        sl = Text("a summary of about a hundred numbers", font_size=22, color=PUR).next_to(small, LEFT, buff=0.3)
+        self.nar("Another common question is how large the biggest one percent of amounts are.", [FadeIn(title), Create(ax), Create(curve), FadeIn(lab)])
+        self.nar("That value is the ninety ninth percentile, the point that ninety nine percent of events fall below.", [Create(cut), FadeIn(cl)])
+        self.nar("The exact way is to keep every amount and sort them, which is the slow approach we measured earlier.", Indicate(curve, color=REDc))
+        self.nar("A quantile sketch keeps a small summary instead, a few hundred numbers that stand for millions.", [FadeIn(small), FadeIn(sl)])
+        self.nar("Each new amount nudges the summary, and old detail is merged away in a controlled way.", Indicate(small, color=PUR))
+        self.nar("The summary can answer any percentile, and it promises that the answer is within a stated error.", Indicate(cl, color=REDc))
+        self.nar("The curve here is an illustration only, so the shape is for explaining and not a result.", FadeIn(tag))
+        self.nar("Video 3 builds one and compares its answers with the exact sorted list on our stream.", Indicate(title, color=GLD))
+
+    def sc14_learner(self):
+        title = ttl("A learner that updates per event")
+        ev = Dot(LEFT * 5.5, radius=0.15, color=BLUEc)
+        mdl = node("Model", "brain", GRNc, w=2.6, h=1.7).shift(LEFT * 0.5 + UP * 0.2)
+        scr = Text("score: how suspicious?", font_size=26, color=WHITE).next_to(mdl, RIGHT, buff=0.6)
+        truth = Text("later: was it really bad?", font_size=26, color=REDc).shift(DOWN * 2.9)
+        sl = VGroup(*[Rectangle(width=0.35, height=0.5 + 0.25 * i, color=GRNc, stroke_width=0).set_fill(GRNc, 0.8) for i in range(5)]).arrange(RIGHT, buff=0.12, aligned_edge=DOWN).shift(DOWN * 0.6 + LEFT * 0.5)
+        ws = Text("small weights, one per signal", font_size=22, color=GREY_B).next_to(sl, DOWN, buff=0.15)
+        self.nar("The learner is the part that decides how suspicious an event looks.", [FadeIn(title), FadeIn(mdl)])
+        self.nar("Each event is turned into a few signals, such as its amount, and how many events came before it in the window.", FadeIn(ev))
+        self.nar("The model combines those signals with weights and gives a score between zero and one.", [ev.animate.move_to(mdl.get_left()), FadeIn(scr)])
+        self.nar("The weights are a handful of numbers, so the model also uses a fixed amount of memory.", [FadeIn(sl), FadeIn(ws)])
+        self.nar("When the true answer becomes known, we nudge each weight a tiny bit toward a better score.", FadeIn(truth))
+        self.nar("That is one small update per event, and it never needs to look back at old events.", Indicate(sl, color=GRNc))
+        self.nar("Labels often arrive late, hours or days after the event, and we will build for that on purpose.", Indicate(truth, color=REDc))
+        self.nar("Video 4 builds this learner and shows how it copes with only one bad event in a hundred.", Indicate(title, color=GLD))
+
+    def sc15_drift(self):
+        title = ttl("When the world changes")
+        ax = Axes(x_range=[0, 12, 1], y_range=[0, 4, 1], x_length=10.0, y_length=2.8, axis_config={"color": GREY_B, "include_ticks": False, "include_numbers": False}).shift(DOWN * 0.2)
+        pts = [0.6, 0.5, 0.7, 0.6, 0.5, 0.6, 1.8, 2.4, 2.9, 3.0, 3.3, 3.4]
+        line = VMobject(color=REDc, stroke_width=5).set_points_as_corners([ax.c2p(i, v) for i, v in enumerate(pts)])
+        lab = Text("how often the model is wrong", font_size=22, color=GREY_B).next_to(ax, DOWN, buff=0.2)
+        bell = icon("bell", REDc, 0.9).move_to(ax.c2p(6, 3.6))
+        cut = DashedLine(ax.c2p(6, 0), ax.c2p(6, 3.4), color=GLD)
+        cl = Text("change begins", font_size=22, color=GLD).next_to(cut, UP, buff=0.9)
+        tag = Text("illustration", font_size=22, color=GOLD_E).to_corner(DR, buff=0.5)
+        self.nar("A model learned from yesterday's events may be wrong about today's.", [FadeIn(title), Create(ax), FadeIn(lab)])
+        self.nar("Suppose we track how often the model is wrong, and it stays low for a while.", cont(Create(line), 4.0))
+        self.nar("Then something changes, a new product, a new trick, or a broken sensor, and the errors start to climb.", [Create(cut), FadeIn(cl)])
+        self.nar("Nobody tells the engine this happened, so it must notice from the numbers alone.", Indicate(line, color=REDc))
+        self.nar("A drift detector watches the error stream and rings a bell when it shifts by more than chance would explain.", FadeIn(bell))
+        self.nar("The curve is an illustration, and the real detectors come with a known false alarm rate.", FadeIn(tag))
+        self.nar("When the bell rings, the engine can lean harder on recent events or ask for a retrain.", Indicate(bell, color=REDc))
+        self.nar("Video 4 builds two detectors and tests them on drift we planted ourselves.", Indicate(title, color=GLD))
+
+    def sc16_decide(self):
+        title = ttl("Decide, and ask for help when unsure")
+        ax = Line(LEFT * 5.5, RIGHT * 5.5, color=GREY_B, stroke_width=4).shift(DOWN * 0.3)
+        lo = Rectangle(width=4.0, height=0.6, color=GRNc, stroke_width=0).set_fill(GRNc, 0.5).move_to(ax.get_left() + RIGHT * 2.0 + DOWN * 0.3)
+        mid = Rectangle(width=3.0, height=0.6, color=GLD, stroke_width=0).set_fill(GLD, 0.5).move_to(DOWN * 0.6 + LEFT * 0.0)
+        hi = Rectangle(width=4.0, height=0.6, color=REDc, stroke_width=0).set_fill(REDc, 0.5).move_to(ax.get_right() + LEFT * 2.0 + DOWN * 0.3)
+        mid.move_to(DOWN * 0.6)
+        lo.move_to(LEFT * 3.5 + DOWN * 0.6)
+        hi.move_to(RIGHT * 3.5 + DOWN * 0.6)
+        l1 = Text("let it pass", font_size=24, color=GRNc).next_to(lo, DOWN, buff=0.2)
+        l2 = Text("ask for help", font_size=24, color=GLD).next_to(mid, DOWN, buff=0.2)
+        l3 = Text("raise an alert", font_size=24, color=REDc).next_to(hi, DOWN, buff=0.2)
+        sc = Text("score from the learner: 0 to 1", font_size=22, color=GREY_B).next_to(ax, UP, buff=0.3)
+        helper = node("Language model", "chip", PUR, w=3.0, h=1.7).shift(UP * 1.6 + RIGHT * 4.0)
+        cost = Text("costs money and takes time, so only the middle band", font_size=24, color=PUR).shift(DOWN * 2.6)
+        self.nar("The last stage turns a score into an action.", [FadeIn(title), FadeIn(ax), FadeIn(sc)])
+        self.nar("A very low score means the event looks ordinary, so we let it pass.", [FadeIn(lo), FadeIn(l1)])
+        self.nar("A very high score means it looks bad, so we raise an alert.", [FadeIn(hi), FadeIn(l3)])
+        self.nar("In the middle the engine is genuinely unsure, and a wrong guess either way has a cost.", [FadeIn(mid), FadeIn(l2)])
+        self.nar("Only for those middle cases do we call a language model, which can read context a small model cannot.", [FadeIn(helper), Create(arrow_c(helper.get_bottom(), mid.get_top(), PUR, 3, 0.2))])
+        self.nar("That call is slow and billed per use, so we keep the middle band narrow.", FadeIn(cost))
+        self.nar("Where the bands start is not a guess, since it follows from what each kind of mistake costs.", Indicate(mid, color=GLD))
+        self.nar("Video 5 works out those thresholds and tests the whole decision layer.", Indicate(title, color=GLD))
