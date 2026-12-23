@@ -64,7 +64,16 @@ def main():
             except ValueError:
                 sys.exit("scene key %s not found in %s" % (s, scenes_file))
         items.append("%s:%s" % (s, name))
-    out = out or os.path.splitext(video)[0] + "_final.mkv"
+    if not out:
+        ap = os.path.abspath(video)
+        base = os.path.splitext(os.path.basename(ap))[0] + "_final.mkv"
+        marker = os.sep + "video_raw" + os.sep
+        if marker in ap:
+            folder = os.path.join(ap.split(marker)[0], "video lects", os.path.basename(os.path.dirname(ap)))
+            os.makedirs(folder, exist_ok=True)
+            out = os.path.join(folder, base)
+        else:
+            out = os.path.splitext(video)[0] + "_final.mkv"
     cmd = [sys.executable, os.path.join(HERE, "mix_bgm.py"), video, out, "--plan", ",".join(items)] + extra
     r = subprocess.run(cmd, capture_output=True, text=True)
     print(r.stdout.strip())

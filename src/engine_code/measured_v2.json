@@ -1,0 +1,77 @@
+{
+ "order": {
+  "events": 100000,
+  "out_of_order_pairs_pct": 35.46,
+  "delay_median_s": 0.262,
+  "delay_p99_s": 23.95,
+  "delay_max_s": 29.99,
+  "late_over_1s_pct": 4.75
+ },
+ "tumbling": [
+  {
+   "lateness_s": 0.0,
+   "events_dropped_pct": 1.312,
+   "windows_wrong_pct": 99.4,
+   "worst_window_error_pct": 3.45,
+   "max_open_windows": 1
+  },
+  {
+   "lateness_s": 2.0,
+   "events_dropped_pct": 1.057,
+   "windows_wrong_pct": 99.4,
+   "worst_window_error_pct": 3.45,
+   "max_open_windows": 2
+  },
+  {
+   "lateness_s": 5.0,
+   "events_dropped_pct": 0.842,
+   "windows_wrong_pct": 99.4,
+   "worst_window_error_pct": 3.24,
+   "max_open_windows": 2
+  },
+  {
+   "lateness_s": 10.0,
+   "events_dropped_pct": 0.53,
+   "windows_wrong_pct": 94.6,
+   "worst_window_error_pct": 3.14,
+   "max_open_windows": 2
+  },
+  {
+   "lateness_s": 31.0,
+   "events_dropped_pct": 0.0,
+   "windows_wrong_pct": 0.0,
+   "worst_window_error_pct": 0.0,
+   "max_open_windows": 2
+  }
+ ],
+ "sliding": [
+  {
+   "bucket_s": 1.0,
+   "buckets_stored": 61,
+   "mean_error_pct": 0.589,
+   "worst_error_pct": 1.656,
+   "events_stored_by_exact": 100000
+  },
+  {
+   "bucket_s": 5.0,
+   "buckets_stored": 13,
+   "mean_error_pct": 3.491,
+   "worst_error_pct": 9.548,
+   "events_stored_by_exact": 100000
+  },
+  {
+   "bucket_s": 10.0,
+   "buckets_stored": 7,
+   "mean_error_pct": 7.656,
+   "worst_error_pct": 17.262,
+   "events_stored_by_exact": 100000
+  },
+  {
+   "bucket_s": 30.0,
+   "buckets_stored": 3,
+   "mean_error_pct": 24.496,
+   "worst_error_pct": 45.292,
+   "events_stored_by_exact": 100000
+  }
+ ]
+}

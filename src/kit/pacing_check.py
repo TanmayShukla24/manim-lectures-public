@@ -23,6 +23,10 @@ def audit_file(path):
                         notes.append((fn.name, n.lineno, "no steps: voice plays on a static screen"))
                     elif steps < len(sents):
                         notes.append((fn.name, n.lineno, "%d sentences but only %d steps: some sentences have no visual change" % (len(sents), steps)))
+                    for st in n.args[1:]:
+                        for sub in ast.walk(st):
+                            if isinstance(sub, ast.Call) and getattr(sub.func, 'id', '') == 'Indicate' and sub.args and isinstance(sub.args[0], ast.Name) and sub.args[0].id in ('title', 'head', 'ttl', 'header'):
+                                notes.append((fn.name, n.lineno, 'decorative Indicate on the title is not linked to the words; use still() for a sentence with no visual'))
                     for s in sents:
                         if len(s.split()) > 28:
                             notes.append((fn.name, n.lineno, "sentence over 28 words, split it: " + s[:50]))

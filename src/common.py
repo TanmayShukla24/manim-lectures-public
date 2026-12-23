@@ -66,6 +66,8 @@ def _chunks(t):
 LEAD=float(os.environ.get('VOICE_LEAD','0.35'))
 CAP_ORD=2.0
 CAP_CONT=5.0
+def still():
+    return Wait(run_time=0.05)
 def cont(anim,secs=4.0):
     anim.run_time=min(secs,CAP_CONT);anim._continuous=True;return anim
 def _rt(a,k):
