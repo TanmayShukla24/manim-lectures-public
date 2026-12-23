@@ -177,7 +177,7 @@ class Lecture5(PH):
         pa = arr(O1, O2, GLD, 5, 0.22)
         pl = X(r"\mathbf{a}", 30, GLD).move_to(O2 + 0.5 * (O1 - O2) + DOWN * 0.4 + RIGHT * 0.2)
         t2 = tg("a single charge at O has no dipole moment", P2(3.0, 1.9), GREY_B, 24, 5.8)
-        t3 = tg("about O′ its dipole moment is −q a", P2(3.0, 0.6), GREY_B, 24, 5.8)
+        t3 = tg("about O′ its moment is −q a", P2(3.0, 0.6), GREY_B, 24, 6.4)
         e4 = X(r"\mathbf{p}'=\mathbf{p}-Q\,\mathbf{a}", 40).move_to(P2(3.0, -0.8))
         p1 = pill("a moment is origin independent only if all lower moments vanish", GLD, 10.6, 0.7, 24).move_to(P2(0, -2.8))
         self.nar("One subtlety is that a multipole moment depends on the choice of origin. A single charge sitting at the origin has no dipole moment. Shift the origin away, by a displacement a, and the same charge now has a dipole moment of minus q times a. The new moment is the old one minus Q times the shift. So the lowest nonzero moment is the one that does not depend on the origin.",
