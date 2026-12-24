@@ -217,7 +217,7 @@ class J09(PH):
         ll = Q(r"\mathbf{L},\ \mathbf{m}", c[0] + 0.75, c[1] + 1.9, 30, PHI)
         a = Q(r"\mathbf{J}=\sum_iq_i\mathbf{v}_i\,\delta(\mathbf{x}-\mathbf{x}_i)\ \Rightarrow\ \mathbf{m}=\frac12\sum_iq_i\,(\mathbf{x}_i\times\mathbf{v}_i)", 2.6, 2.2, 32, WHITE, 8.2)
         b = Q(r"\mathbf{L}_i=M_i(\mathbf{x}_i\times\mathbf{v}_i)\ \Rightarrow\ \mathbf{m}=\sum_i\frac{q_i}{2M_i}\,\mathbf{L}_i", 2.6, 0.9, 34, EC, 8.2)
-        nb = N("(5.58)", 6.3, 0.2)
+        nb = N("(5.58)", 6.45, 0.9)
         d = Q(r"\frac{q_i}{M_i}=\frac eM:\quad\mathbf{m}=\frac{e}{2M}\sum_i\mathbf{L}_i=\frac{e}{2M}\,\mathbf{L}", 2.6, -0.5, 36, GLD, 8.2)
         bd = box(d)
         nd = N("(5.59) holds for orbital motion, even on the atomic scale", 2.6, -1.45, GREY_B, 20, 7.8)
@@ -481,8 +481,8 @@ class J09(PH):
 
     def sc17_hfs(self):
         h = ttl("5.7  Magnetic effects in atoms")
-        z = N("the same energy expression treats the Zeeman effect, and fine and hyperfine structure", 0, 2.55, GREY_B, 23, 12.5)
-        fs = N("fine structure: the electron's intrinsic moment μ_e in the field seen in its rest frame (with Thomas precession, chapter 11)", 0, 1.75, WHITE, 21, 13)
+        z = N("the same energy expression treats the Zeeman effect, and fine and hyperfine structure", 0, 2.7, GREY_B, 21, 12.5)
+        fs = N("fine structure: the electron's intrinsic moment μ_e in the field seen in its rest frame (with Thomas precession, chapter 11)", 0, 1.65, WHITE, 21, 13)
         c = P2(-4.9, -1.0)
         orb = Circle(radius=1.2, color=GREY_B, stroke_width=2).move_to(c)
         nuc = VGroup(Dot(c, radius=0.2, color=REDc), vec(c, c + P2(0, 0.9), WHITE, 5, 0.18))

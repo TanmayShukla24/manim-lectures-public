@@ -439,11 +439,11 @@ class J08(PH):
         pv = vec(c, P, EC, 4)
         pl = Q("P(r,\\theta)", P[0] + 0.1, P[1] + 0.4, 28, EC)
         a = Q(r"J_\phi=I\sin\theta'\,\delta(\cos\theta')\,\frac{\delta(r'-a)}{a}", 2.9, 2.0, 36, GLD)
-        na = N("(5.33) delta functions confine the current to the ring", 2.9, 1.0, GREY_B, 22, 7)
+        na = N("(5.33) delta functions confine the current to the ring", 2.9, 1.0, GREY_B, 21, 7)
         b = Q(r"\mathbf{J}=-J_\phi\sin\phi'\,\mathbf{i}+J_\phi\cos\phi'\,\mathbf{j}", 2.9, -0.1, 36, WHITE)
         nb = N("(5.34)", 6.2, -0.9)
-        t = N("cylindrical symmetry: put P in the x-z plane, φ = 0", 2.9, -1.8, GREY_B, 22, 7)
-        t2 = N("contributions at ±φ' cancel in the x component; only the y component, which is A_φ, survives", 2.9, -2.9, GRNc, 22, 6.8)
+        t = N("cylindrical symmetry: put P in the x-z plane, φ = 0", 2.9, -1.65, GREY_B, 21, 7)
+        t2 = N("contributions at ±φ' cancel in the x component; only the y component, which is A_φ, survives", 2.9, -2.9, GRNc, 21, 6.8)
         self.nar("As an illustration, take a circular loop of radius a in the x y plane, carrying a current I.",
                  [FadeIn(h), FadeIn(ax), FadeIn(lab), Create(loop), FadeIn(arrh), FadeIn(il)])
         self.nar("We want the field at a point P with spherical coordinates r and theta.",
@@ -1026,9 +1026,9 @@ class J08(PH):
         na = N("(5.112) superposition", 2.4, 1.2, GREY_B, 22, 6)
         b = Q(r"\text{now not permanent:}\quad\mathbf{B}_{\text{in}}=\mu\,\mathbf{H}_{\text{in}}", 2.4, 0.2, 34, WHITE)
         nb = N("(5.113)", 5.9, 0.2)
-        d = Q(r"\mathbf{B}_0+\frac{2\mu_0}{3}\mathbf{M}=\mu\left(\frac{1}{\mu_0}\mathbf{B}_0-\frac13\mathbf{M}\right)", 2.4, -1.0, 34, GREY_A)
-        nd = N("(5.114)", 5.9, -1.0)
-        e = Q(r"\mathbf{M}=\frac{3}{\mu_0}\left(\frac{\mu-\mu_0}{\mu+2\mu_0}\right)\mathbf{B}_0", 2.4, -2.4, 42, GLD)
+        d = Q(r"\mathbf{B}_0+\frac{2\mu_0}{3}\mathbf{M}=\mu\left(\frac{1}{\mu_0}\mathbf{B}_0-\frac13\mathbf{M}\right)", 2.4, -0.9, 34, GREY_A)
+        nd = N("(5.114)", 5.9, -0.9)
+        e = Q(r"\mathbf{M}=\frac{3}{\mu_0}\left(\frac{\mu-\mu_0}{\mu+2\mu_0}\right)\mathbf{B}_0", 2.4, -2.25, 42, GLD)
         be = box(e)
         ne = N("(5.115) compare P of the dielectric sphere (4.57)", 2.4, -3.5, GREY_B, 22, 7)
         self.nar("The field equations are linear, so we can add a uniform external field to the solution just found.",
@@ -1054,7 +1054,7 @@ class J08(PH):
         dnb = lambda x: 2.2 * np.tanh(4.0 * (x + 0.45))
         up = ParametricFunction(lambda x: o + P2(sx * x, sy * upb(x)), t_range=[-1.6, 1.6, 0.02], color=GLD, stroke_width=4)
         dn = ParametricFunction(lambda x: o + P2(sx * x, sy * dnb(x)), t_range=[-1.6, 1.6, 0.02], color=GLD, stroke_width=4)
-        fam = VGroup(*[Line(o + P2(sx * ((k - 2.6) / -2), sy * 2.6), o + P2(sx * ((k + 2.6) / -2), -sy * 2.6), color=GREY_D, stroke_width=1.5) for k in (-2.4, -1.2, 1.2, 2.4)])
+        fam = VGroup(*[Line(o + P2(sx * ((k - 2.6) / 2), sy * 2.6), o + P2(sx * ((k + 2.6) / 2), -sy * 2.6), color=GREY_D, stroke_width=1.5) for k in (-2.4, -1.2, 1.2, 2.4)])
         l0 = Line(o + P2(sx * -1.35, sy * 2.7), o + P2(sx * 1.35, sy * -2.7), color=EC, stroke_width=3)
         xs = np.linspace(-0.9, 0.0, 901)
         xp = xs[np.argmin(np.abs(dnb(xs) + 2 * xs))]
