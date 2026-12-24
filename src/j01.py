@@ -154,8 +154,8 @@ class J01(PH):
                  [FadeIn(h), FadeIn(nuc), FadeIn(orbs), FadeIn(e)],
                  [FadeIn(t1), Create(photons[0])],
                  [FadeIn(t2), Create(photons[1])],
-                 [cont(e.animate.move_to(P2(-3.8, 1.4)), 2.0)],
-                 [FadeIn(t3), cont(e.animate.move_to(P2(-4.6, -0.1)), 2.0)],
+                 [cont(ApplyMethod(e.move_to, P2(-3.8, 1.4)), 2.0)],
+                 [FadeIn(t3), cont(ApplyMethod(e.move_to, P2(-4.6, -0.1)), 2.0)],
                  [FadeIn(t4), Create(photons[2])])
 
     def sc07_sources(self):
@@ -581,12 +581,12 @@ class J01(PH):
         self.add(r1, r2)
         self.nar("Attach the time factor e to the minus i omega t. The first solution is a spherical wave that spreads outward from the origin. The second is a spherical wave that converges on it. Which mix we need depends on conditions in time, not in space. If the source is silent until some moment and then starts, the outgoing wave is the natural choice. That choice is correct and convenient, but not the only one. With suitable conditions on the wave at boundary times, the incoming solution can describe the same source. To see the difference in time, we rebuild the time dependent Green functions.",
                  [FadeIn(h), FadeIn(d1), FadeIn(d2), FadeIn(t1), FadeIn(t2)],
-                 [FadeIn(l1), cont(T.animate.increment_value(2.5), 4.0)],
-                 [FadeIn(l2), cont(T.animate.increment_value(2.5), 4.0)],
-                 cont(T.animate.increment_value(2.5), 4.0),
-                 cont(T.animate.increment_value(2.0), 3.0),
+                 [FadeIn(l1), cont(ApplyMethod(T.increment_value, 2.5), 4.0)],
+                 [FadeIn(l2), cont(ApplyMethod(T.increment_value, 2.5), 4.0)],
+                 cont(ApplyMethod(T.increment_value, 2.5), 4.0),
+                 cont(ApplyMethod(T.increment_value, 2.0), 3.0),
                  still(),
-                 cont(T.animate.increment_value(2.0), 3.0),
+                 cont(ApplyMethod(T.increment_value, 2.0), 3.0),
                  still())
         r1.clear_updaters()
         r2.clear_updaters()

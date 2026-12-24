@@ -426,9 +426,9 @@ class Q07(PH):
         b3 = E(r"B=-\frac{2E_0(\kappa+1)\,b^2}{\Delta},\qquad\Delta=(\kappa+1)^2b^2-(\kappa-1)^2a^2", 1.4, -3.2, 34, GLD, 11)
         self.nar("At each surface the potential is continuous, and so is the normal component of D. At the inner surface these are two relations among A, B and C. They give C and A in terms of B alone. At the outer surface there are two more. Adding them removes D. Substituting C leaves one equation for B, with a common denominator that we call delta.",
                  [FadeIn(h), FadeIn(r1), FadeIn(sh)],
-                 [FadeIn(a1), sh[1].animate.set_stroke(color=GLD, width=8)],
+                 [FadeIn(a1), ApplyMethod(sh[1].set_stroke, {'color': GLD, 'width': 8})],
                  FadeIn(a2),
-                 [FadeIn(b1), sh[1].animate.set_stroke(color=GF, width=4), sh[0].animate.set_stroke(color=GLD, width=8)],
+                 [FadeIn(b1), ApplyMethod(sh[1].set_stroke, {'color': GF, 'width': 4}), sh[0].animate.set_stroke(color=GLD, width=8)],
                  FadeIn(b2),
                  FadeIn(b3))
 
@@ -554,8 +554,8 @@ class Q07(PH):
                  [FadeIn(h), FadeIn(e0), FadeIn(axl), FadeIn(sph), FadeIn(ch)],
                  e0.animate.set_color(PHI),
                  FadeIn(e1),
-                 [e1.animate.set_color(GF), sph.animate.set_fill(GF, 0.45)],
-                 [FadeIn(e2), sph.animate.set_stroke(color=GLD, width=7)],
+                 [e1.animate.set_color(GF), ApplyMethod(sph.set_fill, GF, 0.45)],
+                 [FadeIn(e2), ApplyMethod(sph.set_stroke, {'color': GLD, 'width': 7})],
                  FadeIn(e3),
                  [FadeIn(e4), Create(bx)])
 
@@ -647,8 +647,8 @@ class Q07(PH):
         bx = box(e3)
         self.nar("These curves are equipotentials computed from the series. Now turn the dielectric constant up. Inside, every term above l zero dies, and the sphere becomes an equipotential. Outside, each coefficient approaches minus a to the two l plus one over d to the l plus one. Summed, they are the potential of an image charge at a squared over d, with a compensating charge at the centre. That is the familiar insulated conducting sphere.",
                  [FadeIn(h), FadeIn(lines), FadeIn(sph), FadeIn(ch), FadeIn(lk)],
-                 cont(k.animate.set_value(60.0), 4.0),
-                 [FadeIn(e1), cont(k.animate.set_value(300.0), 2.0)],
+                 cont(ApplyMethod(k.set_value, 60.0), 4.0),
+                 [FadeIn(e1), cont(ApplyMethod(k.set_value, 300.0), 2.0)],
                  FadeIn(e2),
                  [FadeIn(e3), Create(bx)],
                  FadeIn(t))

@@ -134,11 +134,11 @@ class Q06(PH):
         e4 = E(r"\Phi=\Phi_0(r)+\Phi_2(r)\,P_2(\cos\theta),\qquad\rho_2=-\rho_0", 3.0, -2.6, 30, GLD, 7.0)
         self.nar("Outside an ordinary bounded source the moments would be enough, but this cloud has no edge. So pick an observation radius r, and split the cloud into shells. The density has the same radial factor in both angular pieces. The inverse distance expands in Legendre polynomials, with the smaller radius upstairs and the larger downstairs. Shells inside r contribute like a moment seen from outside. Shells beyond r contribute a term that grows like r to the l. Only two values of l are needed, and the second radial function is just minus the first.",
                  [FadeIn(h), FadeIn(rings)],
-                 [FadeIn(obs), cont(R.animate.set_value(2.0), 3.0)],
+                 [FadeIn(obs), cont(ApplyMethod(R.set_value, 2.0), 3.0)],
                  FadeIn(e1),
                  FadeIn(e2),
-                 [FadeIn(e3), FadeIn(t_in), cont(R.animate.set_value(2.5), 2.5)],
-                 [FadeIn(t_out), cont(R.animate.set_value(0.8), 3.0)],
+                 [FadeIn(e3), FadeIn(t_in), cont(ApplyMethod(R.set_value, 2.5), 2.5)],
+                 [FadeIn(t_out), cont(ApplyMethod(R.set_value, 0.8), 3.0)],
                  FadeIn(e4))
 
     def sc29e_result(self):
@@ -576,10 +576,10 @@ class Q06(PH):
         self.nar("First the dipole. Watch three positive charges and a movable origin, shown in green. The dipole moment about that origin points from it toward the weighted middle of the charges. Set the new dipole moment to zero. There is exactly one solution, R equals p over q. That point is the centre of charge, just like the centre of mass, and there the dipole disappears.",
                  [FadeIn(h), FadeIn(chs), FadeIn(labs)],
                  [FadeIn(org), FadeIn(dp), FadeIn(cap)],
-                 cont(px.animate.set_value(-5.8), 3.0),
+                 cont(ApplyMethod(px.set_value, -5.8), 3.0),
                  FadeIn(e1),
                  [FadeIn(e2), Create(bx)],
-                 [cont(px.animate.set_value(cx), 3.0), cont(py.animate.set_value(cy), 3.0), FadeIn(t)])
+                 [cont(ApplyMethod(px.set_value, cx), 3.0), cont(py.animate.set_value(cy), 3.0), FadeIn(t)])
 
     def sc32e_quad(self):
         h = head("Q32", "(c) Can all of Q' vanish?")
@@ -593,8 +593,8 @@ class Q06(PH):
         e4 = E(r"s^2=-\frac{\lambda}{2q}", 2.6, -2.1, 34, GLD)
         self.nar("Now the quadrupole. Measure the extra shift s from the centre of charge, where the dipole is already zero. The mixed terms drop out, and only the charge term remains. The tensor to be cancelled has five independent numbers, while the shift has three. So in general no origin exists. The exception is a tensor that looks exactly like a point charge displaced along one axis. It must have two equal eigenvalues, with the odd one of opposite sign to q. Then the shift along that axis follows.",
                  [FadeIn(h), FadeIn(e1), FadeIn(t0)],
-                 e1.animate.set_color(RHO),
-                 e1.animate.set_color(WHITE),
+                 ApplyMethod(e1.set_color, RHO),
+                 ApplyMethod(e1.set_color, WHITE),
                  FadeIn(t1),
                  [FadeIn(t2), FadeIn(t3)],
                  FadeIn(e2),
@@ -623,10 +623,10 @@ class Q06(PH):
         self.nar("A ring of positive charge of radius b is exactly the special case. Its quadrupole about the centre is flattened, with a negative z z component. Now move the origin up the axis. These curves show the two diagonal components of the new quadrupole. Both cross zero together, at a height b over root two. So the ring has two such origins, one above and one below. The lesson is that only the first nonzero moment belongs to the charges alone.",
                  [FadeIn(h), Create(ring), Create(ax)],
                  [FadeIn(org), FadeIn(cap), Create(axg), FadeIn(ls)],
-                 [cont(s.animate.set_value(1 / np.sqrt(2)), 3.0), FadeIn(e1)],
+                 [cont(ApplyMethod(s.set_value, 1 / np.sqrt(2)), 3.0), FadeIn(e1)],
                  [Create(czz), Create(cxx), FadeIn(lz), FadeIn(lx)],
                  [Create(mark), FadeIn(lm)],
-                 s.animate.set_value(-1 / np.sqrt(2)),
+                 ApplyMethod(s.set_value, -1 / np.sqrt(2)),
                  FadeIn(tk))
 
     # ---------------- Q33 ----------------
@@ -681,8 +681,8 @@ class Q06(PH):
                  Create(l0),
                  [Create(l1), Create(l2), FadeIn(e1)],
                  FadeIn(e2),
-                 [e2.animate.set_color(WHITE), FadeIn(t)],
-                 e2.animate.set_color(GLD),
+                 [ApplyMethod(e2.set_color, WHITE), FadeIn(t)],
+                 ApplyMethod(e2.set_color, GLD),
                  FadeIn(e3))
 
     def sc33c_force(self):
@@ -722,8 +722,8 @@ class Q06(PH):
         self.nar("The energy expansion looks similar, but with the field evaluated at the origin it is just one number. A number cannot be differentiated. Instead, imagine carrying the blob rigidly to a nearby point x. Its moments are unchanged, and the field is now sampled at x, giving an energy function W of x. The force is minus the gradient of that function at the starting point. The minus sign turns minus p dot E back into plus the gradient of p dot E.",
                  [FadeIn(h), FadeIn(e1), FadeIn(blob)],
                  FadeIn(t1),
-                 [Create(ax), Create(cv), FadeIn(pt), FadeIn(lw), cont(c.animate.set_value(-3.0), 3.0)],
-                 [FadeIn(e2), FadeIn(t2), cont(c.animate.set_value(-4.2), 2.5)],
+                 [Create(ax), Create(cv), FadeIn(pt), FadeIn(lw), cont(ApplyMethod(c.set_value, -3.0), 3.0)],
+                 [FadeIn(e2), FadeIn(t2), cont(ApplyMethod(c.set_value, -4.2), 2.5)],
                  [FadeIn(e3), Create(bx)],
                  e2.animate.set_color(WHITE))
 

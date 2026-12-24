@@ -45,11 +45,11 @@ class J00(PH):
         self.nar("The handout lists eighteen topics. The first is the basic laws, Maxwell's equations with the scalar and vector potentials. It draws on the Introduction and Chapter six. The second is boundary value problems, with Dirichlet and Neumann conditions, from Chapter one. The third is the formal solution of the Poisson equation with a Green function, also from Chapter one. The fourth is the method of images, and building Green functions from images, in Chapter two. These are the first four videos.",
                  [FadeIn(h)],
                  FadeIn(rows[0]),
-                 rows[0].animate.set_opacity(0.7),
+                 ApplyMethod(rows[0].set_opacity, 0.7),
                  FadeIn(rows[1]),
                  FadeIn(rows[2]),
                  FadeIn(rows[3]),
-                 [FadeIn(t), rows[0].animate.set_opacity(1)])
+                 [FadeIn(t), ApplyMethod(rows[0].set_opacity, 1)])
 
     def sc03_second(self):
         h = sec("Topics 5 to 9", "Laplace, multipoles, matter, magnetism")
