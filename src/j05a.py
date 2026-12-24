@@ -455,7 +455,7 @@ class J05A(PH):
         a1 = Arc(radius=1.0, start_angle=0, angle=0.45, color=WHITE).shift(O)
         a2 = Arc(radius=0.6, start_angle=0, angle=beta, color=GLD).shift(O)
         al = lbl(r"\phi", O + P2(1.25, 0.25))
-        bl = lbl(r"\beta", O + P2(0.35, 0.75), GLD)
+        bl = lbl(r"\beta", O + P2(0.62, 0.7), GLD)
         vl = lbl(r"\Phi=V", O + P2(3.2, -0.4), GLD, 30)
         e1 = E(r"\frac1\rho\frac{\partial}{\partial\rho}\left(\rho\frac{\partial\Phi}{\partial\rho}\right)+\frac{1}{\rho^2}\frac{\partial^2\Phi}{\partial\phi^2}=0\qquad(2.66)", 2.8, 2.1, 32, WHITE, 7.6)
         e2 = E(r"\Phi(\rho,\phi)=R(\rho)\,\Psi(\phi)", 2.8, 0.7, 34, GLD, 7)
@@ -571,7 +571,7 @@ class J05A(PH):
         bolt = VMobject(color=GLD, stroke_width=5).set_points_as_corners([P2(-4.7, -1.15), P2(-4.4, -1.4), P2(-4.8, -1.6), P2(-4.6, -1.9)])
         t4 = E(r"\text{thin sheet, thickness }d,\ \text{rounded edge: }E\propto d^{-1/2}", 2.2, -1.4, 30, WHITE, 8.4)
         t5 = E(r"\text{air at NTP breaks down above about }2.5\times10^6\ \text{V/m}", 2.2, -2.3, 30, BC, 8.4)
-        t6 = note("sometimes by a factor of 4, depending on electrode shape and surroundings", 2.2, -3.25, GREY_B, 22, 8.0)
+        t6 = note("some electrodes and surroundings need fields up to 4 times larger before breakdown", 2.2, -3.25, GREY_B, 22, 8.0)
         self.nar("These two-dimensional results apply to many three-dimensional situations. Close to a sharp edge, say of a cube away from its corners, the variation along the edge can be ignored. The coefficient may change along the edge, but the power of rho does not. The same is true for fields that change in time, as long as we stay within a small fraction of a wavelength. Microwaves passing through a hole in a thin sheet have fields that diverge at the rim, and exact solutions must respect this. The strong fields at sharp edges are why lightning rods work. A thin sheet of thickness d with a rounded edge has a field growing like one over the square root of d. In vacuum such enormous fields can exist, but air breaks down at a few million volts per metre. In a thunderstorm a grounded sharp edge, or better a point, breaks down first and starts the path of the discharge.",
                  [FadeIn(h), FadeIn(cube)],
                  [FadeIn(edge), FadeIn(t1)],

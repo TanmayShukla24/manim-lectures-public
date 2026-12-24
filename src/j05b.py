@@ -488,7 +488,7 @@ class J05B(PH):
         e2 = E(r"J_0(2.405)=0\ \Rightarrow\ \nu\simeq\frac{2.405}{\beta}-\frac12\quad(3.48a)", 4.2, 1.1, 28, GLD, 5.4)
         e3 = E(r"\nu\simeq\left[2\ln\frac{2}{\pi-\beta}\right]^{-1}\quad(3.48b)", 4.2, 0.05, 30, BC, 5.4)
         t1 = note("β = 90°: a plane, ν = 1, uniform σ", 4.2, -1.1, WHITE, 22, 5.2)
-        t2 = note("π - β = 10°: ν ≈ 0.2.  1°: ν ≈ 0.1", 4.2, -2.15, BC, 22, 5.2)
+        t2 = E(r"\pi-\beta=10^\circ:\ \nu\approx0.2;\quad\pi-\beta=1^\circ:\ \nu\approx0.1", 4.2, -2.15, 28, BC, 5.4)
         t3 = note("sharp point: fields grow almost like 1/r", 4.2, -3.2, GRNc, 22, 5.2)
         self.nar("This curve is the smallest root, computed from the series, against the opening angle beta. For small beta, nu is large. There the Legendre function is well approximated by the Bessel function J zero, met later in this video. Its first zero is at two point four zero five, which gives this simple estimate. So deep in a conical hole the fields are tiny, and hardly any charge sits there. At ninety degrees the cone is a plane, nu is one, and the charge density is uniform. Beyond that we have a point, nu drops below one, and the field is singular. As the point sharpens, nu falls to zero, but only logarithmically. Even a needle of one degree half angle has nu near one tenth. So fields near a sharp point grow almost as fast as one over r, the reason pointed lightning rods work so well.",
                  [FadeIn(h), FadeIn(g)],
@@ -553,7 +553,7 @@ class J05B(PH):
             for k, (l, m, tex) in enumerate(row):
                 cx = -5.2 + 3.45 * k
                 g.add(ylm_shape(l, m, P2(cx, y + 0.22), 0.45, [WHITE, EC, GLD, GRNc][i]))
-                g.add(E(tex, cx, y - 0.55, 24, WHITE, 3.3))
+                g.add(E(tex, cx, y - 0.55, 24, WHITE, 3.1))
             groups.append(g)
         t = note("shapes: |Y|² against θ, vertical axis is z. Negative m follow from (3.54)", 3.6, 2.2, GREY_B, 22, 6)
         self.nar("Here are the first few, with a picture of the squared modulus against theta. For l equal to zero it is just a constant, a sphere. For l equal to one there are two: a torus shape for m one, and two lobes for m zero. For l equal to two there are three, with sine squared, sine times cosine, and the three cosine squared form. For l equal to three there are four, with more and more lobes. Larger m pushes the weight toward the equator.",
@@ -679,7 +679,9 @@ class J05B(PH):
 
     def sc26_limits(self):
         h = H("3.7", "Shapes, limits and roots")
-        g, c = plot(-6.4, -1.2, 6.2, 3.6, (0, 12), (-0.8, 1.1), xt=[(2.405, "x_{01}"), (5.52, "x_{02}"), (8.654, "x_{03}")], yt=[(1, "1")], xlab="x")
+        g, c = plot(-6.4, -1.2, 6.2, 3.6, (0, 12), (-0.8, 1.1), yt=[(1, "1")], xlab="x")
+        rts = VGroup(*[VGroup(DashedLine(c(x, 0), c(x, -0.52), color=GREY_B, stroke_width=2), lbl(s, c(x, -0.66), GREY_B, 26))
+                       for x, s in [(2.405, "x_{01}"), (5.52, "x_{02}"), (8.654, "x_{03}")]])
         j0 = curve(c, lambda x: float(Jn(0, x)), 0, 12, EC, 4)
         j1 = curve(c, lambda x: float(Jn(1, x)), 0, 12, GLD, 4)
         j2 = curve(c, lambda x: float(Jn(2, x)), 0, 12, GRNc, 4)
@@ -695,7 +697,7 @@ class J05B(PH):
                      E(r"\nu=2:\ \ 5.136,\ 8.417,\ 11.620", -3.4, -3.3, 28, GRNc, 6))
         e6 = E(r"\text{large }n:\ \ x_{\nu n}\simeq n\pi+\left(\nu-\tfrac12\right)\frac\pi2", 3.6, -3.1, 30, WHITE, 6.4)
         self.nar("Here are the first Bessel functions, computed from their definitions. J zero starts at one. J one and J two start at zero, rising like a power of x. The Neumann function diverges at the origin. These small argument forms make that precise. For large argument both behave like damped cosines and sines. The change of behaviour happens where x is of order nu. So each Bessel function has infinitely many roots. We will mainly need the roots of J. Here are the first three for the lowest orders. For higher roots this asymptotic formula is good to about three figures.",
-                 [FadeIn(h), FadeIn(g), Create(j0), FadeIn(ls[0])],
+                 [FadeIn(h), FadeIn(g), Create(j0), FadeIn(ls[0]), FadeIn(rts)],
                  still(),
                  [Create(j1), Create(j2), FadeIn(ls[1]), FadeIn(ls[2])],
                  [Create(n0), FadeIn(ls[3])],

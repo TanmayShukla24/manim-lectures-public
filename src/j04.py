@@ -53,6 +53,9 @@ class J04(PH):
         q, qi = chg(cq, 1), chg(ci, -1)
         l1, l2 = lbl("q", cq + DOWN * 0.45), lbl("-q", ci + DOWN * 0.45)
         phi0 = lbl(r"\Phi=0", P2(-2.55, 2.55), PUR)
+        for lab in (l1, l2):
+            lab.set_z_index(3)
+        bg1 = BackgroundRectangle(l1, fill_opacity=0.9, buff=0.06).set_z_index(2)
         ch = [(cq, 1), (ci, -1)]
         right = lines_from(ch, 0, 16, lambda p: -3.2 < p[0] < 0.0, box=(6.9, 2.7))
         left = lines_from(ch, 1, 16, lambda p: -6.9 < p[0] < -3.2, sgn=-1, col=BC, box=(6.9, 2.7)).set_stroke(opacity=0.45)
@@ -64,7 +67,7 @@ class J04(PH):
         e3 = E(r"\Rightarrow\ \Phi=0\ \text{on the plane}", 3.5, -0.8, 36, GRNc)
         t = note("the left half is fictitious: only the region in front of the plane is physical", 3.7, -2.1, GLD, 24, 6.0)
         self.nar("The simplest example is a point charge q in front of an infinite plane conductor held at zero potential. Our claim is that this is the same problem as two charges. We remove the conductor, and put a charge minus q at the mirror image point behind where the surface was. The potential is just the two Coulomb terms. Every point of the midplane is equally far from both charges. So the two terms cancel there, and the boundary condition is satisfied. In front of the plane the field lines meet the surface at right angles, exactly as they should on a conductor. The half behind the plane is pure fiction, a tool for building the answer in front.",
-                 [FadeIn(h), Create(plane), FadeIn(hatch), FadeIn(q), FadeIn(l1), FadeIn(phi0)],
+                 [FadeIn(h), Create(plane), FadeIn(hatch), FadeIn(q), FadeIn(bg1), FadeIn(l1), FadeIn(phi0)],
                  still(),
                  [FadeOut(hatch), Transform(plane, dash), FadeIn(qi), FadeIn(l2)],
                  FadeIn(e1),
@@ -129,14 +132,14 @@ class J04(PH):
         t = note("closer charge: the image grows and moves out toward the surface", 3.2, -2.55, GREY_B, 23, 6.4)
         O = P2(-4.3, -0.3)
         a = 1.5
-        Y = ValueTracker(2.6)
+        Y = ValueTracker(2.0)
         s = ball(O, a)
         axis = DashedLine(O, O + RIGHT * 4.0, color=GREY_D)
         q = always_redraw(lambda: chg(O + RIGHT * a * Y.get_value(), 1, 0.2))
         qi = always_redraw(lambda: chg(O + RIGHT * a / Y.get_value(), -1, 0.22 * np.sqrt(1 / Y.get_value())))
-        tq = lbl("q", O + P2(2.6 * a, 0.5))
-        tqi = lbl("q'", O + P2(a / 2.6, 0.5))
-        rd = VGroup(MathTex(r"|q'/q|=", font_size=34), DecimalNumber(1 / 2.6, num_decimal_places=2, font_size=34, color=GLD)).arrange(RIGHT).move_to(O + DOWN * 2.3)
+        tq = lbl("q", O + P2(2.0 * a, 0.5))
+        tqi = lbl("q'", O + P2(a / 2.0, 0.5))
+        rd = VGroup(MathTex(r"|q'/q|=", font_size=34), DecimalNumber(1 / 2.0, num_decimal_places=2, font_size=34, color=GLD)).arrange(RIGHT).move_to(O + DOWN * 2.3)
         rd[1].add_updater(lambda m: m.set_value(1 / Y.get_value()).next_to(rd[0], RIGHT))
         self.nar("The potential must vanish for every direction n. The two absolute values look different, but look at the square of each. The dot product of n and n prime enters both in the same way, so they are equal when the two coefficients are equal. Then the sum is zero for all angles if q over a equals minus q prime over y prime, and y over a equals a over y prime. Solving these gives the image: q prime is minus a over y times q, placed at a squared over y. For a charge at twice the radius, the image is half as strong and halfway out. Now bring the charge closer. The image grows and moves outward from the center. When q is just outside the surface, the image is nearly equal and opposite, just beneath the surface.",
                  [FadeIn(h), FadeIn(s), FadeIn(axis), FadeIn(q), FadeIn(qi), FadeIn(tq), FadeIn(tqi), FadeIn(rd)],
@@ -145,9 +148,9 @@ class J04(PH):
                  FadeIn(a2),
                  [FadeIn(a3), Create(bx)],
                  FadeIn(r),
-                 [FadeOut(tq), FadeOut(tqi), cont(Y.animate.set_value(1.6), 3.0)],
+                 [FadeOut(tq), FadeOut(tqi), cont(ApplyMethod(Y.set_value, 1.6), 3.0)],
                  [FadeIn(t)],
-                 cont(Y.animate.set_value(1.06), 3.5))
+                 cont(ApplyMethod(Y.set_value, 1.06), 3.5))
         q.clear_updaters()
         qi.clear_updaters()
         rd[1].clear_updaters()
@@ -286,16 +289,17 @@ class J04(PH):
         ci = O + RIGHT * 2 * a
         q = chg(cq, 1)
         qi = chg(ci, -1, 0.3)
-        ql = lbl("q", cq + DOWN * 0.45)
+        ql = lbl("q", cq + DOWN * 0.45).set_z_index(3)
+        qbg = BackgroundRectangle(ql, fill_opacity=0.9, buff=0.06).set_z_index(2)
         qil = lbl("q'", ci + DOWN * 0.6)
         ch = [(cq, 1.0), (ci, -2.0)]
         fl = lines_from(ch, 0, 16, lambda p: np.linalg.norm(p - O) < a, box=(6.9, 2.8), phase=0.05)
         e1 = E(r"y<a:\qquad q'=-\frac{a}{y}q,\quad y'=\frac{a^2}{y}>a", 4.0, 2.0, 34, WHITE, 6.0)
-        e2 = E(r"\sigma:\ \text{normal is now inward, so the sign of }\partial\Phi/\partial x\text{ flips}", 4.0, 0.6, 28, WHITE, 6.0)
+        e2 = E(r"\begin{array}{c}\sigma:\ \text{the normal is now inward,}\\ \text{so the sign of }\partial\Phi/\partial x\text{ flips}\end{array}", 4.0, 0.6, 30, WHITE, 6.0)
         e3 = E(r"Q_{\rm ind}=-q\quad\text{for every }y", 4.0, -0.8, 40, GRNc)
         t = note("example drawn: y = a/2, image at 2a with charge -2q", 4.0, -2.2, GLD, 23, 6.0)
         self.nar("Everything so far assumed the charge is outside. The same formulas hold when q is inside a grounded spherical cavity. Then y is less than a, so the image lies outside, at a squared over y, and is larger than q. The only change is in the surface density. The normal out of the conductor now points radially inward, which flips the sign of the derivative. The density varies with angle much as before. But the total induced charge is now exactly minus q, wherever the charge sits, because the conductor must cancel its flux.",
-                 [FadeIn(h), Create(s), FadeIn(q), FadeIn(ql)],
+                 [FadeIn(h), Create(s), FadeIn(q), FadeIn(qbg), FadeIn(ql)],
                  FadeIn(t),
                  [FadeIn(e1), FadeIn(qi), FadeIn(qil)],
                  still(),
@@ -392,16 +396,16 @@ class J04(PH):
         cs = VGroup(*[chg(P2(x, -1.05), -1, 0.17) for x in np.arange(-5.4, 5.5, 1.2) if abs(x - 0.6) > 0.3])
         lone = chg(P2(0.6, -1.05), -1, 0.2)
         img = chg(P2(0.6, -2.0), 1, 0.2)
-        push = VGroup(arr(P2(0.6, -0.8), P2(0.6, 0.2), BC, 5), lbl(r"\text{repulsion by its neighbours}", P2(3.4, 0.1), BC, 30))
-        pull = arr(P2(0.6, 1.2), P2(0.6, 0.35), GRNc, 6)
-        pl = lbl(r"\text{image attraction}", P2(-1.7, 0.8), GRNc, 30)
+        push = VGroup(arr(P2(0.95, -0.45), P2(0.95, 0.55), BC, 5), lbl(r"\text{repulsion by its neighbours}", P2(3.7, 0.1), BC, 30))
+        pull = arr(P2(0.25, -0.35), P2(0.25, -1.3), GRNc, 6)
+        pl = lbl(r"\text{image attraction}", P2(-1.9, -0.35), GRNc, 30)
         t = note("work function of a metal: largely the work done against this image force", 0, 2.3, GLD, 24, 13.5)
         self.nar("This example also answers an old puzzle. Excess charge on a conductor repels itself, so why does it not simply leave the surface? Take one element of charge and try to pull it away. As soon as it leaves, the rest of the surface responds, and it is attracted back by its own image. With enough work, the charge can still be carried off to infinity. For an electron in a metal, the work function is in large part the work done against this image force.",
                  [FadeIn(h), FadeIn(surf), FadeIn(cs), FadeIn(lone)],
                  FadeIn(push),
-                 lone.animate.shift(UP * 2.0),
+                 ApplyMethod(lone.move_to, P2(0.6, -0.4)),
                  [FadeIn(img), GrowArrow(pull), FadeIn(pl)],
-                 cont(lone.animate.shift(UP * 0.6), 2.5),
+                 [FadeOut(push), FadeOut(pull), FadeOut(pl), cont(ApplyMethod(lone.move_to, P2(0.6, 1.5)), 2.5)],
                  FadeIn(t))
 
     # ---------------------------------------------------------------- 2.4
@@ -488,6 +492,10 @@ class J04(PH):
         for y0 in np.linspace(-2.6, 2.6, 14):
             pts = stream(F, P2(-6.8, O[1] + y0), 0.04, 500, lambda p: np.linalg.norm(p - O) < a + 0.02, (-6.9, -0.1, -3.3, 2.7))
             fl.add(poly_line(pts, EC, 2.5))
+            if np.linalg.norm(pts[-1] - O) < a + 0.1:
+                fl.add(poly_line([P2(2 * O[0] - p[0], p[1]) for p in pts][::-1], EC, 2.5))
+            else:
+                fl.add(poly_line([P2(2 * O[0] - p[0], p[1]) for p in pts if p[0] < O[0]][::-1], EC, 2.5))
         s = ball(O, a)
         ch = VGroup()
         for t in np.linspace(-1.15, 1.15, 5):
@@ -524,7 +532,7 @@ class J04(PH):
         im = chg(O + (a * a / 2.5) * P2(np.cos(1.35), np.sin(1.35)), -1, 0.13)
         e1 = E(r"q\to4\pi\epsilon_0,\quad\mathbf{y}\to\mathbf{x}'", 2.7, 2.4, 32, WHITE, 8)
         e2 = E(r"G(\mathbf{x},\mathbf{x}')=\frac{1}{|\mathbf{x}-\mathbf{x}'|}-\frac{a}{x'\left|\mathbf{x}-\frac{a^2}{x'^2}\mathbf{x}'\right|}\quad(2.16)", 2.7, 1.0, 34, GRNc, 8)
-        e3 = E(r"G=\frac{1}{(x^2+x'^2-2xx'\cos\gamma)^{1/2}}-\frac{1}{\left(\frac{x^2x'^2}{a^2}+a^2-2xx'\cos\gamma\right)^{1/2}}\quad(2.17)", 2.7, -0.8, 32, GRNc, 8.2)
+        e3 = E(r"\begin{aligned}G&=\frac{1}{(x^2+x'^2-2xx'\cos\gamma)^{1/2}}\\&\quad-\frac{1}{\left(\frac{x^2x'^2}{a^2}+a^2-2xx'\cos\gamma\right)^{1/2}}\quad(2.17)\end{aligned}", 2.7, -0.75, 32, GRNc, 8.2)
         e4 = E(r"G(\mathbf{x},\mathbf{x}')=G(\mathbf{x}',\mathbf{x})", 2.7, -2.25, 34, WHITE, 8)
         e5 = E(r"G=0\ \text{ when }x=a\text{ or }x'=a", 2.7, -3.2, 32, GLD, 8)
         self.nar("The image solution gives more than one answer. A unit source plus its image, obeying the boundary condition, is precisely the Green function of section 1.10. Let x prime be the position of the source and x the point where we evaluate. In the image result, replace q by four pi epsilon zero and y by x prime. The image then has strength a over x prime, at a squared over x prime squared times x prime. That is the Dirichlet Green function for the sphere. In spherical coordinates, with gamma the angle between x and x prime, expand both distances. Now the symmetry between x and x prime is obvious. So is the fact that G vanishes when either point is on the sphere.",
