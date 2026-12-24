@@ -101,7 +101,8 @@ class J03(PH):
         cross = VGroup(Line(P2(0.3, 2.0), P2(5.5, 2.6), color=REDc, stroke_width=5))
         S = Circle(radius=1.8, color=EC, stroke_width=5).move_to(P2(-4.2, -0.2))
         src = dot((-4.2, -0.2), RHO, 0.15)
-        flux = VGroup(*[vec((-4.2 + 1.8 * np.cos(a), -0.2 + 1.8 * np.sin(a)), (-4.2 + 2.6 * np.cos(a), -0.2 + 2.6 * np.sin(a)), GF, 4) for a in np.linspace(0, TAU, 12, endpoint=False)])
+        flux = VGroup(*[vec((-4.2 + 2.6 * np.cos(a), -0.2 + 2.6 * np.sin(a)), (-4.2 + 1.8 * np.cos(a), -0.2 + 1.8 * np.sin(a)), GF, 4) for a in np.linspace(0, TAU, 12, endpoint=False)])
+        gl = N("arrows: ∇G, pointing inward", (-4.2, 2.7), GF, 20, 5)
         chk = E(r"\text{sphere, source at centre: }\ \frac{\partial}{\partial n'}\frac{1}{r'}=-\frac{1}{a^2}=-\frac{4\pi}{4\pi a^2}", (0, -3.4), 30, 11)
         self.nar("For the Neumann problem we know the normal derivative and not the potential. The natural guess is to demand that the normal derivative of G vanishes on S. That would remove the unwanted term. But Gauss's theorem forbids it. Integrate the defining equation over the volume and you get minus four pi. By the divergence theorem, this is the flux of the gradient of G out through the surface. So the normal derivative cannot be zero everywhere. The simplest allowed choice is a constant, minus four pi divided by the total area S. A point source at the centre of a sphere shows it directly.",
                  [FadeIn(h), Create(S), FadeIn(src)],
@@ -109,7 +110,7 @@ class J03(PH):
                  still(),
                  [Create(cross)],
                  FadeIn(a1),
-                 [FadeIn(a2), Create(flux)],
+                 [FadeIn(a2), Create(flux), FadeIn(gl)],
                  still(),
                  [FadeIn(a3), FadeIn(t), Create(box(a3, EC))],
                  FadeIn(chk))
@@ -218,6 +219,7 @@ class J03(PH):
             r2 = np.sqrt((x - cx - xs_) ** 2 + (y - y0 + zs_) ** 2 + 0.004)
             return 1 / r1 - 1 / r2
         cs = contours(G, [0.08, 0.16, 0.3, 0.5, 0.85, 1.5, 3.0], (-6.8, -0.8), (y0 + 0.001, 2.6), col=PHI, w=2.5, n=200)
+        cs = VGroup(*[m for m in cs if m.width > 1.0])  # drop corner stubs
         pl = Line(P2(-6.8, y0), P2(-0.8, y0), color=WHITE, stroke_width=7)
         src = q((cx, y0 + zs_), 1, 0.22)
         img = q((cx, y0 - zs_), -1, 0.22).set_opacity(0.6)

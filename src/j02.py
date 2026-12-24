@@ -329,11 +329,11 @@ class J02(PH):
         t2 = N("level lines of Φ, field arrows point downhill", (-3.85, -3.35), PHI, 20, 5.8)
         a3 = E(r"\Phi:\ \text{one function instead of three}", (3.1, -1.5), 32, 6.6)
         self.nar("Because a scalar is easier to handle than a vector, we give it a name. The scalar potential Phi is defined so that E is minus its gradient. Comparing with the previous result, Phi is the charge density divided by distance, integrated over all charges. Only its differences matter, so a constant may be added. The picture shows computed level lines for a positive and a negative charge. The field arrows cross them at right angles and point toward lower potential.",
-                 [FadeIn(h), FadeIn(a3)],
+                 [FadeIn(h), FadeIn(a3), FadeIn(dots)],
                  FadeIn(a1),
                  [FadeIn(a2), Create(box(a2, PHI))],
                  FadeIn(t),
-                 [FadeIn(dots), Create(cs), FadeIn(t2)],
+                 [Create(cs), FadeIn(t2)],
                  Create(fld))
 
     def sc52_work(self):
