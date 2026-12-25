@@ -340,7 +340,7 @@ class J09(PH):
         d = Q(r"\int J_j\,d^3x'=0", -3.2, -3.0, 36, EC)
         e = Q(r"\int J_j\,(\mathbf{x}'\cdot\mathbf{a})\,d^3x'=(\mathbf{m}\times\mathbf{a})_j", 2.8, -3.0, 36, GLD)
         ne = N("from section 5.6, with a = ∇B_k(0)", 2.8, -3.7, GREY_B, 20, 6)
-        self.nar("Section seven asks how a localized current responds to an external field. Start from the total force and torque.",
+        self.nar("Now we ask how a localized current responds to an external field. Start from the total force and torque.",
                  FadeIn(h),
                  [FadeIn(a), FadeIn(na)])
         self.nar("If the field varies slowly across the distribution, expand each component about a suitable origin.",
@@ -504,7 +504,7 @@ class J09(PH):
                  still())
         self.nar("The other comes from the electron's orbital motion, a moving charge, and is proportional to its angular momentum.",
                  [FadeIn(a), FadeIn(na)])
-        self.nar("Putting nuclear moment dot field together gives the hyperfine Hamiltonian.",
+        self.nar("Minus the nuclear moment dotted into that total field gives the hyperfine Hamiltonian.",
                  [FadeIn(b), FadeIn(d), FadeIn(nd)])
 
     def sc18_21cm(self):
@@ -513,13 +513,13 @@ class J09(PH):
         ba = box(a)
         na = N("(5.74) l = 0: the 1/r³ terms average to zero", 0, 1.1, GREY_B, 22, 12)
         t = N("l ≠ 0: the wave function vanishes at the origin, only the second term contributes (Fermi, 1930)", 0, 0.35, WHITE, 22, 13)
-        lo = Line(P2(-3.0, -2.6), P2(0.0, -2.6), color=EC, stroke_width=5)
-        hi = Line(P2(-3.0, -1.0), P2(0.0, -1.0), color=GLD, stroke_width=5)
-        base = Line(P2(-6.3, -2.0), P2(-4.3, -2.0), color=WHITE, stroke_width=4)
-        d1 = DashedLine(P2(-4.3, -2.0), P2(-3.0, -1.0), color=GREY_B)
-        d2 = DashedLine(P2(-4.3, -2.0), P2(-3.0, -2.6), color=GREY_B)
-        lb = VGroup(N("H atom, 1s", -5.3, -2.45, GREY_B, 21, 2.4), N("triplet (spins parallel)", -1.5, -0.6, GLD, 21, 4), N("singlet (antiparallel)", -1.5, -3.05, EC, 21, 4))
-        ph = vec(P2(0.5, -1.0), P2(0.5, -2.6), REDc, 4)
+        lo = Line(P2(-3.0, -2.9), P2(0.0, -2.9), color=EC, stroke_width=5)
+        hi = Line(P2(-3.0, -1.3), P2(0.0, -1.3), color=GLD, stroke_width=5)
+        base = Line(P2(-6.3, -1.7), P2(-4.3, -1.7), color=WHITE, stroke_width=4)
+        d1 = DashedLine(P2(-4.3, -1.7), P2(-3.0, -1.3), color=GREY_B)
+        d2 = DashedLine(P2(-4.3, -1.7), P2(-3.0, -2.9), color=GREY_B)
+        lb = VGroup(N("H atom, 1s", -5.3, -2.15, GREY_B, 21, 2.4), N("triplet (spins parallel)", -1.5, -0.9, GLD, 21, 4), N("singlet (antiparallel)", -1.5, -3.35, EC, 21, 4))
+        ph = vec(P2(0.5, -1.3), P2(0.5, -2.9), REDc, 4)
         lam = hyperfine_wavelength(8 * np.pi / 3) * 100
         v = Q(r"\lambda=\frac{hc}{\Delta E}\approx %.0f\ \text{cm}" % lam, 3.6, -1.7, 46, REDc)
         nv = N("the astrophysical 21 cm line", 3.6, -2.8, GREY_B, 23, 5)

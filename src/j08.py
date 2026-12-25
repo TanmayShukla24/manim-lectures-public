@@ -39,7 +39,7 @@ class J08(PH):
         mg = VGroup(Rectangle(width=0.55, height=0.55, stroke_width=2, color=WHITE).set_fill(REDc, 0.8).move_to(P2(0.75, -0.6)),
                     Rectangle(width=0.55, height=0.55, stroke_width=2, color=WHITE).set_fill(EC, 0.8).move_to(P2(1.3, -0.6)),
                     N("magnetic charge: none found", 4.3, -0.6, WHITE, 24, 5))
-        t = N("lodestones, the compass, Gilbert on the earth as a magnet (before 1600)", 0, 2.4, GREY_B, 23, 12)
+        t = N("lodestones, the compass, Gilbert on the earth as a magnet (up to 1600)", 0, 2.4, GREY_B, 23, 12)
         end = N("the basic magnetic object is the dipole", 2.8, -2.2, GLD, 26, 7)
         self.nar("Chapter five turns to steady magnetic fields. Magnetism was known in ancient times, as lodestones, the compass, and Gilbert's study of the earth.",
                  FadeIn(h),
@@ -180,7 +180,7 @@ class J08(PH):
         rv = DashedLine(P2(x0, -1.0), P, color=GREY_B)
         rl = Q("R", x0 + 1.5, -1.35, 30, GREY_B)
         pl = Q("P", P[0] + 0.3, P[1], 30)
-        ll = Q("l", x0 - 0.3, 0.0 - 1.6, 30, GREY_B)
+        ll = Q("l", x0 + 0.3, 0.1, 30, GREY_B)
         a = Q(r"|d\mathbf{l}\times\mathbf{x}|=R\,dl,\qquad|\mathbf{x}|=\sqrt{R^2+l^2}", 2.9, 2.0, 32, WHITE, 7.2)
         b = Q(r"|\mathbf{B}|=\frac{\mu_0}{4\pi}IR\int_{-\infty}^{\infty}\frac{dl}{(R^2+l^2)^{3/2}}", 2.9, 0.6, 36, BC)
         c = Q(r"\int_{-\infty}^{\infty}\frac{dl}{(R^2+l^2)^{3/2}}=\left[\frac{l}{R^2\sqrt{R^2+l^2}}\right]_{-\infty}^{\infty}=\frac{2}{R^2}", 2.9, -0.9, 32, GREY_A, 7)
@@ -264,7 +264,7 @@ class J08(PH):
                 g.add(Line(P2(x, -0.3), P2(x, 2.1), color=GREY_B, stroke_width=5))
                 g.add(vec(P2(x - 0.3, 0.4 if up else 1.4), P2(x - 0.3, 1.4 if up else 0.4), RHO, 4, 0.16))
                 out = (1 if s < 0 else -1) if same else (-1 if s < 0 else 1)
-                g.add(vec(P2(x + 0.05 * out, 1.0), P2(x + 0.6 * out, 1.0), BC, 6, 0.18))
+                g.add(vec(P2(x + 0.05 * out, 1.75), P2(x + 0.6 * out, 1.75), WHITE, 6, 0.18))
             return g
         p1 = pair(-4.6, True)
         p2 = pair(-1.4, False)
@@ -614,7 +614,7 @@ class J08(PH):
             for j in range(4):
                 c = P2(-6.2 + 0.75 * i, -1.6 + 0.8 * j)
                 t = rng.uniform(0, TAU)
-                loops.add(VGroup(Circle(radius=0.22, color=RHO, stroke_width=3).move_to(c), vec(c - 0.3 * P2(np.cos(t), np.sin(t)), c + 0.3 * P2(np.cos(t), np.sin(t)), BC, 4, 0.12)))
+                loops.add(VGroup(Ellipse(width=0.2, height=0.5, color=RHO, stroke_width=3).rotate(t).move_to(c), vec(c - 0.3 * P2(np.cos(t), np.sin(t)), c + 0.3 * P2(np.cos(t), np.sin(t)), BC, 4, 0.12)))
         a = Q(r"\nabla\cdot\mathbf{B}=0", 3.0, 1.5, 46, BC)
         na = N("(5.75) survives averaging", 3.0, 0.65, GREY_B, 22, 6)
         b = Q(r"\mathbf{M}(\mathbf{x})=\sum_iN_i\,\langle\mathbf{m}_i\rangle", 3.0, -0.5, 42, GLD)
@@ -740,7 +740,7 @@ class J08(PH):
         nc = N("(5.88) linear media, K = 0", 5.0, -1.2, GREY_B, 22, 3.4)
         d = Q(r"\mathbf{H}_2\cdot\mathbf{n}=\frac{\mu_1}{\mu_2}\mathbf{H}_1\cdot\mathbf{n},\qquad\mathbf{H}_2\times\mathbf{n}=\mathbf{H}_1\times\mathbf{n}", 0, -2.8, 36, PHI)
         nd = N("(5.89) the same, in terms of H", 5.0, -2.8, GREY_B, 22, 3.4)
-        self.nar("At an interface between two media we use the conditions derived in section I.5. The normal n points from region one into two.",
+        self.nar("At an interface between two media, Gauss's and Stokes's theorems give the conditions. The normal n points from region one into two.",
                  [FadeIn(h), FadeIn(up), FadeIn(dn), Create(line)],
                  [Create(n), FadeIn(lab)])
         self.nar("The normal component of B is continuous.",
@@ -792,7 +792,7 @@ class J08(PH):
         d = Q(r"\mu\ \text{constant:}\quad\nabla(\nabla\cdot\mathbf{A})-\nabla^2\mathbf{A}=\mu\mathbf{J}", 0, -2.05, 38, EC)
         nd = N("(5.92)", 5.0, -2.05)
         e = N("Coulomb gauge: (5.31) with current (μ/μ₀)J, like ε₀ρ/ε in a uniform dielectric; match regions with (5.88) or (5.89)", 0, -3.3, GRNc, 22, 12.5)
-        self.nar("Section nine surveys the techniques available for magnetostatic boundary value problems, starting from these two equations.",
+        self.nar("Next we survey the techniques for magnetostatic boundary value problems, starting from these two equations.",
                  [FadeIn(h), FadeIn(a), FadeIn(na)])
         self.nar("The first method works generally. Introduce a vector potential, and use the constitutive relation to express H.",
                  still(),
@@ -1093,7 +1093,7 @@ class J08(PH):
         c = P2(-4.1, 0.0)
         ring = Annulus(inner_radius=0.95, outer_radius=1.5, color=GREY_B, fill_opacity=0.6).move_to(c)
         fld = VGroup(*[vec(P2(x, y), P2(x + 0.7, y), BC, 3, 0.14) for x in (-6.8, -2.1) for y in (-1.8, -0.8, 0.8, 1.8)])
-        lab = VGroup(Q("a", c[0] + 0.25, c[1] + 0.45, 28), Q("b", c[0] - 0.55, c[1] - 0.6, 28), vec(c, c + P2(0.95 * np.cos(2.0), 0.95 * np.sin(2.0)), WHITE, 3, 0.12), vec(c, c + P2(1.5 * np.cos(-0.7), 1.5 * np.sin(-0.7)), WHITE, 3, 0.12), Q(r"\mu", c[0] + 1.2, c[1] + 0.25, 28))
+        lab = VGroup(Q("a", c[0] + 0.25, c[1] + 0.45, 28), Q("b", c[0] + 0.45, c[1] - 0.8, 28), vec(c, c + P2(0.95 * np.cos(2.0), 0.95 * np.sin(2.0)), WHITE, 3, 0.12), vec(c, c + P2(1.5 * np.cos(-0.7), 1.5 * np.sin(-0.7)), WHITE, 3, 0.12), Q(r"\mu", c[0] + 1.2, c[1] + 0.25, 28))
         t = N("empty region with B₀ = μ₀H₀, then a hollow permeable body is added", 0.2, 2.6, GREY_B, 22, 12)
         a = Q(r"r>b:\quad\Phi_M=-H_0r\cos\theta+\sum_{l=0}^{\infty}\frac{\alpha_l}{r^{l+1}}P_l(\cos\theta)", 2.6, 1.5, 32, EC, 8)
         na = N("(5.117)", 2.6, 0.65)
@@ -1182,7 +1182,7 @@ class J08(PH):
                  [FadeIn(f), FadeIn(nf)])
         self.nar("The field inside falls off inversely with the permeability.",
                  FadeIn(t))
-        self.nar("For example, a shell whose thickness is a tenth of its radius already reduces the field about sixty fold.",
+        self.nar("For example, with relative permeability one thousand, a shell a tenth of its radius thick reduces the field about sixty fold.",
                  FadeIn(t2))
         self.nar("So with high permeability materials, even a relatively thin shell gives a large reduction.",
                  FadeIn(t3))
@@ -1284,6 +1284,12 @@ class J08(PH):
             lines.add(poly_line(pts, BC, 2.5, every=3))
             if pts[-1][1] < c[1] - 1.5:  # left the box below: draw the mirror branch that returns through the hole
                 lines.add(poly_line([P2(2 * c[0] - q[0], q[1]) for q in pts], BC, 2.5, every=3))
+        for y0 in (-1.0, -0.9):  # loops that pass through the opening and return inside the frame
+            frame = (c[0] - 3.05, c[0] + 3.0, c[1] - 2.0, c[1] + 2.5)
+            under = stream(F, c + P2(y0, -0.002), 0.02, 600, box=frame, stop=lambda p: p[0] >= c[0])
+            before = stream(lambda p: -F(p), c + P2(y0, 0.002), 0.02, 600, box=frame)
+            half = before[::-1] + under
+            lines.add(poly_line(half + [P2(2 * c[0] - q[0], q[1]) for q in half[::-1]], BC, 2.5, every=3))
         pl = VGroup(Line(c + P2(-3.0, 0), c + P2(-a0, 0), color=GREY_B, stroke_width=7), Line(c + P2(a0, 0), c + P2(3.0, 0), color=GREY_B, stroke_width=7))
         lab = N("H in the plane x = 0, from the exact solution", -3.6, -2.9, GREY_B, 21, 6.4)
         a = Q(r"\Phi^{(1)}\to\frac{2H_0a^3}{3\pi}\,\frac{y}{r^3}", 3.4, 2.2, 36, EC)
@@ -1303,7 +1309,7 @@ class J08(PH):
                  cont(Create(lines), 4.5))
         self.nar("In the opening itself, the tangential field is exactly half of H zero.",
                  FadeIn(d))
-        self.nar("The normal component is antisymmetric across the hole and grows towards the edge.",
+        self.nar("The normal component has opposite signs on opposite sides of the centre, and grows towards the edge.",
                  [FadeIn(e), FadeIn(ne)])
 
     def sc45_compare(self):
@@ -1315,7 +1321,7 @@ class J08(PH):
                            (-1.1, "size, same field strength", "p from (3.183)", "m twice as large"),
                            (-2.2, "any hole shape", "dipole stays normal", "in the plane, depends on shape")]:
             rows.append(VGroup(N(k, -4.9, y, GREY_B, 22, 3.4), N(e, -1.0, y, WHITE, 22, 4.2), N(m, 3.8, y, WHITE, 22, 5.6)))
-        end = N("an irregular hole behaves like an anisotropic magnetic susceptibility (Fig. 9.4 later shows the distorted field)", 0, -3.4, GRNc, 21, 13)
+        end = N("an irregular hole behaves like an anisotropic magnetic susceptibility", 0, -3.4, GRNc, 21, 13)
         self.nar("Compare with the electric problem. Roughly speaking, the roles of tangential and normal fields are interchanged.",
                  [FadeIn(h), FadeIn(hd)],
                  FadeIn(rows[0]))

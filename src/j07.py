@@ -45,7 +45,7 @@ def sphere_lines(er, c, a, x0, x1, ys, inside_er=None):
 
 
 def molecule(c, stretch=0.0, r=0.2):
-    cloud = Ellipse(width=2 * r + stretch, height=2 * r, color=EC, stroke_width=2).set_fill(EC, 0.25).move_to(c + RIGHT * stretch / 2)
+    cloud = Ellipse(width=2 * r + stretch, height=2 * r, color=EC, stroke_width=2).set_fill(EC, 0.25).move_to(c + LEFT * stretch / 2)
     nuc = Dot(c, radius=0.055, color=REDc)
     return VGroup(cloud, nuc)
 
@@ -160,8 +160,8 @@ class J07(PH):
         for t in np.linspace(0, TAU, 14, endpoint=False):
             u = P2(np.cos(t), np.sin(t))
             st = 0.08 + 0.3 * (1 + np.cos(t)) / 2
-            mols.add(molecule(c + 1.25 * u - RIGHT * st / 2, st, 0.12))
-        tag = N("P larger on the right: more negative cloud crosses than leaves", 0.0, -3.55, GREY_B, 21, 12)
+            mols.add(molecule(c + 1.25 * u + RIGHT * st / 2, st, 0.12))
+        tag = N("P grows rightward: net negative charge inside", -2.6, -3.55, GREY_B, 21, 8)
         self.nar("Integrate by parts to move the derivative off the inverse distance and onto P.",
                  [FadeIn(h), FadeIn(a)])
         self.nar("The total divergence turns into a surface term, which vanishes for a finite piece of matter.",
@@ -273,7 +273,7 @@ class J07(PH):
         d = Q(r"\lim_{z\to0^+}\{\epsilon_1E_z,\,E_x,\,E_y\}=\lim_{z\to0^-}\{\epsilon_2E_z,\,E_x,\,E_y\}", 3.2, -1.3, 32, PHI, 6.8)
         nd = N("(4.42)", 6.4, -2.1)
         t = N("curl E = 0, so E = −∇Φ on both sides", 3.2, -3.0, GREY_B, 23, 6.5)
-        self.nar("Section four carries the methods of earlier chapters over to dielectrics. The first is the method of images.",
+        self.nar("The methods of the earlier chapters carry over to dielectrics. The first is the method of images.",
                  FadeIn(h),
                  still())
         self.nar("Put a point charge q a distance d from a plane, inside a semi infinite dielectric epsilon one.",
@@ -550,12 +550,12 @@ class J07(PH):
         med = Rectangle(width=6.6, height=5.4, stroke_width=0).set_fill(GLD, 0.14).move_to(c)
         hole = Circle(radius=a, color=GREY_B, stroke_width=3).set_fill(BG, 1).move_to(c)
         lines = sphere_lines(0.25, c, a, -6.7, -0.3, np.linspace(-2.4, 2.4, 13))
-        lab = N("lines of D, medium ε/ε₀ = 4 (illustrative)", -3.5, -3.4, GREY_B, 21, 6)
+        lab = N("lines of D, ε/ε₀ = 4 outside; sparser inside, since D = ε₀E there", -3.5, -3.4, GREY_B, 21, 6)
         r = Q(r"\frac{\epsilon}{\epsilon_0}\ \longrightarrow\ \frac{\epsilon_0}{\epsilon}", 3.4, 2.0, 42, PHI)
         e = Q(r"E_{\text{in}}=\frac{3\epsilon}{2\epsilon+\epsilon_0}\,E_0\;>E_0\quad(\epsilon>\epsilon_0)", 3.4, 0.4, 36, GLD, 6.6)
         ne = N("(4.59)", 3.4, -0.55)
         p = Q(r"p=4\pi\epsilon_0\left(\frac{\epsilon/\epsilon_0-1}{2\epsilon/\epsilon_0+1}\right)a^3E_0", 3.4, -1.8, 36, EC)
-        np_ = N("(4.60) dipole outside, pointing against the applied field", 3.4, -2.8, GREY_B, 22, 6.5)
+        np_ = N("(4.60) p in Φ = p cos θ / 4πε₀r², against the applied field", 3.4, -2.8, GREY_B, 22, 6.5)
         self.nar("The opposite problem is a spherical cavity cut in a dielectric, with a uniform field applied far away.",
                  [FadeIn(h), FadeIn(med), FadeIn(hole)])
         self.nar("The boundary conditions have the same form. Only the ratio of permittivities is inverted.",
@@ -587,7 +587,7 @@ class J07(PH):
         nc = N("(4.61)", 3.2, -1.2)
         t1 = N("E_near: the true contribution of the close neighbours", 3.2, -2.05, GRNc, 22, 6.5)
         t2 = N("E_P: the same neighbours, treated as a smooth continuum", 3.2, -3.05, PHI, 22, 6.5)
-        self.nar("Sections five and six connect the measured susceptibility to properties of single molecules, using classical models.",
+        self.nar("Next we connect the measured susceptibility to properties of single molecules, using classical models.",
                  [FadeIn(h), FadeIn(dots)],
                  still())
         self.nar("The susceptibility is defined using the macroscopic field. But a molecule does not feel that average field.",
@@ -614,7 +614,7 @@ class J07(PH):
         nb = N("(4.62), using (4.18)", 0, -1.2)
         c = Q(r"\mathbf{E}_i=\frac{1}{3\epsilon_0}\mathbf{P}+\mathbf{E}_{\text{near}}", 0, -2.4, 42, WHITE)
         nc = N("(4.63)", 0, -3.45)
-        self.nar("The continuum part is easy, thanks to the integral we proved in section one.",
+        self.nar("The continuum part is easy, thanks to an earlier result for the field integrated over a sphere.",
                  FadeIn(h),
                  still())
         self.nar("The sphere carries a total dipole moment equal to its volume times P.",
@@ -746,7 +746,7 @@ class J07(PH):
         a = Q(r"\gamma\ \text{is a volume:}\quad\gamma_{\text{el}}\lesssim10^{-29}\ \text{m}^3\ (\text{molecular size})", -0.2, 2.3, 32, WHITE, 12)
         b = Q(r"\lambda\approx3000\ \text{\AA}\ \Rightarrow\ \omega\approx6\times10^{15}\ \text{s}^{-1}", -0.2, 1.3, 32, GREY_A)
         c = Q(r"\gamma_{\text{el}}\sim\frac{e^2}{m\omega^2\epsilon_0}\approx8.8\times10^{-29}\ \text{m}^3", -0.2, 0.2, 34, GLD)
-        nc = N("our arithmetic; the text prints 0.88 × 10⁻²⁹", 4.8, 0.2, GREY_B, 20, 3.8)
+        nc = N("only an order of magnitude estimate", 4.8, 0.2, GREY_B, 20, 3.8)
         d = Q(r"\text{gas at NTP: }N=2.7\times10^{25}\ \text{m}^{-3}\ \Rightarrow\ \chi_e\lesssim10^{-3}", -0.2, -0.95, 32, EC)
         base = -3.2
         rows = [("air", "1.00054", 0.00054), ("ammonia", "1.0072", 0.0072), ("methyl alcohol", "1.0057", 0.0057), ("helium", "1.000068", 0.000068)]
@@ -764,7 +764,7 @@ class J07(PH):
         self.nar("Alternatively, electrons are bound with frequencies like those of light. Take a wavelength of three thousand angstroms.",
                  still(),
                  FadeIn(b))
-        self.nar("Putting in the electron charge and mass gives a few times ten to the minus twenty nine cubic metres.",
+        self.nar("Putting in the electron charge and mass gives about nine times ten to the minus twenty nine cubic metres.",
                  [FadeIn(c), FadeIn(nc)])
         self.nar("For a gas at normal temperature and pressure, the susceptibility should then be about a thousandth or less.",
                  FadeIn(d))
