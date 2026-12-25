@@ -178,7 +178,7 @@ class J03(PH):
         img = q((-3.7, -2.1), -1, 0.24).set_opacity(0.75)
         ls = N("unit source at x'", (-1.9, 1.3), REDc, 20, 3)
         li = N("charges outside V", (-1.9, -2.3), BLUEc, 20, 3)
-        ind = VGroup(*[N("-", (-3.7 + d, -0.75), BLUEc, 26, 1) for d in (-2.0, -1.2, -0.7, -0.35, 0.0, 0.35, 0.7, 1.2, 2.0)])
+        ind = VGroup(*[N("-", (-4.7 + d, -0.75), BLUEc, 26, 1) for d in (-1.8, -1.2, -0.7, -0.35, 0.0, 0.35, 0.7, 1.2, 1.8)])
         a1 = E(r"\frac{F(\mathbf{x},\mathbf{x}')}{4\pi\epsilon_0}:\ \text{solves Laplace inside }V", (3.2, 2.3), 32, 6.8)
         t1 = N("so it is the potential of charges outside V", (3.2, 1.2), WHITE, 22, 6.6)
         t2 = N("chosen so that, with the point charge, Φ = 0 (or ∂Φ/∂n = 0) on S", (3.2, 0.0), WHITE, 22, 6.6)

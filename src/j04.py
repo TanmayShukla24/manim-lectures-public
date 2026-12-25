@@ -27,9 +27,9 @@ class J04(PH):
         rl = note("region of interest V", -3.2, 1.7, EC)
         wall = Rectangle(width=0.5, height=4.2, color=GREY_B, stroke_width=2).set_fill(GREY_D, 0.8).move_to(P2(-5.75, 0.0))
         wl = note("conductor", -5.5, -2.45)
-        q = chg(P2(-3.8, 0.0), 1)
-        ql = lbl("q", P2(-3.8, 0.5))
-        gh = chg(P2(-6.5, 0.0), -1)
+        q = chg(P2(-4.2, 0.0), 1)
+        ql = lbl("q", P2(-4.2, 0.5))
+        gh = chg(P2(-6.8, 0.0), -1)
         t1 = note("point charges near conductors that are grounded or held at a fixed potential", 3.2, 2.1, WHITE, 24, 6.2)
         t2 = note("guess a few extra charges outside V that reproduce the boundary condition", 3.2, 0.55, GLD, 24, 6.2)
         t3 = E(r"\Phi_{\rm total}=\underbrace{\Phi_{\rm real}}_{\text{Poisson, inside }V}+\underbrace{\Phi_{\rm images}}_{\text{Laplace inside }V}", 3.3, -1.1, 34)
@@ -198,7 +198,7 @@ class J04(PH):
             u = P2(-np.cos(t), np.sin(t))
             dens.add(Line(O + a * u, O + (a + 0.02) * u, color=BLUEc, stroke_width=3 + 4 * v))
         t1 = note("field lines for y = 2a", 3.7, -3.25)
-        self.nar("Here is that density, plotted against the angle gamma in units of minus q over four pi a squared. For a charge at twice the radius it peaks at three, right under the charge. Move the charge to four radii, and the distribution is much flatter and weaker. The picture on the right shows the field lines for the closer case. They leave the charge and end on the near side of the sphere. The thickness of the rim shows how strongly the negative charge is concentrated there.",
+        self.nar("Here is that density, plotted against the angle gamma in units of minus q over four pi a squared. For a charge at twice the radius it peaks at three, right under the charge. Move the charge to four radii, and the distribution is much flatter and weaker. The picture on the right shows the field lines for the closer case. Half of them end on the sphere, mostly on its near side, and the rest escape to infinity. The thickness of the rim shows how strongly the negative charge is concentrated there.",
                  [FadeIn(h), FadeIn(g)],
                  [cont(Create(c2), 3.0), FadeIn(l2)],
                  [cont(Create(c4), 3.0), FadeIn(l4)],
@@ -553,7 +553,7 @@ class J04(PH):
         e2 = E(r"\Phi(\mathbf{x})=\frac{1}{4\pi}\int\Phi(a,\theta',\phi')\,\frac{a\,(x^2-a^2)}{(x^2+a^2-2ax\cos\gamma)^{3/2}}\,d\Omega'\qquad(2.19)", 0, -0.8, 36, GRNc, 12)
         e3 = E(r"\cos\gamma=\cos\theta\cos\theta'+\sin\theta\sin\theta'\cos(\phi-\phi')", 0, -2.15, 32, WHITE, 12)
         t = note("inside the sphere: replace (x² - a²) by (a² - x²). With charges present, add the volume term with G of (2.17)", 0, -3.2, GREY_B, 23, 12)
-        self.nar("For the Dirichlet solution of the Poisson equation we need G and its normal derivative on the surface. The normal n prime points out of the volume of interest, which here means inward, toward the center. Differentiating the two terms of G and setting x prime equal to a gives a single compact expression. Notice that it is essentially the induced charge density we found earlier. With da prime equal to a squared d Omega prime, the solution outside a sphere with a given surface potential follows. Here gamma is the angle between the field direction and the surface point. For the interior problem the normal points outward, so the sign flips. And if there is charge in the volume, we add the volume integral.",
+        self.nar("For the Dirichlet solution of the Poisson equation we need G and its normal derivative on the surface. The normal n prime points out of the volume of interest, which here means inward, toward the center. Differentiating the two terms of G and setting x prime equal to a gives a single compact expression. Notice that it is essentially the induced charge density we found earlier. With da prime equal to a squared d Omega prime, the solution outside a sphere with a given surface potential follows. Here gamma is the angle, seen from the center, between the field point and the surface point. For the interior problem the normal points outward, so the sign flips. And if there is charge in the volume, we add the volume integral.",
                  [FadeIn(h), FadeIn(e0)],
                  still(),
                  FadeIn(e1),

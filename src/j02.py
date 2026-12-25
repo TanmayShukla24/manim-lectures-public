@@ -46,8 +46,8 @@ class J02(PH):
         g2 = vec((-2.6, 0.4), (-3.5, 0.4), GF, 5)
         c = q((-4.0, -2.3), 1, 0.25)
         s1 = vec((-2.2, 0.4), (-1.3, 0.4), GREY_B, 4)
-        s2 = vec((-2.2, 0.4), (-1.75, 1.0), GREY_B, 4)
-        s3 = vec((-2.2, 0.4), (-0.85, 1.0), GLD, 6)
+        s2 = vec((-2.2, 0.4), (-1.7, 1.15), GREY_B, 4)
+        s3 = vec((-2.2, 0.4), (-0.8, 1.15), GLD, 6)
         l1 = N("force grows with each charge", (3.4, 2.2), WHITE, 22, 6)
         l2 = N("falls as the inverse square of the distance", (3.4, 1.2), WHITE, 22, 6)
         l3 = N("acts along the line joining them", (3.4, 0.2), WHITE, 22, 6)
@@ -61,7 +61,7 @@ class J02(PH):
                  [FadeIn(l2), Create(f1), Create(f2)],
                  FadeIn(l3),
                  [FadeIn(l4), FadeOut(f1), FadeOut(f2), ReplacementTransform(b, qneg), Create(g1), Create(g2)],
-                 [FadeOut(g1), FadeOut(g2), FadeIn(c), FadeOut(dl)],
+                 [FadeOut(g1), FadeOut(g2), ReplacementTransform(qneg, q((-2.2, 0.4), 1, 0.28)), FadeIn(c), FadeOut(dl)],
                  [FadeIn(l5), Create(s1), Create(s2), Create(s3)],
                  FadeIn(l6))
 
