@@ -607,7 +607,7 @@ class J06(PH):
                  [Create(ax), FadeIn(ticks), FadeIn(yt), FadeIn(xl)])
         self.nar("The energy follows one minus three cosine squared theta.",
                  [FadeIn(f), Create(g), FadeIn(dot)])
-        self.nar("Turn the second dipole around the first. Near the joining line the pair attracts, and near the perpendicular it repels.",
+        self.nar("Now swing the second dipole around the first. When it sits near the axis of the moments they attract, and when it sits broadside they repel.",
                  cont(ApplyMethod(th.set_value, PI / 2), 4.5),
                  cont(ApplyMethod(th.set_value, PI), 4.5))
         self.nar("The crossover is where cosine squared theta equals one third, near fifty five degrees.",
