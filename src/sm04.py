@@ -68,16 +68,16 @@ class SM04(PH):
         right = R(-1.9, 0.2, 2.8, 3.4, BLUEc, 0.06)
         g1 = cloud(-4.9, 0.2, 2.5, 3.0, 36, HOT, 21)
         g2 = cloud(-1.9, 0.2, 2.5, 3.0, 9, BLUEc, 22)
-        l1 = N("high μ", -4.9, 2.3, HOT, 24, 3)
-        l2 = N("low μ", -1.9, 2.3, BLUEc, 24, 3)
+        l1 = N("box 1: high μ", -4.9, 2.3, HOT, 24, 3)
+        l2 = N("box 2: low μ", -1.9, 2.3, BLUEc, 24, 3)
         flow = V((-4.2, -1.9), (-2.4, -1.9), GLD, 6, 0.3)
         lf = N("net flow of particles", -3.4, -2.4, GLD, 22, 5)
         a1 = E(r"dS=\frac1T\,dE+\frac PT\,dV-\frac{\mu}{T}\,dN", 3.4, 2.2, 36, 6.6)
-        a2 = E(r"dS_{\rm total}=\frac{\mu_2-\mu_1}{T}\,dN_{1\to2}\ \geq0", 3.4, 0.8, 36, 6.6, GLD)
+        a2 = E(r"dS_{\rm total}=\frac{\mu_1-\mu_2}{T}\,dN_{1\to2}\ \geq0", 3.4, 0.8, 36, 6.6, GLD)
         t1 = N("particles go from high μ to low μ until the two are equal", 3.4, -0.4, WHITE, 22, 6.4)
         a3 = E(r"\text{ideal gas: }\ \mu=kT\ln(n\lambda^3)", 3.4, -1.7, 38, 6.4)
         t2 = N("higher density n, higher μ;  dilute gas: μ is negative", 3.4, -2.9, GRNc, 22, 6.4)
-        self.nar("Since mu is new, let us pause on its meaning. It appears in the change of entropy, as minus mu over T times the change of particle number. Put two boxes of gas in contact, at the same temperature, through a small hole. Let a few particles move from the first box to the second. The total entropy changes by the difference of the two mu over T, times the number moved. The second law says this cannot be negative. So particles move from high chemical potential to low. The flow stops when the two potentials are equal. For an ideal gas, mu is k T times the logarithm of the density times the thermal wavelength cubed. So a denser gas has a higher mu, and particles leave it. For an ordinary dilute gas, the argument of the logarithm is tiny, and mu is negative.",
+        self.nar("Since mu is new, let us pause on its meaning. It appears in the change of entropy, as minus mu over T times the change of particle number. Put two boxes of gas in contact, at the same temperature, through a small hole. Let a few particles move from the first box to the second. The total entropy changes by mu of the first box minus mu of the second, over T, times the number moved. The second law says this cannot be negative. So particles move from high chemical potential to low. The flow stops when the two potentials are equal. For an ideal gas, mu is k T times the logarithm of the density times the thermal wavelength cubed. So a denser gas has a higher mu, and particles leave it. For an ordinary dilute gas, the argument of the logarithm is tiny, and mu is negative.",
                  [FadeIn(h), Create(left), Create(right)],
                  FadeIn(a1),
                  [FadeIn(g1), FadeIn(g2), FadeIn(l1), FadeIn(l2)],
@@ -149,8 +149,8 @@ class SM04(PH):
         lm = N("M independent sites; gas at pressure P above", -3.9, -1.6, GREY_B, 22, 5.6)
         a1 = E(r"\mathcal{Q}=\left(1+z\,e^{-\beta\varepsilon}\right)^{M}", 3.1, 2.4, 40, 7)
         a2 = E(r"\bar N=z\frac{\partial\ln\mathcal{Q}}{\partial z}=M\,\frac{ze^{-\beta\varepsilon}}{1+ze^{-\beta\varepsilon}}", 3.1, 1.1, 36, 7)
-        a3 = E(r"z=\frac{P\lambda^3}{kT}\ \Rightarrow\ f=\frac{P}{P+P_0(T)},\quad P_0=\frac{kT}{\lambda^3}e^{\beta\varepsilon}", 3.1, -0.3, 34, 7.2, GLD)
-        ax = Ax(0.6, -3.1, 5.0, 1.8, (0, 6), (0, 1.05))
+        a3 = E(r"z=\frac{P\lambda^3}{kT}\ \Rightarrow\ f=\frac{P}{P+P_0(T)},\quad P_0=\frac{kT}{\lambda^3}e^{\beta\varepsilon}", 3.1, -0.2, 34, 7.2, GLD)
+        ax = Ax(0.6, -3.15, 5.0, 1.5, (0, 6), (0, 1.05))
         fr = ax.frame("P / P0", "coverage f")
         cu = ax.curve(lambda x: x / (1 + x), HOT)
         half = VGroup(ax.seg((1, 0), (1, 0.5)), ax.seg((0, 0.5), (1, 0.5)), ax.tick(1, "1"))
@@ -262,11 +262,11 @@ class SM04(PH):
 
     def sc09_grandQ(self):
         h = H("Fugacity and the grand partition function")
-        a1 = E(r"z\equiv e^{-\alpha}=e^{\mu/kT}\quad\text{(fugacity)}", 0, 2.4, 42, 9, GLD)
-        a2 = E(r"\sum_{r,s}z^{N_r}e^{-\beta E_s}=\sum_{N=0}^{\infty}z^{N}\sum_se^{-\beta E_s}", 0, 1.2, 38, 11)
-        a3 = E(r"\mathcal{Q}(z,V,T)=\sum_{N=0}^{\infty}z^{N}Q_N(V,T),\qquad Q_0=1", 0, 0.0, 42, 11, GLD)
-        a4 = E(r"\frac{PV}{kT}=q=\ln\mathcal{Q}(z,V,T)", 0, -1.15, 40, 9)
-        bs = bars(-4.5, -3.3, [1, 2.0, 2.0, 1.33, 0.67, 0.27, 0.09], 0.62, 1.0, 0.6, BLUEc, ["N=0", "1", "2", "3", "4", "5", "6"])
+        a1 = E(r"z\equiv e^{-\alpha}=e^{\mu/kT}\quad\text{(fugacity)}", 0, 2.45, 40, 9, GLD)
+        a2 = E(r"\sum_{r,s}z^{N_r}e^{-\beta E_s}=\sum_{N=0}^{\infty}z^{N}\sum_se^{-\beta E_s}", 0, 1.4, 36, 11)
+        a3 = E(r"\mathcal{Q}(z,V,T)=\sum_{N=0}^{\infty}z^{N}Q_N(V,T),\qquad Q_0=1", 0, 0.0, 38, 11, GLD)
+        a4 = E(r"\frac{PV}{kT}=q=\ln\mathcal{Q}(z,V,T)", 0, -1.35, 38, 9)
+        bs = bars(-4.5, -3.45, [1, 2.0, 2.0, 1.33, 0.67, 0.27, 0.09], 0.62, 0.65, 0.6, BLUEc, ["N=0", "1", "2", "3", "4", "5", "6"])
         t1 = N("terms of the sum (z Q1 = 2, ideal gas, illustrative)", 4.3, -2.6, GREY_B, 20, 4.8)
         self.nar("It is convenient to use z, the exponential of mu over k T. It is called the fugacity. It measures how strongly the reservoir pushes particles into the system. Now do the double sum in two stages. First sum over all states with a fixed number N. That gives the canonical partition function Q N. Then sum over N, with each term weighted by z to the N. The result is the grand partition function, a script Q. Its logarithm is P V over k T. So the pressure follows directly from this one function. Each term of the series is proportional to the probability of holding N particles. Here is how the terms might look for a small system.",
                  [FadeIn(h)],
@@ -323,7 +323,7 @@ class SM04(PH):
         a5 = E(r"S=\frac{U-A}{T}=kT\left(\frac{\partial q}{\partial T}\right)_{z,V}-\bar Nk\ln z+kq", 0, -1.6, 38, 11)
         t1 = N("eliminate z between P and N̄: equation of state", -3.4, -2.8, GRNc, 22, 6.4)
         t2 = N("eliminate z between N̄ and U: U(N, V, T), then Cᵥ", 3.4, -2.8, BLUEc, 22, 6.4)
-        self.nar("Why bother with a new sum? Often the canonical partition function is very hard to evaluate for a fixed N, but the grand sum is easy. This happens for quantum gases and interacting systems. Here is the recipe. The pressure is k T over V times log Q. The mean number is z times the z derivative of q. The energy is k T squared times the temperature derivative of q, holding z fixed. The free energy is mu N minus P V. The entropy is then energy minus free energy, divided by T. Eliminating z between pressure and number gives the equation of state. Eliminating z between number and energy gives the energy as a function of N, V and T. From that the heat capacity follows.",
+        self.nar("Why bother with a new sum? Often the canonical partition function is very hard to evaluate for a fixed N, but the grand sum is easy. This happens for quantum gases, and for some models with interactions. Here is the recipe. The pressure is k T over V times log Q. The mean number is z times the z derivative of q. The energy is k T squared times the temperature derivative of q, holding z fixed. The free energy is mu N minus P V. The entropy is then energy minus free energy, divided by T. Eliminating z between pressure and number gives the equation of state. Eliminating z between number and energy gives the energy as a function of N, V and T. From that the heat capacity follows.",
                  [FadeIn(h)],
                  FadeIn(t0),
                  still(),
@@ -363,8 +363,8 @@ class SM04(PH):
         a1 = E(r"A=\bar NkT\ln z-zVkTf,\qquad S=-\bar Nk\ln z+zVk\,(Tf'+f)", 0, 2.4, 36, 12)
         a2 = E(r"U=\bar NkT^2\frac{f'}{f},\qquad C_V=\bar Nk\,\frac{2Tff'+T^2(ff''-f'^2)}{f^2}", 0, 1.2, 36, 12)
         a3 = E(r"f\propto T^n:\quad U=n\bar NkT,\quad C_V=n\bar Nk,\quad P=\frac{U}{nV}", 0, -0.1, 40, 12, GLD)
-        t1 = N("n = 3/2: non-relativistic gas, P = 2U/3V", -3.2, -1.3, BLUEc, 24, 6.4)
-        t2 = N("n = 3: extreme relativistic gas, P = U/3V", 3.3, -1.3, HOT, 24, 6.4)
+        t1 = N("n = 3/2: non-relativistic gas,\nP = 2U/3V", -3.2, -1.3, BLUEc, 24, 6.4)
+        t2 = N("n = 3: extreme relativistic gas,\nP = U/3V", 3.3, -1.3, HOT, 24, 6.4)
         a4 = E(r"\text{argon, 300 K, 1 atm: }\ z=\bar N\lambda^3/V\approx1\times10^{-7}", 0, -2.4, 38, 11)
         a5 = E(r"\mu=kT\ln z\approx-0.42\ \text{eV}", 0, -3.3, 38, 9, GRNc)
         self.nar("Eliminating z also gives the free energy and the entropy as functions of N, V and T. The energy involves the logarithmic slope of f, and the heat capacity its second derivative. Usually f is a simple power, T to the n. Then the energy is n times N k T, and the heat capacity is n times N k. The pressure is the energy density divided by n. A slow moving gas has n equal to three halves, so the pressure is two thirds of the energy density. A gas moving near the speed of light has n equal to three, giving one third. For argon at room conditions, the fugacity is N lambda cubed over V, about ten to the minus seven. So the chemical potential is negative, about minus zero point four two electron volts.",
@@ -500,10 +500,10 @@ class SM04(PH):
         a3 = E(r"P_{\rm vapour}=kT\left(\frac{2\pi mkT}{h^2}\right)^{3/2}\left[2\sinh\frac{h\nu}{2kT}\right]^{3}e^{-\varepsilon/kT}", 0, 0.1, 40, 12, GLD)
         t2 = N("ε: energy to pull an atom free, from the bottom of its well", 0, -1.05, GREY_B, 20, 13)
         t3 = N("ε from the ground state instead: bracket (1 − exp(−hν/kT))³", 0, -1.6, GREY_B, 20, 13)
-        n1 = N("illustrative argon inputs: ε = 0.080 eV per atom, hν/k = 60 K", 0, -2.3, WHITE, 22, 12)
+        n1 = N("argon inputs: ε = 0.080 eV per atom (from the ground state), hν/k = 60 K", 0, -2.3, WHITE, 22, 12)
         n2 = N("model at 83.8 K: P ≈ 87 kPa;   measured: 69 kPa", 0, -3.0, GLD, 26, 12)
         t4 = N("right size from a one-frequency model", 0, -3.6, GRNc, 20, 12)
-        self.nar("To be specific, take a monatomic vapour, so f comes from the translational motion. Model the solid as Einstein did, with every atom oscillating in three directions at one frequency nu. There is one important subtlety. An atom in the solid sits lower in energy than a free atom. So a binding energy epsilon must be included, the energy needed to pull one atom free. This puts a Boltzmann factor into the vapour pressure. The exponential dominates the temperature dependence. If we measure epsilon from the oscillator ground state instead, the zero point factor drops out of the bracket. Let us try rough numbers for argon. The model predicts about eighty seven kilopascals at the triple point temperature. The measured value is sixty nine. For such a crude model, that is very respectable.",
+        self.nar("To be specific, take a monatomic vapour, so f comes from the translational motion. Model the solid as Einstein did, with every atom oscillating in three directions at one frequency nu. There is one important subtlety. An atom in the solid sits lower in energy than a free atom. So a binding energy epsilon must be included, the energy needed to pull one atom free. This puts a Boltzmann factor into the vapour pressure. The exponential dominates the temperature dependence. If we measure epsilon from the oscillator ground state instead, the zero point factor drops out of the bracket. Let us try rough numbers for argon, with epsilon measured from the ground state. The model predicts about eighty seven kilopascals at the triple point temperature. The measured value is sixty nine. For such a crude model, that is very respectable.",
                  [FadeIn(h), FadeIn(a1)],
                  [FadeIn(a2), FadeIn(t1)],
                  still(),
@@ -569,7 +569,7 @@ class SM04(PH):
         a2 = E(r"\frac{\langle(\Delta n)^2\rangle}{n^2}=\frac{kTv^2}{V^2}\left(\frac{\partial(V/v)}{\partial\mu}\right)_{T,V}=-\frac{kT}{V}\left(\frac{\partial v}{\partial\mu}\right)_T", 0, 0.45, 38, 12)
         a3 = E(r"(d\mu)_T=v\,dP\ \Rightarrow\ \frac{\langle(\Delta n)^2\rangle}{n^2}=-\frac{kT}{V}\,\frac1v\left(\frac{\partial v}{\partial P}\right)_T", 0, -0.85, 38, 12)
         a4 = E(r"\frac{\langle(\Delta n)^2\rangle}{n^2}=\frac{kT}{V}\,\kappa_T", 0, -2.2, 48, 9, GLD)
-        t2 = N("κᵀ: isothermal compressibility; ideal gas κᵀ = 1/P, giving 1/N̄", 0, -3.35, GRNc, 22, 12)
+        t2 = N(r"$\kappa_T$: isothermal compressibility; ideal gas $\kappa_T=1/P$, giving $1/\bar N$", 0, -3.35, GRNc, 22, 12)
         self.nar("We can turn this into something measurable. Let v be the volume per particle. At fixed temperature, a thermodynamic identity says the change in mu is v times the change in pressure. Write N as V over v, and differentiate at fixed volume. Then replace the derivative with respect to mu by one with respect to pressure. What appears is the isothermal compressibility, the fractional shrinking per unit pressure. The relative mean square fluctuation is k T over V times kappa T. A soft substance has large density fluctuations. For an ideal gas, kappa T is one over P, and we get back one over N.",
                  [FadeIn(h), FadeIn(a1), FadeIn(t1)],
                  still(),
@@ -598,7 +598,7 @@ class SM04(PH):
                  FadeIn(a1),
                  [FadeIn(a2), Create(B(a2))],
                  FadeIn(t1),
-                 ApplyMethod(small.scale, 0.35),
+                 [ApplyMethod(small.scale, 0.35), Transform(ls, N("a cube 10 nm on a side", -3.8, -2.5, GLD, 22, 5.4))],
                  FadeIn(t2),
                  still())
 
@@ -619,7 +619,7 @@ class SM04(PH):
         a3 = E(r"\Delta N=\sqrt{\langle(\Delta N)^2\rangle}\sim N^{0.83}", 3.3, -0.3, 38, 6, GLD)
         t2 = N("γ, ν: critical exponents;  d = 3: dimension", 3.3, -1.3, GREY_B, 20, 6)
         t3 = N("huge density fluctuations scatter light: critical opalescence", 3.3, -2.3, GRNc, 22, 6)
-        t4 = N("here the grand canonical picture is the right one", 3.3, -3.3, WHITE, 22, 6)
+        t4 = N("here the grand canonical picture is the right one", 3.8, -3.3, WHITE, 22, 6)
         self.nar("Normally kappa T is a finite number, so the relative fluctuation is of order one over root N. There is an important exception. At a phase transition the isotherms become flat, so a small pressure change moves the volume enormously. At a critical point the compressibility diverges. In a finite sample it then grows with the size of the sample. For the liquid and gas critical point, it grows roughly as N to the power zero point six five. So the fluctuation of N grows like N to the zero point eight three, much faster than root N. Density fluctuations then occur on the scale of the wavelength of light. The fluid turns milky, which is called critical opalescence. In such a region the ensembles may disagree. The grand canonical one gives the correct physical picture.",
                  [FadeIn(h)],
                  [FadeIn(fr), Create(c1), FadeIn(t1)],
@@ -685,7 +685,7 @@ class SM04(PH):
         h = H("Phase diagrams: pressure and temperature")
         ax = Ax(-5.8, -2.8, 7.0, 4.6, (0, 10), (0, 10))
         fr = ax.frame("temperature T", "pressure P")
-        sub = ax.curve(lambda t: 2.0 * np.exp(1.0 * (t - 4) / max(t, 0.3) * 3), BLUEc, 0.8, 4)
+        sub = ax.curve(lambda t: 2.0 * np.exp(3.9 * (t - 4) / max(t, 0.3)), BLUEc, 0.8, 4)
         vap = ax.curve(lambda t: 2.0 * np.exp(1.3862944 * (t - 4) / (t) * 7 / 3), GLD, 4, 7)
         mel = ax.curve(lambda t: 2.0 + 13 * (t - 4), GRNc, 4, 4.6)
         tp = ax.dot(4, 2, WHITE, 0.11)
@@ -725,7 +725,7 @@ class SM04(PH):
         cp = ax.dot(3.8, 7.0, REDc, 0.11)
         lcp = ax.lab("critical point, vc", 4.6, 7.8, REDc)
         ties = VGroup(*[ax.seg((a, p), (b, p), GREY_B, 3, False) for a, b, p in [(2.04, 8.25, 2.55), (2.25, 7.25, 4.0), (2.55, 6.0, 5.4)]])
-        tl = ax.seg((1.2, 2.0), (9.0, 2.0), WHITE, 3, False)
+        tl = ax.seg((1.2, 2.0), (8.8, 2.0), WHITE, 3, False)
         ltl = ax.lab("triple point tie line", 7.0, 1.3, WHITE)
         lliq = ax.lab("liquid", 1.3, 5.6, GRNc, 24)
         lvap = ax.lab("vapour", 8.0, 5.6, BLUEc, 24)
@@ -755,9 +755,9 @@ class SM04(PH):
         t3 = N("solid: long-range crystal order (argon: face centred cubic)", 0, 0.8, HOT, 24, 12.4)
         t4 = N("correlation length diverges at critical points: universal behaviour", 0, 0.0, GLD, 24, 12.4)
         a1 = E(r"\lambda=\frac{h}{\sqrt{2\pi mkT}}\ \sim\ \text{spacing}\ \Rightarrow\ \text{quantum statistics matters}", 0, -0.95, 36, 12)
-        c1 = N("helium-4 (bosons): liquid down to T = 0; solid only above about 25 atm; superfluid below 2.18 K", -3.4, -2.55, WHITE, 22, 6)
+        c1 = N("helium-4 (bosons): liquid down to T = 0; solid only above about 25 atm; superfluid below 2.17 K", -3.4, -2.55, WHITE, 22, 6)
         c2 = N("helium-3 (fermions): solid above about 30 atm; no superfluid near 1 K, only at millikelvins", 3.4, -2.55, WHITE, 22, 6)
-        self.nar("In brief, the vapour is a thin gas, well described by the ideal gas law with small corrections. The liquid is dense, and its molecules interact strongly, with order only over short distances. The solid is a crystal with order over long distances. Near a critical point the distance over which fluctuations are correlated grows without limit. Very different materials then behave in the same way. Classical mechanics explains a great deal of this. Quantum mechanics takes over when the thermal wavelength becomes comparable to the spacing of the atoms. Liquid helium is the classic case. Helium four stays liquid down to absolute zero at ordinary pressure. Below about two point two kelvin it becomes a superfluid, which flows without viscosity. It is made of bosons, and this is linked to Bose and Einstein condensation. Helium three is made of fermions. It has no superfluid near one kelvin, and pairs up only at a few thousandths of a kelvin.",
+        self.nar("In brief, the vapour is a thin gas, well described by the ideal gas law with small corrections. The liquid is dense, and its molecules interact strongly, with order only over short distances. The solid is a crystal with order over long distances. Near a critical point the distance over which fluctuations are correlated grows without limit. Very different materials then behave in the same way. Classical mechanics explains a great deal of this. Quantum mechanics takes over when the thermal wavelength becomes comparable to the spacing of the atoms. Liquid helium is the classic case. Helium four stays liquid down to absolute zero at ordinary pressure. Below about two point one seven kelvin it becomes a superfluid, which flows without viscosity. It is made of bosons, and this is linked to Bose and Einstein condensation. Helium three is made of fermions. It has no superfluid near one kelvin, and pairs up only at a few thousandths of a kelvin.",
                  [FadeIn(h)],
                  FadeIn(t1),
                  FadeIn(t2),
@@ -883,7 +883,7 @@ class SM04(PH):
     def sc30b_altitude(self):
         h = H("Using the equation: mountains and pressure cookers")
         a1 = E(r"\ln\frac{P}{P_1}=-\frac{L_m}{R}\left(\frac1T-\frac1{T_1}\right)", 0, 2.35, 42, 10, GLD)
-        t1 = N("Lm: latent heat per mole;  R: gas constant;  L taken constant, vapour ideal", 0, 1.35, GREY_B, 22, 12)
+        t1 = N("Lm: latent heat per mole;  R: gas constant;  L taken constant, vapour ideal", 0, 1.15, GREY_B, 22, 12)
         a2 = E(r"\text{water: }\ L_m/R\approx4890\ \text{K},\quad T_1=373\ \text{K},\quad P_1=1\ \text{atm}", 0, 0.35, 36, 11)
         t2 = N("about 3 km up: P ≈ 0.70 atm", -3.4, -0.9, BLUEc, 26, 6)
         a3 = E(r"T_{\rm boil}\approx363\ \text{K}=90^\circ\text{C}", -3.4, -2.0, 42, 6, BLUEc)
@@ -913,7 +913,7 @@ class SM04(PH):
         d = Dot(o, radius=0.12)
         ph = VGroup(N("solid", 1.9, 1.0, BLUEc, 26, 2), N("liquid", 4.5, 1.4, GRNc, 26, 2), N("vapour", 5.0, -1.3, GLD, 26, 2))
         t2 = N("each line, extended, points into the third phase", 3.4, -3.0, WHITE, 22, 6)
-        self.nar("Where three phases meet, all three chemical potentials are equal. That is two equations for the two unknowns T and P. So a pure substance has an isolated triple point. The entropy jumps around the three transitions add to zero. So do the volume jumps, since going round the loop returns us to the start. This ties the three slopes to each other. As a result, the continuation of each coexistence line past the triple point runs into the region of the third phase.",
+        self.nar("Where three phases meet, all three chemical potentials are equal. That is two equations for the two unknowns T and P. So a pure substance has an isolated triple point. The entropy jumps around the three transitions add to zero. So do the volume jumps, since going round the loop returns us to the start. This ties the three slopes to each other. Stability adds that each coexistence line, continued past the triple point, runs into the region of the third phase.",
                  [FadeIn(h), Create(ls), FadeIn(d), FadeIn(ph), FadeIn(a1)],
                  FadeIn(t1),
                  still(),

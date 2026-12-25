@@ -226,7 +226,7 @@ class SM03(PH):
         fr = ax.frame("z", "integrand along the real axis")
         x0 = 0.5
         cu = ax.curve(lambda z: (1 + z + z * z) ** 1.5 / max(z, 1e-3) ** 0.75 / 1.6, BLUEc, 0.05, 1.2)
-        tm = N("a sharp minimum on the real axis is a maximum across it", 3.6, -1.3, GREY_B, 20, 6)
+        tm = N("a sharp minimum on the real axis is a maximum across it", 3.6, -1.15, GREY_B, 20, 6)
         tb = N("tiny case, exact counting, average energy half a unit", 3.6, -2.0, WHITE, 20, 6.2)
         r1 = N("6 copies: n0/N = 0.6000", 3.6, -2.55, GREY_B, 20, 6)
         r2 = N("600 copies: n0/N = 0.6161", 3.6, -3.05, GREY_B, 20, 6)
@@ -258,7 +258,7 @@ class SM03(PH):
         ticks = VGroup(*[ax.tick(i, "10^%d" % i if False else str(i)) for i in (1, 2, 3, 4)])
         v = VGroup(N("6 copies: 0.14", 4.0, -0.4, WHITE, 22, 4), N("60 copies: 0.042", 4.0, -1.0, WHITE, 22, 4),
                    N("600 copies: 0.013", 4.0, -1.6, WHITE, 22, 4), N("6000 copies: 0.0042", 4.0, -2.2, WHITE, 22, 4))
-        t2 = N("so average and most probable agree", 4.0, -3.1, GLD, 22, 5)
+        t2 = N("so average and most probable agree", 4.2, -2.75, GLD, 22, 5)
         self.nar("The same method also gives the spread of each n r about its mean. The relative mean square fluctuation is made of terms of order one over n r and one over script N. Both go to zero as the number of copies grows. Here is the tiny example again, computed exactly. With six copies the relative spread of the ground level count is fourteen percent. With sixty it is about four percent. With six hundred it is one point three percent. With six thousand it is under half a percent. Each factor of one hundred in size shrinks the spread by ten. So only one distribution effectively ever appears, and that is why two such different methods agree.",
                  [FadeIn(h)],
                  FadeIn(a1),
@@ -447,7 +447,8 @@ class SM03(PH):
         lq = N("q", -1.3, -2.4, GREY_B, 22, 1)
         lp = N("p", -6.6, 1.8, GREY_B, 22, 1)
         ells = VGroup(*[Ellipse(width=a, height=a * 0.65, color=c, stroke_width=3).move_to(P2(-3.8, -0.1)) for a, c in [(1.2, HOT), (2.4, GLD), (3.6, BLUEc)]])
-        pts = cloud(-3.8, -0.1, 2.0, 1.3, 26, WHITE, 6, 0.04)
+        g = np.random.default_rng(6)
+        pts = VGroup(*[D(-3.8 + 0.55 * u, -0.1 + 0.36 * v, WHITE, 0.035) for u, v in g.standard_normal((90, 2))])
         grid = VGroup(*[L((-6.3 + 0.5 * i, -2.0), (-6.3 + 0.5 * i, 1.5), GREY_D, 1) for i in range(1, 10)], *[L((-6.3, -2.0 + 0.5 * j), (-1.6, -2.0 + 0.5 * j), GREY_D, 1) for j in range(1, 8)])
         a1 = E(r"\rho(q,p)\ \propto\ e^{-\beta H(q,p)}", 3.1, 2.3, 40)
         a2 = E(r"\langle f\rangle=\frac{\int f(q,p)\,e^{-\beta H}\,d\omega}{\int e^{-\beta H}\,d\omega}", 3.1, 0.9, 38)
@@ -580,7 +581,7 @@ class SM03(PH):
         a1 = E(r"\left.\frac{\partial}{\partial E}\left[e^{-\beta E}g(E)\right]\right|_{E^*}=0", 3.8, 2.3, 34, 5.6)
         a2 = E(r"\left.\frac{\partial\ln g}{\partial E}\right|_{E^*}=\beta", 3.8, 1.0, 36, 5)
         a3 = E(r"S=k\ln g\ \Rightarrow\ E^*=U", 3.8, -0.3, 36, 5.6, GLD)
-        t1 = N("ideal gas, N = 10: E* is 14/15 of U", 3.8, -1.5, GREY_B, 22, 5.6)
+        t1 = N("ideal gas, N = 10:\nE* is 14/15 of U", 3.8, -1.5, GREY_B, 22, 5.6)
         t2 = N("width about 0.26 U", 3.8, -2.2, GREY_B, 22, 5.6)
         t3 = N("width / U falls as 1/√N", 3.8, -2.9, GRNc, 22, 5.6)
         self.nar("Now look at the whole probability curve for the energy. It is the product of two factors. The density of states rises very steeply with energy. The Boltzmann factor falls steeply. Their product therefore has a sharp peak somewhere in between. Set the derivative to zero to find it. The condition says the slope of log g equals beta. Since k log g is the entropy, this is the thermodynamic definition of temperature. So the most probable energy equals the mean energy. Here are the curves for a gas of only ten molecules. The peak sits at fourteen fifteenths of the mean, and the width is about a quarter of it. As N grows, the peak moves onto the mean, and the relative width shrinks to nothing.",
@@ -698,13 +699,13 @@ class SM03(PH):
         ds = VGroup(*[D(x, y, BLUEc, 0.2) for x, y in pos])
         pairs = [(0, 1), (1, 2), (0, 3), (2, 3), (3, 4), (3, 5), (4, 5)]
         ls = VGroup(*[L(pos[i], pos[j], GREY_D, 2) for i, j in pairs])
-        lr = N("pair potential u(r), separation r", -4.3, -2.4, GREY_B, 22, 5.4)
+        lr = N("pair potential u(r), separation r", -4.3, -2.4, GREY_B, 20, 6.4)
         a1 = E(r"\frac{PV}{NkT}=1-\frac{1}{NdkT}\left\langle\sum_{i<j}\frac{\partial u(r_{ij})}{\partial r_{ij}}\,r_{ij}\right\rangle", 2.9, 1.8, 36, 7.4, GLD)
         t1 = N("d: number of space dimensions", 2.9, 0.4, GREY_B, 22, 6.4)
         t2 = N("repulsion (u falling with r) raises the pressure", 2.9, -0.6, HOT, 22, 7)
         t3 = N("attraction (u rising with r) lowers it", 2.9, -1.4, BLUEc, 22, 7)
         t4 = N("used in computer simulations to measure pressure", 2.9, -2.5, GRNc, 22, 7)
-        self.nar("The virial theorem is also useful when the particles do interact. Suppose every pair has a potential energy u that depends on their separation r. Then the pair forces add their own contribution to the virial. In d space dimensions, the pressure equals the ideal value plus a correction. The correction averages r times the derivative of u over all pairs. If the force is repulsive, u decreases with r, and the pressure goes up. If the force is attractive, the pressure goes down. This is called the virial equation of state, and computer simulations use it to measure pressure.",
+        self.nar("The virial theorem is also useful when the particles do interact. Suppose every pair has a potential energy u that depends on their separation r. Then the pair forces add their own contribution to the virial. In d space dimensions, the pressure equals the ideal value plus a correction. The correction is the average of r times the derivative of u, summed over all pairs. If the force is repulsive, u decreases with r, and the pressure goes up. If the force is attractive, the pressure goes down. This is called the virial equation of state, and computer simulations use it to measure pressure.",
                  [FadeIn(h), FadeIn(ds)],
                  [Create(ls), FadeIn(lr)],
                  still(),
@@ -718,10 +719,12 @@ class SM03(PH):
     def sc29_classosc(self):
         h = H("N classical harmonic oscillators")
         xs = np.linspace(-6.4, -1.4, 4)
-        spr = VGroup()
-        for i, x in enumerate(xs):
-            pts = [P2(x + 0.18 * (-1) ** k * (0 < k < 12), 1.8 - 0.16 * k) for k in range(13)]
-            spr.add(VGroup(VMobject(color=GREY_B, stroke_width=3).set_points_as_corners(pts), D(x, -0.3, BLUEc, 0.22)))
+
+        def osc(x, y):
+            end = y + 0.22
+            pts = [P2(x + 0.18 * (-1) ** k * (0 < k < 12), 1.8 - (1.8 - end) * k / 12) for k in range(13)]
+            return VGroup(VMobject(color=GREY_B, stroke_width=3).set_points_as_corners(pts), D(x, y, BLUEc, 0.22))
+        spr = VGroup(*[osc(x, -0.3) for x in xs])
         t0 = N("N independent, localized (distinguishable) oscillators", -3.9, -1.3, GREY_B, 22, 5.6)
         a1 = E(r"H=\tfrac12m\omega^2q^2+\frac{p^2}{2m}", 3.1, 2.3, 36)
         a2 = E(r"Q_1=\int\!\!\int e^{-\beta H}\frac{dq\,dp}{h}=\frac{kT}{\hbar\omega}", 3.1, 1.0, 38, col=GLD)
@@ -731,7 +734,7 @@ class SM03(PH):
         t1 = N("ω: angular frequency, ħ = h / 2π", -3.9, -2.0, GREY_B, 20, 5.6)
         self.nar("Our next system is a set of N oscillators that are practically independent. They matter a great deal, because radiation and lattice vibrations both reduce to them. Start with classical oscillators of mass m and angular frequency omega. For one oscillator the integral is a product of two Gaussians. The result is k T over h bar omega. You can read it as the number of accessible states, thermal energy divided by level spacing. The oscillators are fixed to their own places, so they are distinguishable. So we take the N th power and do not divide by N factorial. The free energy, chemical potential and pressure follow. The pressure is zero, because no energy level depends on volume. The energy is N k T, one k T per oscillator. That is two square terms of one half k T each, exactly as equipartition says.",
                  [FadeIn(h), FadeIn(spr)],
-                 [LaggedStart(*[ApplyMethod(s[1].shift, DOWN * 0.3 * (-1) ** i) for i, s in enumerate(spr)], lag_ratio=0.1)],
+                 [LaggedStart(*[Transform(s, osc(x, -0.3 - 0.3 * (-1) ** i)) for i, (s, x) in enumerate(zip(spr, xs))], lag_ratio=0.1)],
                  [FadeIn(a1), FadeIn(t1)],
                  still(),
                  [FadeIn(a2), Create(B(a2))],
@@ -779,11 +782,11 @@ class SM03(PH):
         l3 = ax.lab("classical kT", 3.0, 3.35, HOT)
         tk = VGroup(ax.tick(1, "1"), ax.tick(2, "2"), ax.tick(3, "3"))
         t1 = N("always at least kT: no equipartition", 4.5, 1.4, GLD, 22, 4.6)
-        t2 = N("kT = ħω/5 : U = 1.01 (ħω/2), almost pure zero point", 4.5, 0.3, BLUEc, 20, 4.6)
+        t2 = N("kT = ħω/5 : U = 1.014 (ħω/2), almost pure zero point", 4.5, 0.3, BLUEc, 20, 4.6)
         t3 = N("kT = ħω : U = 1.08 kT", 4.5, -0.9, WHITE, 22, 4.6)
         t4 = N("kT = 10 ħω : U = 1.001 kT", 4.5, -1.7, WHITE, 22, 4.6)
         t5 = N("without zero point: U → kT − ħω/2", 4.5, -2.7, GRNc, 20, 4.6)
-        self.nar("The mean energy per oscillator has a simple form. It is the zero point half quantum, plus one over an exponential minus one, in units of the quantum. Plot it against temperature. At low temperature it sits flat at the zero point value. At k T equal to one fifth of the quantum, it is within one percent of it. The classical prediction, k T, is a straight line through the origin. The quantum energy always lies above it, so equipartition fails. But the gap closes at high temperature. At k T equal to the quantum, the energy is eight percent above k T. At ten quanta, the difference is one part in a thousand. If we leave out the zero point term, we get the curve known as Planck's oscillator. It lies below k T by half a quantum at high temperature.",
+        self.nar("The mean energy per oscillator has a simple form. It is the zero point half quantum, plus one over an exponential minus one, in units of the quantum. Plot it against temperature. At low temperature it sits flat at the zero point value. At k T equal to one fifth of the quantum, it is still within two percent of it. The classical prediction, k T, is a straight line through the origin. The quantum energy always lies above it, so equipartition fails. But the gap closes at high temperature. At k T equal to the quantum, the energy is eight percent above k T. At ten quanta, the difference is one part in a thousand. If we leave out the zero point term, we get the curve known as Planck's oscillator. It lies below k T by half a quantum at high temperature.",
                  [FadeIn(h)],
                  FadeIn(a1),
                  [FadeIn(fr), FadeIn(tk)],
@@ -807,7 +810,7 @@ class SM03(PH):
         lo = ax.lab("classical value", 1.5, 1.08, HOT)
         tk = VGroup(ax.tick(1, "1"), ax.tick(2, "2"))
         a2 = E(r"\Theta=\hbar\omega/k", 3.6, 1.6, 40, 5)
-        t1 = N("carbon monoxide vibration: Θ ≈ 3100 K", 3.6, 0.5, WHITE, 22, 6)
+        t1 = N("carbon monoxide vibration:\nΘ ≈ 3100 K", 3.6, 0.5, WHITE, 22, 6)
         t2 = N("at 300 K: C / Nk ≈ 0.003", 3.6, -0.3, BLUEc, 24, 6)
         t3 = N("the vibration is frozen out", 3.6, -1.1, BLUEc, 22, 6)
         t4 = N("same C for the Planck oscillator: a constant shift in U does not matter", 3.6, -2.4, GREY_B, 20, 6)
@@ -904,7 +907,7 @@ class SM03(PH):
         sl = ax.curve(lambda x: x / 3, GREY_B, 0, 3.2, w=2.5)
         one = ax.seg((0, 1), (10, 1), HOT)
         tk = VGroup(ax.tick(2, "2"), ax.tick(5, "5"), ax.tick(10, "10"))
-        t1 = N("strong field or low T: saturation, L → 1", -3.6, -0.1, HOT, 22, 6.4)
+        t1 = N("strong field or low T:\nsaturation, L → 1", -3.6, -0.1, HOT, 22, 6.4)
         a4 = E(r"h\ll1:\ \ L(h)=\frac h3-\frac{h^3}{45}+\ldots", -3.4, -1.1, 36, 6)
         a5 = E(r"\chi=\lim_{H\to0}\frac1V\left(\frac{\partial M_z}{\partial H}\right)_T=\frac{N}{V}\frac{\mu_0\mu^2}{3kT}=\frac{C}{T}", -3.4, -2.3, 36, 6.6, GRNc)
         t2 = N("Curie's law; C is the Curie constant", -3.4, -3.4, GREY_B, 22, 6)
@@ -986,7 +989,7 @@ class SM03(PH):
     def sc39_numbers(self):
         h = H("Worked numbers: how hard is it to saturate?")
         a1 = E(r"x=\frac{g\mu_BJB}{kT},\qquad B=\mu_0H", 0, 2.4, 40, 10, GLD)
-        t1 = N("electron spin (g = 2, J = 1/2) in 1 T at 300 K", -3.6, 1.1, WHITE, 24, 6.4)
+        t1 = N("electron spin (g = 2, J = 1/2)\nin 1 T at 300 K", -3.6, 1.1, WHITE, 24, 6.4)
         a2 = E(r"x\approx0.0022,\quad\tanh x\approx0.22\%", -3.6, 0.2, 38, 6)
         b1 = bars(-5.0, -2.9, [0.5011, 0.4989], 3.6, 2.4, 1.0, BLUEc, ["up 50.11%", "down 49.89%"])
         t2 = N("paramagnetic salt, J = 3/2 to 7/2, 5 T at 1.3 K", 3.6, 1.1, WHITE, 24, 6.4)
