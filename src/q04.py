@@ -311,7 +311,9 @@ class Q04(PH):
     def sc11_q21sigma(self):
         h = Q(21, "(a, b)  Surface charge and its total")
         x0, y0 = 1.0, 0.6
-        g, c2p = plot(-6.3, -0.7, 4.7, 2.9, (0, 4), (-0.6, 0.05), xt=[(1, "1"), (2, "2"), (3, "3")], yt=[(-0.5, "-0.5")], xlab="x", ylab=r"\sigma/\lambda")
+        g, c2p = plot(-6.3, -0.7, 4.7, 2.9, (0, 4), (-0.6, 0.05), xt=[], yt=[(-0.5, "-0.5")], xlab="x", ylab=r"\sigma/\lambda")
+        # numbers above the axis: the curve and its hatching hang below it
+        g.add(*[lbl(str(k), c2p(k, 0) + P2(0.0, 0.24), GREY_B, 24) for k in (1, 2, 3)])
         sf = lambda x: -(y0 / PI) * (1 / ((x - x0) ** 2 + y0 ** 2) - 1 / ((x + x0) ** 2 + y0 ** 2))
         sc_ = curve(c2p, sf, 0, 4, BLUEc, 5)
         area = VGroup(*[Line(c2p(u, 0), c2p(u, sf(u)), color=BLUEc, stroke_width=3, stroke_opacity=0.5) for u in np.linspace(0.05, 3.95, 40)])

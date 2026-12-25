@@ -510,7 +510,9 @@ class Q05(PH):
 
     def sc18_q27series(self):
         h = Q(27, "Separate in polar coordinates")
-        g, c2p = plot(-6.2, -1.7, 4.6, 3.2, (-PI, PI), (-1.3, 1.3), xt=[(-PI / 2, r"-\pi/2"), (PI / 2, r"\pi/2")], yt=[(-1, "-1"), (1, "1")], xlab=r"\varphi", ylab=r"\text{square wave}")
+        g, c2p = plot(-6.2, -1.7, 4.6, 3.2, (-PI, PI), (-1.3, 1.3), xt=[], yt=[(-1, "-1"), (1, "1")], xlab=r"\varphi", ylab=r"\text{square wave}")
+        # numbers beside the jumps, inside them, so no curve or gap line crosses them
+        g.add(lbl(r"-\pi/2", c2p(-PI / 2, 0) + P2(0.42, -0.24), GREY_B, 24), lbl(r"\pi/2", c2p(PI / 2, 0) + P2(-0.36, -0.24), GREY_B, 24))
 
         def part(N):
             return curve(c2p, lambda p: 4 / PI * sum((-1) ** ((n - 1) // 2) * np.cos(n * p) / n for n in range(1, N + 1, 2)), -PI, PI, GLD, 4, n=400)
@@ -556,7 +558,9 @@ class Q05(PH):
 
     def sc20_q27sigma(self):
         h = Q(27, "Surface charge and the gaps")
-        g, c2p = plot(-6.2, -1.9, 4.6, 3.6, (-PI, PI), (-4, 4), xt=[(-PI / 2, r"-\pi/2"), (PI / 2, r"\pi/2")], yt=[(-2, "-2"), (2, "2")], xlab=r"\varphi", ylab=r"\sigma\,\frac{\pi b}{\epsilon_0\Delta V}")
+        g, c2p = plot(-6.2, -1.9, 4.6, 3.6, (-PI, PI), (-4, 4), xt=[], yt=[(-2, "-2"), (2, "2")], xlab=r"\varphi", ylab=r"\sigma\,\frac{\pi b}{\epsilon_0\Delta V}")
+        # numbers beside the jumps, inside them, so no curve or gap line crosses them
+        g.add(lbl(r"-\pi/2", c2p(-PI / 2, 0) + P2(0.42, -0.24), GREY_B, 24), lbl(r"\pi/2", c2p(PI / 2, 0) + P2(-0.36, -0.24), GREY_B, 24))
         parts = VGroup(*[curve(c2p, lambda p: 1 / np.cos(p), a, b, col, 4, n=200, clip=(-4, 4)) for a, b, col in [(-PI, -PI / 2 - 0.05, BLUEc), (-PI / 2 + 0.05, PI / 2 - 0.05, REDc), (PI / 2 + 0.05, PI, BLUEc)]])
         gaps = VGroup(*[DashedLine(c2p(p, -4), c2p(p, 4), color=GLD) for p in (-PI / 2, PI / 2)])
         t0 = Tn("Inner surface: normal points to the axis.", GREY_B, 22)

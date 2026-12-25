@@ -155,7 +155,7 @@ class Q06(PH):
         d0 = DashedVMobject(g.plot(lambda r: 1 / r, 3.4, 10, GREY_B, w=3), num_dashes=30)
         d2 = DashedVMobject(g.plot(lambda r: -6 / r ** 3, 3.8, 10, GREY_B, w=3), num_dashes=30)
         l0 = N("monopole part", 2.5, 0.55, EC, 22, 3)
-        l2 = N("quadrupole part", 4.4, -1.9, BC, 22, 3)
+        l2 = N("quadrupole part", 5.2, -1.9, BC, 22, 3)
         ld = N("dashed: 1/r and -6/r³", 4.3, 2.4, GREY_B, 20, 4)
         self.nar("For l equals zero the two integrals are of s to the fourth and s cubed against the exponential. For l equals two they are s to the sixth and s itself. Integrating by parts, the monopole part is one over r, minus an exponentially small correction. The quadrupole part is minus six over r cubed, plus another correction that dies exponentially. Plotted from these formulas, the monopole part starts finite at one quarter. The quadrupole part starts at zero, dips, and then recovers. Far away both curves lie on the pure multipole terms, one over r and minus six over r cubed.",
                  [FadeIn(h), FadeIn(e1), Create(ax), FadeIn(lx)],
@@ -181,7 +181,7 @@ class Q06(PH):
             x, z = Xg - c[0], Yg - c[1]
             return (x * x - 2 * z * z) / 2.0
 
-        cont_far = contours(phi, [0.14, 0.16, 0.18, 0.2, 0.215, 0.23, 0.24, 0.247], (c[0] - 2.7, c[0] + 2.7), (c[1] - 2.7, c[1] + 2.7))
+        cont_far = contours(phi, [0.14, 0.16, 0.18, 0.2, 0.215, 0.23, 0.24, 0.247], (c[0] - 2.7, c[0] + 2.7), (c[1] - 2.4, c[1] + 2.4))
         near = contours(inner, [-2.4, -1.4, -0.6, -0.15, 0.15, 0.6, 1.4, 2.4], (c[0] - 2.4, c[0] + 2.4), (c[1] - 2.4, c[1] + 2.4), GF)
         t1 = N("equipotentials of the exact potential", -3.8, -2.95, PHI, 20, 6)
         t2 = N("zoom on the centre: a saddle", -3.8, -2.95, GF, 20, 6)
@@ -297,7 +297,7 @@ class Q06(PH):
         pa = vec((c1[0], c1[1]), (c1[0] + p[0] * 0.6, c1[1] + p[1] * 0.6), WHITE, 5)
         ea = vec((c1[0], c1[1]), (c1[0] - p[0] * 0.6, c1[1] - p[1] * 0.6), EC, 5)
         lp = N("p", c1[0] + p[0] * 0.6 - 0.25, c1[1] + p[1] * 0.6, WHITE, 24)
-        lE = N("average E", c1[0] - p[0] * 0.6 + 0.2, c1[1] - p[1] * 0.6 - 0.35, EC, 20)
+        lE = N("average E", -2.5, 1.65, EC, 20)
         e1 = E(r"\bar{\mathbf{E}}_{\rm in}=-\frac{\sum q_i\mathbf{s}_i}{4\pi\epsilon_0R^3}=-\frac{\mathbf{p}}{4\pi\epsilon_0R^3}", -3.6, -2.8, 32, EC, 6.4)
         b2 = circ(2.0, c2[1], 1.3, GREY_B)
         out = q(5.4, 1.0, 1, 0.18)

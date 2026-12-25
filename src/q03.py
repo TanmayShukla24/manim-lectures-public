@@ -414,7 +414,7 @@ class Q03(PH):
         c2 = cur(0.3, GLD, 0.9)
         t1 = lbl(r"G_N(\mathbf{x},\cdot)", P2(-5.3, -2.3), EC)
         t2 = lbl(r"G_N(\mathbf{x},\cdot)+h(\mathbf{x})", P2(-3.0, 1.55), GLD)
-        sl = Tn("Adding any function of x alone keeps the same equation and the same boundary slope.", GREY_B, 20, 4.8).move_to(P2(-3.9, 2.25))
+        sl = Tn("Adding any function of x alone keeps the same equation and the same boundary slope.", GREY_B, 20, 4.8).move_to(P2(-3.9, 2.42))
         e1 = Mq(r"\nabla_y^2G_N=-4\pi\delta,\qquad\frac{\partial G_N}{\partial n_y}=-\frac{4\pi}{S}")
         e2 = Mq(r"G_N+h(\mathbf{x})\ \text{is equally good: not symmetric in general}", GLD)
         e3 = Mq(r"\text{right}=-\frac{4\pi}{S}\oint\big[G_N(\mathbf{x},\mathbf{y})-G_N(\mathbf{x}',\mathbf{y})\big]da_y")
