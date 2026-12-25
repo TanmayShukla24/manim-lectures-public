@@ -138,7 +138,7 @@ class SM02(PH):
     def sc05_sharp(self):
         h = sec("How sharp is the most probable split?")
         f0 = E(r"\Omega_1\propto E_1^{3N_1/2}\ \text{(ideal gas, shown later)},\qquad N_1=N_2", (0, 2.6), 34, GLD, 11)
-        ax = Ax(-6.0, -2.4, 6.0, 4.1, (0, 1), (0, 1.1), r"E_1/E^{(0)}", "", xt=(0.25, 0.5, 0.75, 1))
+        ax = Ax(-6.0, -2.4, 5.2, 4.1, (0, 1), (0, 1.1), r"E_1/E^{(0)}", "", xt=(0.25, 0.5, 0.75))
 
         def prod(n):
             a = 1.5 * n
@@ -148,7 +148,7 @@ class SM02(PH):
         t = N("product Ω₁Ω₂ divided by its maximum", (-3.0, -3.3), GREY_B, 20, 6)
         f1 = E(r"\text{peak at }\frac{E_1}{E^{(0)}}=\frac{N_1}{N_1+N_2}", (3.5, 1.3), 36)
         f2 = E(r"\text{width}\approx\frac{1}{2\sqrt{3N_1}}", (3.5, 0.0), 36, GF)
-        f3 = E(r"N_1=10:\ 0.090\qquad N_1=1000:\ 0.0091", (3.5, -1.3), 32)
+        f3 = E(r"N_1=10:\ 0.091\qquad N_1=1000:\ 0.0091", (3.5, -1.3), 32)
         f4 = E(r"N_1=10^{22}:\ \ \text{width}\approx3\times10^{-12}", (3.5, -2.4), 34, BC)
         self.nar("Most probable is a weak phrase until we see how sharp the peak is. Borrow a result we derive shortly. For an ideal gas, omega grows as the energy to the power three N over two. Take two equal amounts of gas and plot the product of the counts, divided by its largest value. With two particles each, the curve is broad. Many different splits are reasonably likely. With ten particles each it is already much narrower. With a thousand it is a thin spike. The peak sits where each system gets energy in proportion to its particle number. The relative width falls like one over the square root of the number of particles. It is about nine percent for ten particles and under one percent for a thousand. For a macroscopic sample it is a few parts in ten to the twelve. So the most probable split is, in practice, the only one ever observed.",
                  FadeIn(h),
@@ -380,8 +380,8 @@ class SM02(PH):
         f3 = E(r"\ln\Sigma\sim N,\qquad\text{the other two}\sim\ln N", (2.8, -0.1), 34)
         f4 = E(r"N=10^{23}:\quad\ln\Sigma\sim10^{24},\quad\ln N\approx53", (2.8, -1.3), 34, BC)
         f5 = E(r"\Rightarrow\quad\ln\Gamma\approx\ln\Sigma", (2.8, -2.5), 44, GLD)
-        f6 = N("typical width Δ/E of order one over root N", (2.8, -3.4), GREY_B, 20, 7)
-        self.nar("No real system has a perfectly sharp energy, since it always has a little contact with its surroundings. So we allow energies in a window of width delta just below E. The number of states in this window is called gamma. For a narrow window it is the slope of sigma times delta. Since sigma grows as E to the three N over two, this is three N over two, times delta over E, times sigma. Now take the logarithm. The first term grows like N. The other two grow at most like the logarithm of N. For a macroscopic gas, the first is of order ten to the twenty four. The others are only of order fifty. So we may drop them. The logarithms of gamma and of sigma are effectively equal. Whether we count states in a thin shell or in the whole ball makes no difference to the entropy.",
+        f6 = N("slope formula: Δ/E ≪ 1/N; a wider window only brings Γ closer to Σ", (2.8, -3.4), GREY_B, 20, 7)
+        self.nar("No real system has a perfectly sharp energy, since it always has a little contact with its surroundings. So we allow energies in a window of width delta just below E. The number of states in this window is called gamma. For a very narrow window, with delta much smaller than E over N, it is the slope of sigma times delta. Since sigma grows as E to the three N over two, this is three N over two, times delta over E, times sigma. Now take the logarithm. The first term grows like N. The other two grow at most like the logarithm of N. For a macroscopic gas, the first is of order ten to the twenty four. The others are only of order fifty. So we may drop them, and a wider window, closer to the whole ball, changes nothing. The logarithms of gamma and of sigma are effectively equal. Whether we count states in a thin shell or in the whole ball makes no difference to the entropy.",
                  [FadeIn(h), Create(out)],
                  [FadeIn(shell), FadeIn(t)],
                  still(),
@@ -673,8 +673,8 @@ class SM02(PH):
                  FadeIn(f1),
                  still(),
                  FadeIn(f2),
-                 hl(f2[0][5:28], EC),
-                 hl(f2[0][-22:], PHI),
+                 hl(f2[0][6:29], EC),
+                 hl(f2[0][30:52], PHI),
                  FadeIn(f3),
                  still(),
                  FadeIn(f4),

@@ -14,7 +14,7 @@ class SM01(PH):
         pts = [P2(-3.8 + rng.uniform(-2.1, 2.1), 0.2 + rng.uniform(-1.6, 1.6)) for _ in range(90)]
         dots = VGroup(*[Dot(p, radius=0.05, color=EC) for p in pts])
         vel = VGroup(*[arr(p, p + rng.uniform(-0.3, 0.3, 3) * [1, 1, 0], GREY_B, 2, 0.08) for p in pts[::3]])
-        cnt = E(r"\sim 10^{23}\ \text{molecules}", (-3.8, -2.2), 36, GLD)
+        cnt = E(r"\sim 10^{22}\ \text{molecules}", (-3.8, -2.2), 36, GLD)
         rows = VGroup(*[pill(s, c, 5.6, 0.62, 21) for s, c in [
             ("one random variable", EC), ("moments and cumulants", GF), ("Gaussian, binomial, Poisson", PHI),
             ("many variables", RHO), ("sums and the central limit theorem", BC), ("large numbers", EC),
@@ -129,7 +129,7 @@ class SM01(PH):
         p = lambda x: 0.5 * np.exp(-abs(x))
         c = ax.curve(p, EC)
         fpar = ax.curve(lambda x: 0.05 * x * x, GF, -3.3, 3.3)
-        fl = E(r"F=x^2", (-1.9, 1.0), 30, GF)
+        fl = E(r"F=x^2\ (\text{rescaled})", (-1.9, 1.0), 26, GF)
         b1 = ax.area(p, 1.0, 1.35, GLD, 0.8)
         b2 = ax.area(p, -1.35, -1.0, GLD, 0.8)
         f1 = E(r"p_F(f)\,df=\text{prob}(f<F<f+df)", (3.4, 1.4), 34)
@@ -254,8 +254,8 @@ class SM01(PH):
         f4 = E(r"\sigma=\sqrt{c_2}\approx1.71", (3.2, -0.6), 36, GF)
         f5 = E(r"c_3=0\quad(\text{symmetric about }3.5)", (3.2, -1.6), 34)
         f6 = E(r"c_4=-\tfrac{259}{24}\approx-10.8", (3.2, -2.6), 36, BC)
-        f7 = N("negative: flatter than a bell curve, with no long tails", (-3.6, -2.0), GREY_B, 22)
-        self.nar("Let us put numbers to these ideas with a fair die. The density is six equal spikes, drawn here as bars. The mean is twenty one over six, which is three point five. No face shows three point five, so the mean need not be a possible outcome. The second moment is ninety one over six. Subtracting the square of the mean gives the variance, thirty five over twelve. Its square root, about one point seven, is the typical distance from the mean. The distribution is symmetric, so the third cumulant vanishes. The fourth cumulant comes out negative, about minus ten point eight. A negative value means the shape is flatter than a bell curve and has no far tails. Each of these numbers summarizes the bars in its own way. Together, all the cumulants would reconstruct the whole distribution.",
+        f7 = N("negative: lighter tails than a bell curve of equal variance", (-3.6, -2.0), GREY_B, 22)
+        self.nar("Let us put numbers to these ideas with a fair die. The density is six equal spikes, drawn here as bars. The mean is twenty one over six, which is three point five. No face shows three point five, so the mean need not be a possible outcome. The second moment is ninety one over six. Subtracting the square of the mean gives the variance, thirty five over twelve. Its square root, about one point seven, is the typical distance from the mean. The distribution is symmetric, so the third cumulant vanishes. The fourth cumulant comes out negative, about minus ten point eight. A negative value means lighter tails than a bell curve with the same variance. Each of these numbers summarizes the bars in its own way. Together, all the cumulants would reconstruct the whole distribution.",
                  [FadeIn(h), Create(ax.g)],
                  FadeIn(bars),
                  [FadeIn(f1), Create(mv)],
@@ -347,7 +347,7 @@ class SM01(PH):
         f4 = E(r"\ln\tilde p_N=N\ln\tilde p_1", (3.3, -2.5), 36, GF)
         f5 = E(r"c_1=Np,\qquad c_2=Npq", (-3.4, -2.3), 36, BC)
         f6 = E(r"\text{more outcomes: }\frac{N!}{n_A!\,n_B!\cdots}\,p_A^{n_A}p_B^{n_B}\cdots", (0, -3.35), 32, PHI, 10)
-        self.nar("The second distribution counts successes. Take N independent trials, each succeeding with probability p and failing with probability q. Ten biased coins with p equal to point three make a good picture. Independence means the probability of one particular sequence is a product. It has a factor p for every success and q for every failure. But many different orders give the same number n of successes. The number of orders is N choose n. Multiplying gives the binomial distribution. For ten trials with p equal to point three, the most likely count is three. Its probability is one hundred and twenty orders times those powers, about point two seven. The characteristic function is easy, because the binomial theorem sums it. It is the single trial result raised to the power N. So its logarithm is N times that of one trial. Therefore every cumulant is N times the single trial cumulant. The mean is N p, and the variance is N p q. With more than two outcomes per trial, the same counting gives the multinomial distribution. Its relative width, the standard deviation over the mean, falls as the number of trials grows. We will meet the same behaviour for molecules in two halves of a box. There each molecule is a trial, with probability one half of being on the left.",
+        self.nar("The second distribution counts successes. Take N independent trials, each succeeding with probability p and failing with probability q. Ten biased coins with p equal to point three make a good picture. Independence means the probability of one particular sequence is a product. It has a factor p for every success and q for every failure. But many different orders give the same number n of successes. The number of orders is N choose n. Multiplying gives the binomial distribution. For ten trials with p equal to point three, the most likely count is three. Its probability is one hundred and twenty orders times those powers, about point two seven. The characteristic function is easy, because the binomial theorem sums it. It is the single trial result raised to the power N. So its logarithm is N times that of one trial. Therefore every cumulant is N times the single trial cumulant. The mean is N p, and the variance is N p q. With more than two outcomes per trial, the same counting gives the multinomial distribution. For the binomial count, the standard deviation divided by the mean falls as the number of trials grows. We will meet the same behaviour for molecules in two halves of a box. There each molecule is a trial, with probability one half of being on the left.",
                  FadeIn(h),
                  FadeIn(t),
                  FadeIn(coins),
@@ -544,15 +544,16 @@ class SM01(PH):
         f4 = E(r"v_{\rm most\ probable}=\sqrt2\,\sigma", (3.4, -1.3), 34, GLD)
         f5 = E(r"\langle v\rangle=\sqrt{8/\pi}\,\sigma,\qquad v_{\rm rms}=\sqrt3\,\sigma", (3.4, -2.3), 34, GF)
         f6 = E(r"\text{argon, 300 K: }353,\ 399,\ 433\ \text{m/s}", (3.4, -3.3), 32)
+        jl = N("joint density (rescaled)", (-2.9, 0.6), BC, 20, 4)
         self.nar("We can now combine three tools, joint densities, independence and change of variables. The three velocity components are independent Gaussians of equal width. So their joint density is the product, which depends only on the speed. It is largest at zero velocity. What is the density of the speed itself? All velocities with speed between v and v plus d v fill a thin spherical shell. The volume of that shell is four pi v squared d v. Multiply the joint density by it, and we have the distribution of speeds. Near zero it rises like v squared, because there is hardly any room there. At large speed the exponential wins. The peak is at square root two sigma. The mean speed is a little higher, and the root mean square speed higher still. For argon at room temperature these are about three hundred and fifty, four hundred, and four hundred and thirty metres per second.",
                  [FadeIn(h), Create(ax.g)],
                  still(),
                  FadeIn(f1),
-                 Create(ex),
+                 [Create(ex), FadeIn(jl)],
                  FadeIn(f2[0][:4]),
                  [FadeIn(strip), FadeIn(f2[0][4:])],
                  still(),
-                 [FadeIn(f3), FadeOut(ex), Create(c)],
+                 [FadeIn(f3), FadeOut(ex), FadeOut(jl), Create(c)],
                  [FadeOut(strip), Create(par)],
                  still(),
                  [FadeOut(par), Create(v1), FadeIn(f4)],
@@ -581,7 +582,7 @@ class SM01(PH):
                  FadeIn(f2),
                  FadeIn(f3),
                  FadeIn(cells),
-                 [FadeIn(t), ApplyMethod(cells.set_opacity, 0.35)],
+                 [FadeIn(t), ApplyMethod(VGroup(*[q for k, q in enumerate(cells) if k % 6]).set_opacity, 0.08)],
                  FadeIn(f4),
                  FadeIn(f5[0][:6]),
                  FadeIn(f5[0][6:]),
@@ -629,8 +630,8 @@ class SM01(PH):
         gauss = DashedVMobject(ax.curve(lambda y: np.exp(-y * y / 2) / np.sqrt(2 * PI), BC), num_dashes=50)
         labs = [E(r"N=%d" % n, (-2.0, 1.4), 34, EC) for n in (1, 2, 5, 30)]
         t = N("sum of N exponential variables (exact densities), shifted and rescaled", (-3.4, -2.8), GREY_B, 20)
-        f4 = N("needs: finite cumulants, and independence or only weak correlations", (2.8, -3.0), WHITE, 22, 6.8)
-        self.nar("Now comes the central result. Subtract the mean from the sum, and divide by the square root of N. The new variable y has zero mean. Its variance equals that of a single term, whatever N is. Its higher cumulants are the single ones times N, divided by N to the power n over two. For n of three or more that power of N is negative. So all higher cumulants die away as N grows. Only the Gaussian has nothing beyond its second cumulant. So the density of y approaches a Gaussian, whatever the original distribution was. Watch it happen with a very lopsided starting point, the exponential density. One term is nothing like a bell. Two terms already develop a peak. Five terms look roughly bell shaped, with a visible lean. By thirty terms the curve nearly sits on the dashed Gaussian. The theorem needs finite cumulants. It also needs terms that are independent, or at most weakly correlated.",
+        f4 = N("assumed here: finite cumulants, and independence or only weak correlations", (2.8, -3.0), WHITE, 22, 6.8)
+        self.nar("Now comes the central result. Subtract the mean from the sum, and divide by the square root of N. The new variable y has zero mean. Its variance equals that of a single term, whatever N is. Its higher cumulants are the single ones times N, divided by N to the power n over two. For n of three or more that power of N is negative. So all higher cumulants die away as N grows. Only the Gaussian has nothing beyond its second cumulant. So the density of y approaches a Gaussian, whatever the original distribution was. Watch it happen with a very lopsided starting point, the exponential density. One term is nothing like a bell. Two terms already develop a peak. Five terms look roughly bell shaped, with a visible lean. By thirty terms the curve nearly sits on the dashed Gaussian. This simple argument assumes that all the cumulants are finite. It also needs terms that are independent, or at most weakly correlated.",
                  [FadeIn(h)],
                  FadeIn(f0),
                  FadeIn(f1[0][:5]),
@@ -650,7 +651,7 @@ class SM01(PH):
 
     def sc18_walk(self):
         h = sec("Worked example: ten thousand coin tosses")
-        rng = np.random.RandomState(12)
+        rng = np.random.RandomState(3)
         ax = Ax(-6.2, -2.6, 5.6, 4.6, (0, 10000), (-250, 250), "N", "X", xt=(5000, 10000), yt=(-200, -100, 100, 200))
         zero = Line(ax.pt(0, 0), ax.pt(10000, 0), color=GREY_D)
         walks = VGroup()
@@ -718,7 +719,7 @@ class SM01(PH):
         b200 = ax.bars(range(1, 6), [np.exp(200 * (p - 1)) for p in phi], EC, 0.6)
         b1 = ax.bars(range(1, 6), [np.exp(2 * (p - 1)) for p in phi], EC, 0.6)
         lab = [E(r"N=%d" % n, (4.9, 2.4), 30) for n in (2, 20, 200)]
-        self.nar("When N is as large as in a gas, mathematics simplifies in a remarkable way. Quantities come in three sizes. Intensive ones, like temperature and pressure, do not grow with N. Extensive ones, like energy and volume, grow in proportion to N. Counts of possibilities grow exponentially with N. Now add up a modest number M of exponentially large terms, with different rates. M grows only like a power of N. The sum is at least as large as its largest term. It is at most M times that term. Take the logarithm and divide by N. The correction, from the number of terms, behaves like the logarithm of N over N, which goes to zero. So the logarithm of the sum is fixed by the largest term alone. The bars show it, with each term divided by the largest. At small N all the terms matter. At N of twenty, one term already stands out. At N of two hundred, the others are invisible.",
+        self.nar("When N is as large as in a gas, mathematics simplifies in a remarkable way. Quantities come in three sizes. Intensive ones, like temperature and pressure, do not grow with N. Extensive ones, like energy and volume, grow in proportion to N. Counts of possibilities grow exponentially with N. Now add up a modest number M of exponentially large positive terms, with different rates. M grows only like a power of N. The sum is at least as large as its largest term. It is at most M times that term. Take the logarithm and divide by N. The correction, from the number of terms, behaves like the logarithm of N over N, which goes to zero. So the logarithm of the sum is fixed by the largest term alone. The bars show it, with each term divided by the largest. At small N all the terms matter. At N of twenty, one term already stands out. At N of two hundred, the others are invisible.",
                  [FadeIn(h)],
                  still(),
                  FadeIn(r1),
@@ -784,7 +785,7 @@ class SM01(PH):
         codes = VGroup(*[pill(s, c, 2.0, 0.55, 22) for s, c in [("A  →  0", EC), ("B  →  10", GF), ("C  →  110", PHI), ("D  →  111", RHO)]])
         for i, c in enumerate(codes):
             c.move_to(P2(2.3 + 2.2 * (i % 2), -2.2 - 0.75 * (i // 2)))
-        self.nar("The counting we just did has a second meaning, in terms of information. Suppose we send a message of N characters, drawn from an alphabet of M letters. There are M to the N possible messages. To label all of them in binary takes N times the base two logarithm of M bits. But suppose we know how often each letter occurs. Then only messages with those frequencies need labels. Their number is a multinomial coefficient, far smaller than M to the N. Apply Stirling's formula to every factorial. The terms linear in N cancel, leaving minus N times the sum of p log p. So each character now needs only minus the sum of p log two p bits. Take four letters with probabilities one half, one quarter, one eighth and one eighth. They need one point seven five bits each, instead of two. A code with short words for common letters actually achieves this.",
+        self.nar("The counting we just did has a second meaning, in terms of information. Suppose we send a message of N characters, drawn from an alphabet of M letters. There are M to the N possible messages. To label all of them in binary takes N times the base two logarithm of M bits. But suppose we know how often each letter occurs. Then only messages with those frequencies need labels. Their number is a multinomial coefficient, which is smaller than M to the N. Apply Stirling's formula to every factorial. The terms linear in N cancel, leaving minus N times the sum of p log p. So each character now needs only minus the sum of p log two p bits. Take four letters with probabilities one half, one quarter, one eighth and one eighth. They need one point seven five bits each, instead of two. A code with short words for common letters actually achieves this.",
                  [FadeIn(h), FadeIn(msg)],
                  FadeIn(f1),
                  FadeIn(f2[0][:10]),
@@ -812,7 +813,7 @@ class SM01(PH):
         f2 = E(r"0\le S\le\ln M", (-3.4, -2.6), 38)
         f3 = E(r"\text{continuous: }S=-\int dx\,p(x)\ln p(x)", (3.2, -2.6), 34)
         f4 = N("for continuous x the value shifts if the variable is changed", (3.2, -3.35), GREY_B, 20, 6.8)
-        self.nar("This motivates a definition that will run through the whole course. The entropy of a distribution is minus the average of the logarithm of the probability. It measures how much we do not know before the outcome is revealed. If one outcome is certain, the entropy is zero. If all six outcomes are equally likely, it is the logarithm of six, its largest possible value. Any other distribution over six outcomes lies in between. So the entropy always lies between zero and the logarithm of M. Knowing the distribution saves us exactly the gap below the maximum, per character sent. For a continuous variable the sum becomes an integral. That version depends on the choice of variable, so only differences in it are meaningful. In physics, the outcomes will be the microstates of a system. The entropy of thermodynamics will turn out to be this quantity, multiplied by Boltzmann's constant.",
+        self.nar("This motivates a definition that will run through the whole course. The entropy of a distribution is minus the average of the logarithm of the probability. It measures how much we do not know before the outcome is revealed. If one outcome is certain, the entropy is zero. If all six outcomes are equally likely, it is the logarithm of six, its largest possible value. Any other distribution over six outcomes lies in between. So the entropy always lies between zero and the logarithm of M. Measured in bits, the gap below that maximum is what knowing the frequencies saves per character. For a continuous variable the sum becomes an integral. That version changes when the variable is changed, so its absolute value has no meaning by itself. In physics, the outcomes will be the microstates of a system. The entropy of thermodynamics will turn out to be this quantity, multiplied by Boltzmann's constant.",
                  [FadeIn(h)],
                  FadeIn(f1),
                  [Create(a.g) for a in axes],
