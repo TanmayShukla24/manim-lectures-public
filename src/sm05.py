@@ -437,7 +437,7 @@ class SM05(PH):
         h = sec("Equilibrium and the Einstein relation")
         rng = np.random.RandomState(14)
         boxm = Rectangle(width=3.0, height=4.6, color=GREY_B).move_to(P2(-5.0, -0.2))
-        dots = VGroup(*[Dot(P2(-5.0 + rng.uniform(-1.4, 1.4), -2.45 + min(rng.exponential(1.0), 4.4)), radius=0.05, color=EC) for _ in range(220)])
+        dots = VGroup(*[Dot(P2(-5.0 + rng.uniform(-1.4, 1.4), -2.45 - np.log(1 - rng.uniform() * (1 - np.exp(-4.4)))), radius=0.05, color=EC) for _ in range(220)])
         ax = Ax(-2.8, -2.4, 2.2, 4.0, (0, 1.1), (0, 4), r"\rho", "x")
         cur = VMobject(color=GLD, stroke_width=4).set_points_as_corners([ax.pt(np.exp(-z), z) for z in np.linspace(0, 4, 80)])
         a1 = R(r"\text{gravity: }F=-mg,\qquad\text{equilibrium: }J=0", 2.55, fs=30)
@@ -479,7 +479,7 @@ class SM05(PH):
         a4 = R(r"\text{work }Fa=kT:\ \ k_+/k_-=e\approx2.7", -0.6, GF, 30)
         a5 = R(r"\text{ring, uniform }F:\ \rho=\text{const},\ \ J=\gamma F\rho\neq0", -1.7, fs=30)
         a6 = T("a potential U = -Fx is not single valued on a ring, so no Boltzmann equilibrium exists there", -2.85, GREY_B, 20)
-        self.nar("The same physics appears for a particle hopping between discrete sites. Let it hop forward at rate k plus and backward at rate k minus. In equilibrium the flow across every link is zero in both directions taken together. This condition is called detailed balance. The equilibrium probabilities are Boltzmann factors. A force F lowers the energy by F times a from each site to the next. So the two rates cannot be equal. Their ratio is the exponential of the work F a over k T. For example, if the work done in one hop equals k T, forward hops are about two point seven times more frequent. Molecular motors in our cells live by this rule, driven by a chemical fuel. Now bend the track into a ring, with the force pointing the same way all around. By symmetry the steady density is uniform, yet a current flows forever. There is no equilibrium state, only a steady state, and keeping it going costs energy.",
+        self.nar("The same physics appears for a particle hopping between discrete sites. Let it hop forward at rate k plus and backward at rate k minus. In equilibrium the forward and backward flows across every link cancel exactly. This condition is called detailed balance. The equilibrium probabilities are Boltzmann factors. A force F lowers the energy by F times a from each site to the next. So the two rates cannot be equal. Their ratio is the exponential of the work F a over k T. For example, if the work done in one hop equals k T, forward hops are about two point seven times more frequent. Molecular motors in our cells live by this rule, driven by a chemical fuel. Now bend the track into a ring, with the force pointing the same way all around. By symmetry the steady density is uniform, yet a current flows forever. There is no equilibrium state, only a steady state, and keeping it going costs energy.",
                  [FadeIn(h), FadeIn(sites), FadeIn(ball)],
                  [Create(f), Create(b), FadeIn(kf), FadeIn(kb)],
                  still(),
@@ -719,6 +719,9 @@ class SM05(PH):
         for i in range(6):
             w = np.concatenate([[0], np.cumsum(rng.randn(n))]) / np.sqrt(n)
             br.append(ax.line(xs, w - xs * w[-1], (EC, GF, PHI, RHO, BC, WHITE)[i], 2.2))
+            if i == 0:
+                free = ax.line(xs, w, EC, 2.2)
+                chord = DashedLine(ax.pt(0, 0), ax.pt(1, w[-1]), color=WHITE, stroke_width=3)
         up = ax.curve(lambda x: np.sqrt(max(x * (1 - x), 0)), GLD, sw=5)
         dn = ax.curve(lambda x: -np.sqrt(max(x * (1 - x), 0)), GLD, sw=5)
         pins = VGroup(ax.dot(0, 0, GLD, 0.12), ax.dot(1, 0, GLD, 0.12))
@@ -731,12 +734,12 @@ class SM05(PH):
         self.nar("Here is a useful variant of the random walk. Read x as position along a line, and y as a sideways displacement. A free walk starting at zero has a variance proportional to x, with some constant c. Now pin it at both ends, so that y is also zero at x equals l. For Gaussian steps there is a neat construction. Take a free walk and subtract a straight line that brings its end back to zero. The result is statistically independent of where the free walk ended. So it has exactly the statistics of the pinned walk. Its variance follows from the three terms of the square. It simplifies to c times x times l minus x over l. The gold curves show the root of this, widest at the middle and vanishing at both ends.",
                  [FadeIn(h), Create(ax.g), Create(base)],
                  still(),
-                 [FadeIn(a1), Create(br[0])],
+                 [FadeIn(a1), Create(free)],
                  [FadeIn(a2), FadeIn(pins)],
+                 Create(chord),
+                 [FadeIn(a3), Transform(free, br[0]), FadeOut(chord)],
+                 still(),
                  cont(LaggedStart(*[Create(b) for b in br[1:]], lag_ratio=0.2), 4.0),
-                 FadeIn(a3),
-                 still(),
-                 still(),
                  FadeIn(a4),
                  FadeIn(a5),
                  [Create(up), Create(dn), FadeIn(t)])
@@ -819,7 +822,7 @@ class SM05(PH):
         a3 = R(r"B=\text{mobility};\ \text{sphere, radius }a:\ B=\frac{1}{6\pi\eta a}", 0.3, fs=30)
         a4 = R(r"\langle\mathbf{v}(t)\rangle=\mathbf{v}(0)\,e^{-t/\tau},\qquad\tau=MB", -0.8)
         a5 = R(r"a=0.5\ \mu\mathrm{m\ in\ water:}\ \ \tau\approx6.5\times10^{-8}\ \mathrm{s}", -1.9, GF, 30)
-        t = T("example: water, density 1000 kg per cubic metre, viscosity 0.85 mPa s, T = 300 K", -2.9, GREY_B, 20)
+        t = T("sphere of density 1000 kg per cubic metre in water, viscosity 0.85 mPa s, T = 300 K", -2.9, GREY_B, 20)
         self.nar("Langevin proposed a more direct description, following one particle with Newton's law. The force comes from the surrounding molecules. He split it into two parts. The first is the average part, a viscous drag opposing the velocity. We write it as minus v over B, where B is the mobility. For a sphere Stokes' law gives B as one over six pi times viscosity times radius. The second part is a rapidly fluctuating force F of t, which averages to zero. Average the equation over many identical particles. The random force drops out. The mean velocity then decays exponentially, with relaxation time tau equal to mass times mobility. For a sphere of half a micrometre radius in water, tau is only sixty five nanoseconds. So any initial push is forgotten almost instantly on the scale of a microscope observation.",
                  [FadeIn(h), Create(big), FadeIn(mol), FadeIn(a1)],
                  Create(kicks),
@@ -936,7 +939,7 @@ class SM05(PH):
         c = ax.curve(lambda s: np.exp(-abs(s)), GLD)
         b1 = N("half of a symmetric spike lies before time t", (-3.6, -2.05), GREY_B, 20)
         b2 = N("power of the kicks = power lost to drag, so the thermal speed stays steady", (-3.6, -3.05), WHITE, 21)
-        self.nar("Three correlations are worth knowing. First, the velocity with itself at two times. In equilibrium it decays exponentially with the time difference, on the scale tau. Integrating this memory over all positive times gives the diffusion constant. Second, the velocity with the force at the same instant. Insert the formal solution for the velocity. The delta function sits exactly at the end of the integration range. A real correlation is a narrow symmetric spike, so only half of it falls inside. That gives k T over tau for each component of motion. Physically this is the average power fed in by the kicks, and drag removes it at the same rate. Third, the position with the force at the same instant. It is zero, because position responds only after the velocity has had time to act. Some books define the velocity just before the kick, and then the second average is zero too. Physical noise with a short memory gives the symmetric value.",
+        self.nar("Three correlations are worth knowing. First, the velocity with itself at two times. In equilibrium it decays exponentially with the time difference, on the scale tau. Integrating this memory over all positive times gives the diffusion constant. Second, the velocity with the force at the same instant. Insert the formal solution for the velocity. The delta function sits exactly at the end of the integration range. A real correlation is a narrow symmetric spike, so only half of it falls inside. That gives k T over tau for each component of motion. Physically this is the average power fed in by the kicks, and drag removes it at the same rate. Third, the position with the force at the same instant. It is zero, because position responds only after the velocity has had time to act. Some books define the velocity just before the kick, and then the average of velocity with force is zero too. Physical noise with a short memory gives the symmetric value.",
                  [FadeIn(h), FadeIn(a1)],
                  still(),
                  [FadeIn(a2), Create(ax.g), Create(c)],
@@ -1009,7 +1012,7 @@ class SM05(PH):
         a5 = R(r"\text{Markov: the jump rate depends only on where you are now}", -1.8, fs=26)
         a6 = R(r"\text{simplest model: }\partial_tf=-(f-f_0)/\tau_r", -2.8, GREY_B, 28)
         lab = N("particles hopping between positions", (-3.5, -2.6), GREY_B, 20)
-        self.nar("The Langevin equation follows one noisy trajectory. We can instead follow the probability distribution of the variable. Let f of x and t times dx be the chance to find the particle near x. Let W of x and x prime be the rate of jumps from x to x prime. We assume the rate depends only on the present position, not on the past. That is called a Markov process. The density at x changes for two reasons. Particles leave x for other places, which is a loss. Others arrive at x from elsewhere, which is a gain. The balance of gain and loss is called the master equation. For Brownian motion we can do much better, because the jumps are tiny.",
+        self.nar("The Langevin equation follows one noisy trajectory. We can instead follow the probability distribution of the variable. Let f of x and t times dx be the chance to find the particle near x. Let W of x and x prime be the rate of jumps from x to x prime. We assume the rate depends only on the present position, not on the past. That is called a Markov process. The density at x changes for two reasons. Particles leave x for other places, which is a loss. Others arrive at x from elsewhere, which is a gain. The balance of gain and loss is called the master equation. A crude model just relaxes f to its equilibrium value f zero over a time tau r, but tiny Brownian jumps allow much better.",
                  [FadeIn(h), Create(ax.g), FadeIn(lab)],
                  still(),
                  [Create(c), FadeIn(a1)],

@@ -449,7 +449,7 @@ class SM06(PH):
         a4 = R(r"T=T_c:\ \ L=L+\frac{\mu B}{kT_c}-\frac{L^3}{3}", -1.15, fs=30)
         a5 = R(r"L\simeq\left(\frac{3\mu B}{kT_c}\right)^{1/3}", -2.25, GLD, 36)
         a6 = R(r"\beta=\tfrac12,\ \gamma=1,\ \delta=3", -3.25, GF, 34)
-        self.nar("How strongly does a small field magnetize the system? Differentiate the self consistency equation with respect to B and solve for the slope. Above T c, set L to zero. The susceptibility is N mu squared over k times T minus T c. This is the Curie Weiss law. Compare it with a free paramagnet, where the temperature alone appears. Interaction shifts the divergence from zero temperature to T c. Below T c, insert the square root result for L. The susceptibility again diverges, with half the amplitude. So on both sides it grows like one over the distance from T c, with exponent gamma equal to one. Right at T c, expand the inverse tanh to third order. The linear terms cancel, leaving L cubed proportional to the field. So L grows as the one third power of B, and the exponent delta is three.",
+        self.nar("How strongly does a small field magnetize the system? Differentiate the self consistency equation with respect to B and solve for the slope. Above T c, set L to zero. The susceptibility is N mu squared over k times T minus T c. This is the Curie Weiss law. Compare it with a free paramagnet, where the temperature alone appears. Interaction shifts the divergence from zero temperature to T c. Below T c, insert the square root result for L. The susceptibility again diverges, with half the amplitude. So on both sides it grows like one over the distance from T c, with exponent gamma equal to one. Right at T c, expand the tanh to third order. The linear terms cancel, leaving L cubed proportional to the field. So L grows as the one third power of B, and the exponent delta is three.",
                  [FadeIn(h), Create(ax.g), FadeIn(yl)],
                  FadeIn(a1),
                  still(),
@@ -491,6 +491,7 @@ class SM06(PH):
         pts = [P2(-3.8 + 2.1 * np.cos(a), 0.2 + 2.1 * np.sin(a)) for a in np.linspace(0, TAU, 11, endpoint=False)]
         links = VGroup(*[Line(pts[i], pts[j], color=GREY_D, stroke_width=1.5) for i in range(11) for j in range(i + 1, 11)])
         dots = VGroup(*[Dot(p, radius=0.14, color=GLD if i % 4 else EC) for i, p in enumerate(pts)])
+        dots.set_z_index(1)
         lab = N("every spin coupled to every other", (-3.8, -2.6), GREY_B, 20)
         a1 = R(r"H=-\frac{J_0}{2N}\Big(\sum_i\sigma_i\Big)^{2}", 2.45, fs=34)
         a2 = R(r"\text{field on one spin}=J_0\times(\text{average of all others})", 1.45, fs=28)
@@ -677,7 +678,7 @@ class SM06(PH):
         d0 = ax.dot(0, 0, EC, 0.1)
         d1 = ax.dot(xa, xa, GF, 0.1)
         lab = N("square lattice, K = 0.25; a small field h shifts the curve", (-3.6, -2.7), GREY_B, 20)
-        self.nar("The same equation gives the response to a field. Above T c, with no field, the solution is x equal to zero. Switch on a small h. Expand the right side to first order. Its slope with respect to x plus h is q minus one times tanh K. Solve this linear equation for x. A small external field produces a larger internal one. In the picture, the field shifts the curve, and the crossing moves a long way when the slope is near one. The denominator vanishes at exactly the Bethe transition. So the susceptibility diverges as one over T minus T c, again with gamma equal to one. To finish, insert x into the two cluster terms and keep first order in h. Below T c, expand about the nonzero solution instead.",
+        self.nar("The same equation gives the response to a field. Above T c, with no field, the solution is x equal to zero. Switch on a small h. Expand the right side to first order. Its slope with respect to x plus h is q minus one times tanh K. Solve this linear equation for x. Close to the transition, a small external field produces a much larger internal one. In the picture, the field shifts the curve, and the crossing moves a long way when the slope is near one. The denominator vanishes at exactly the Bethe transition. So the susceptibility diverges as one over T minus T c, again with gamma equal to one. To finish, insert x into the two cluster terms and keep first order in h. Below T c, expand about the nonzero solution instead.",
                  [FadeIn(h), FadeIn(a1)],
                  [Create(ax.g), Create(diag), Create(c0), FadeIn(d0), FadeIn(lab)],
                  [Create(c1)],
@@ -880,9 +881,9 @@ class SM06(PH):
         a2 = R(r"\text{about }N\ \text{positions:}\ \ \Delta S=k\ln N", 1.4, fs=32)
         a3 = R(r"\Delta A=2J-kT\ln N<0\ \ \text{for large }N", 0.3, GLD, 34)
         a4 = R(r"\text{long range }J(r)\sim J\,r^{-\alpha}:", -0.8, fs=30)
-        a5 = R(r"\Delta E(R)\approx2\sum_{i\in\text{block}}\sum_{j\notin\text{block}}2J(|i-j|)", -1.75, GF, 28)
-        a6 = R(r"\text{order possible if }\alpha<2\ \ (\alpha=2\ \text{is marginal})", -2.85, BC, 28)
-        self.nar("There is a simple reason why the chain cannot order. Start with all spins up. Now flip every spin to the right of one point. Only a single bond becomes unhappy, so this domain wall costs just two J. But the wall can be placed at any of about N bonds. Its entropy is k log N. In a long chain the entropy term beats the fixed energy, at any temperature above zero. So walls appear and break the order into domains. Long range couplings change this. If the coupling falls off as a power of distance, reversing a block of R spins costs more than two bonds. Every pair with one spin inside and one outside contributes. When that cost grows as a power of R, it can beat the logarithm of entropy. Order is then possible for exponents below two, and impossible above. The case of exactly two is delicate, and needs far finer arguments.",
+        a5 = R(r"\Delta E(R)=2\sum_{i\in\text{block}}\sum_{j\notin\text{block}}J(|i-j|)", -1.75, GF, 28)
+        a6 = R(r"\text{order possible if }1<\alpha<2\ \ (\alpha=2\ \text{is marginal})", -2.85, BC, 28)
+        self.nar("There is a simple reason why the chain cannot order. Start with all spins up. Now flip every spin to the right of one point. Only a single bond becomes unhappy, so this domain wall costs just two J. But the wall can be placed at any of about N bonds. Its entropy is k log N. In a long chain the entropy term beats the fixed energy, at any temperature above zero. So walls appear and break the order into domains. Long range couplings change this. If the coupling falls off as a power of distance, reversing a block of R spins costs more than two bonds. Every pair with one spin inside and one outside contributes. When that cost grows as a power of R, it can beat the logarithm of entropy. Order is then possible for exponents between one and two, and impossible above two. The case of exactly two is delicate, and needs far finer arguments.",
                  [FadeIn(h)],
                  FadeIn(r1),
                  FadeIn(r2),
@@ -968,8 +969,8 @@ class SM06(PH):
                  ApplyMethod(openg.set_stroke, BC, 3, 0.3),
                  still(),
                  [FadeIn(a4), FadeIn(a6)],
-                 [FadeIn(a5), ApplyMethod(sq.set_stroke, WHITE)],
-                 ApplyMethod(rec.set_stroke, WHITE),
+                 [FadeIn(a5), ApplyMethod(sq.set_stroke, GF, 11)],
+                 ApplyMethod(rec.set_stroke, GLD, 11),
                  still(),
                  still(),
                  still())
@@ -990,8 +991,8 @@ class SM06(PH):
         a6 = R(r"\sinh\frac{2J}{kT_c}=1,\qquad kT_c=\frac{2J}{\ln(1+\sqrt2)}=2.269\,J", -2.95, GF, 30)
         self.nar("At low temperature, expand instead around the all up state, or all down. One flipped spin breaks four bonds. A neighbouring pair of flipped spins breaks six. Each broken bond costs a factor e to the minus two K. The broken bonds form closed loops that fence off the reversed islands. Those loops live on the dual lattice, whose sites sit at the centres of the squares. For the square lattice the dual is again a square lattice. So the low temperature series contains exactly the same closed graphs as the high temperature one. The only difference is that v is replaced by e to the minus two K. Hence a hot lattice and a cold lattice are related by a simple map. If there is only one transition, it must map onto itself. That gives sinh two J over k T c equal to one. Kramers and Wannier found this exact temperature in nineteen forty one.",
                  [FadeIn(h), FadeIn(pts)],
-                 [FadeIn(flip)],
-                 still(),
+                 [FadeIn(flip[0])],
+                 FadeIn(flip[1]),
                  FadeIn(a1),
                  [Create(wall), FadeIn(a2)],
                  [Create(dgrid), FadeIn(lab)],
