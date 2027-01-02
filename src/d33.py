@@ -1,8 +1,9 @@
 from dsalib import *
 from a3h import *
+from dsa_up_p import Om
 
 
-class D33(DS):
+class D33(Om):
     def sc00_title(self):
         self.title_card("DSA 3.3", "Arrays: medium problems I")
 
@@ -18,17 +19,17 @@ class D33(DS):
         P = AV([1, 0, 5, 3, 6], cx=-2.0, y=-1.0, w=0.8, fs=30, idx=False, col=PUR)
         lp = txt("prefix sums", -2.0, -1.8, PUR, 26)
         mp = badge("map: 0 : -1", PUR, 26).move_to(P2(2.6, -1.0))
-        seven = VGroup(*[badge(str(k + 1), BLUEc, 28, w=0.8).move_to(P2(-3.6 + 1.2 * k, -2.9)) for k in range(7)])
+        seven = VGroup(*[badge(s, BLUEc, 22) for s in ["two sum", "0 1 2 sort", "majority", "max sum", "that block", "stock", "alternate"]]).arrange(RIGHT, buff=0.18).move_to(P2(0, -2.9))
         self.nar("Last time we merged sorted arrays, cancelled pairs with XOR and slid a window. Prefix sums with a hash map handled negative numbers. Today seven medium problems, each with one key observation.",
                  Q([FadeIn(h), FadeIn(A), FadeIn(la)], [Write(x), FadeIn(lx)], [FadeIn(W.g), Create(win), FadeIn(lw)], lambda: Transform(win, frame(W, 1, 3, GRNc))),
                  [FadeIn(P.g), FadeIn(lp), FadeIn(mp)],
                  LaggedStart(*[FadeIn(s, shift=UP * 0.3) for s in seven], lag_ratio=0.25))
 
     def sc01_twosum(self):
-        h = self.title_bar("1. Two sum")
+        h = self.title_bar("Two sum")
         vals = [2, 6, 5, 8, 11]
         A = AV(vals, cx=-3.2, y=1.1, w=1.0, fs=34)
-        tg = txt("target = 14", -3.2, 2.1, GLD, 30)
+        tg = txt("target = 14", -3.2, 1.95, GLD, 30)
         br = tag("brute force", "check every pair", REDc)
         arcs = VGroup(*[ArcBetweenPoints(A.c[j] + UP * 0.5, A.c[i] + UP * 0.5, angle=PI * 0.14, color=REDc, stroke_width=3)
                         for i in range(5) for j in range(i + 1, 5)])
@@ -62,17 +63,19 @@ class D33(DS):
         def store(i):
             return lambda: [code.show(5), FadeIn(E[i], shift=DOWN * 0.4)]
 
-        self.nar("Problem one, find two elements that add up to the target. Checking every pair costs order n squared. For each value we know exactly what partner it needs, the target minus itself. A hash map remembers values already seen and their positions. At eight we need six, which we stored earlier. So one pass finds the pair at indices one and three.",
+        self.nar("First, find two elements that add up to the target. Checking every pair costs order n squared. For each value we know exactly what partner it needs, the target minus itself. A hash map remembers values already seen and their positions. At eight we need six, which we stored earlier. So one pass finds the pair at indices one and three. Why do we store a value only after looking for its partner? Otherwise a single seven could match itself when the target is fourteen.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(tg)],
                  [FadeIn(br), Create(arcs), FadeIn(bc)],
                  [FadeOut(br), FadeOut(arcs), FadeOut(bc), Write(eq)],
                  Q(lambda: [FadeOut(eq), FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(ml)],
                    lambda: [FadeIn(msg), code.show(2), A.fill(0, GLD)], store(0), look(1), store(1), look(2), store(2)),
                  Q(look(3), lambda: [code.show(3), E[1][0].animate.set_stroke(GRNc, 6), E[1][0].animate.set_fill(GRNc, 0.5)]),
-                 lambda: [code.show(4), A.fill(1, GRNc, 0.7), A.fill(3, GRNc, 0.7), FadeIn(ans), FadeIn(c)])
+                 lambda: [code.show(4), A.fill(1, GRNc, 0.7), A.fill(3, GRNc, 0.7), FadeIn(ans), FadeIn(c)],
+                 self.ask("Why store after checking?", y=-3.4),
+                 lambda: [code.show(5)])
 
     def sc02_flag(self):
-        h = self.title_bar("2. Sort an array of 0, 1 and 2")
+        h = self.title_bar("Sort an array of 0, 1 and 2")
         vals = [2, 0, 2, 1, 1, 0]
         cmap = {0: REDc, 1: GREY_B, 2: BLUEc}
         A = AV(vals, cx=-3.2, y=0.5, w=0.95, fs=34)
@@ -156,12 +159,12 @@ class D33(DS):
         def paint():
             return [A.fill(i, cmap[int(v)], 0.45) for i, v in enumerate(a)]
 
-        self.nar("Problem two, sort an array of zeros, ones and twos. Counting them and rewriting takes two passes. The Dutch national flag method takes one. Three pointers, low, mid and high, split the array into four zones.",
+        self.nar("Next, sort an array of zeros, ones and twos. Counting them and rewriting takes two passes. The Dutch national flag method takes one. Three pointers, low, mid and high, split the array into four zones.",
                  [FadeIn(h), FadeIn(A.g)],
                  [FadeIn(br), FadeIn(counts)],
                  lambda: [FadeOut(br), FadeOut(counts), FadeOut(A.g), FadeIn(g), FadeIn(code.g)],
                  [FadeIn(S.g), FadeIn(sl), FadeIn(zones), FadeIn(lo), FadeIn(mid), FadeIn(hi)])
-        self.nar("A zero at mid is swapped to low, and both move right. A one stays, and mid moves right. A two is swapped to high, and high moves left, while mid waits to inspect the new value.",
+        self.nar("A zero at mid is swapped to low, and both move right. A one stays, and mid moves right. A two is swapped to high, and high moves left, while mid waits to inspect the new value. Why does mid move after a swap with low, but not with high? The value arriving from high has never been examined, while the one from low was already seen.",
                  Q(lambda: [code.show(3), S.r[4].animate.set_stroke(WHITE, 6)],
                    lambda: arcswap(S, 2, 4),
                    lambda: [sfill(2, GRNc), sfill(4, GLD), move(lo, 3), move(mid, 5), S.r[4].animate.set_stroke(GREY_B, 3)]),
@@ -169,15 +172,17 @@ class D33(DS):
                    lambda: [sfill(5, GLD), move(mid, 6), S.r[5].animate.set_stroke(GREY_B, 3)]),
                  Q(lambda: [code.show(7), S.r[6].animate.set_stroke(WHITE, 6)],
                    lambda: arcswap(S, 6, 7),
-                   lambda: [sfill(7, PUR), move(hi, 6)]))
+                   lambda: [sfill(7, PUR), move(hi, 6)]),
+                 self.ask("Why does mid wait here?", "thinking"),
+                 lambda: [S.r[6].animate.set_stroke(WHITE, 6)])
         self.nar("Here is the whole run on our example.",
-                 Q(lambda: [FadeOut(S.g), FadeOut(sl), FadeOut(zones), FadeOut(lo), FadeOut(mid), FadeOut(hi), code.show(0)],
+                 Q(self.hush(), lambda: [FadeOut(S.g), FadeOut(sl), FadeOut(zones), FadeOut(lo), FadeOut(mid), FadeOut(hi), code.show(0)],
                    lambda: [FadeIn(A.g), FadeIn(L.g), FadeIn(M_.g), FadeIn(H.g), FadeIn(state)],
                    *[act(*e) for e in run],
                    lambda: [code.off(), FadeOut(M_.g), FadeOut(L.g), FadeOut(H.g), FadeIn(c)] + paint()))
 
     def sc03_majority(self):
-        h = self.title_bar("3. Majority element (more than n/2 times)")
+        h = self.title_bar("Majority element (more than n/2 times)")
         vals = [7, 7, 5, 7, 5, 1, 7]
         A = AV(vals, cx=-3.2, y=0.8, w=0.85, fs=32)
         br = tag("first idea", "count with a map", GLD)
@@ -225,7 +230,7 @@ class D33(DS):
                 return [code.show(3 if vals[i] == c_ else 4), cnt.set(n_)]
             return [a_, b_]
 
-        self.nar("Problem three, find the element that appears more than half the time. A map counts in order n time and order n memory. Moore's voting needs constant memory. Keep a candidate and a count.",
+        self.nar("Now find the element that appears more than half the time. A map counts in order n time and order n memory. Moore's voting needs constant memory. Keep a candidate and a count.",
                  [FadeIn(h), FadeIn(A.g)],
                  [FadeIn(br), FadeIn(counts), FadeIn(em)],
                  lambda: [FadeOut(br), FadeOut(counts), FadeOut(em), FadeIn(g), FadeIn(om)],
@@ -234,14 +239,15 @@ class D33(DS):
                  Q(lambda: [FadeIn(P.g), code.show(1)], *step(0), *step(1), *step(2), *step(3), *step(4)),
                  Q(*step(5), *step(6)),
                  lambda: [FadeOut(P.g), FadeOut(om), Create(arcs), FadeIn(ptxt)] + clrs(A) + [A.fill(6, GRNc)])
-        self.nar("Here seven survives. If no majority is guaranteed, a second pass must verify it.",
+        self.nar("Here seven survives. What if there is no majority at all? The vote still leaves some candidate, so a second pass must count it and check.",
                  lambda: [A.edge(6, GRNc), code.off()],
-                 Q(lambda: [FadeOut(arcs), FadeOut(ptxt), code.show(7)] + clrs(A),
+                 self.ask("What if there is no majority?", "doubtful"),
+                 Q(self.hush(), lambda: [FadeOut(arcs), FadeOut(ptxt), code.show(7)] + clrs(A),
                    lambda: fills(A, [0, 1, 3, 6], GRNc) + [code.show(8), FadeIn(ver)],
                    lambda: [code.show(9)]))
 
     def sc04_kadane(self):
-        h = self.title_bar("4. Largest subarray sum (Kadane)")
+        h = self.title_bar("Largest subarray sum (Kadane)")
         vals = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
         A = AV(vals, cx=-3.25, y=1.1, w=0.7, fs=28)
         br = tag("brute force", "every block", REDc, -3.2, 2.85)
@@ -290,17 +296,19 @@ class D33(DS):
         def reset():
             return [code.show(4), sv.set(0)]
 
-        self.nar("Problem four, the largest sum of any contiguous block. All blocks cost order n squared. Walk once, adding each value to a running sum. If the running sum drops below zero, it can only hurt what comes next, so we reset it. We record the best sum after each addition, before any reset. The answer is six.",
+        self.nar("Next, the largest sum of any contiguous block. All blocks cost order n squared. Walk once, adding each value to a running sum. If the running sum drops below zero, it can only hurt what comes next, so we reset it. We record the best sum after each addition, before any reset. The answer is six. What if every number is negative? Best is recorded before each reset, so the answer is then the largest single element.",
                  [FadeIn(h), FadeIn(A.g)],
                  Q([FadeIn(br), FadeIn(bc), Create(win)], lambda: Transform(win, frame(A, 2, 6, REDc)), lambda: Transform(win, frame(A, 4, 8, REDc))),
                  Q(lambda: [FadeOut(br), FadeOut(bc), FadeOut(win), FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(axis), FadeIn(al), FadeIn(sv.t), FadeIn(bv.t)],
                    lambda: [FadeIn(P.g), *add(0)[0]()]),
                  Q(add(0)[1], reset, *add(1), *add(2), reset),
                  Q(*add(3), *add(4), *add(5), *add(6), *add(7), *add(8)),
-                 lambda: [code.show(6), FadeOut(P.g), Create(frame(A, 3, 6, GRNc)), labs[6].animate.set_color(GRNc), bars[6].animate.set_fill(GRNc, 0.7).set_stroke(GRNc), FadeIn(c)])
+                 lambda: [code.show(6), FadeOut(P.g), Create(frame(A, 3, 6, GRNc)), labs[6].animate.set_color(GRNc), bars[6].animate.set_fill(GRNc, 0.7).set_stroke(GRNc), FadeIn(c)],
+                 self.ask("All numbers negative?"),
+                 lambda: [code.show(3)])
 
     def sc05_block(self):
-        h = self.title_bar("5. Print the block with the largest sum")
+        h = self.title_bar("Print the block with the largest sum")
         vals = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
         A = AV(vals, cx=-3.25, y=1.0, w=0.7, fs=28)
         code = CP(["long long sum = 0, best = LLONG_MIN;",
@@ -348,7 +356,7 @@ class D33(DS):
                 steps.append(lambda: [code.show(8), sv.set(0)])
             return steps
 
-        self.nar("Problem five asks for the block itself. We remember where the current run started. That happens whenever the running sum restarts from zero. When we improve the best, we save both ends. The block is four, minus one, two, one.",
+        self.nar("Now suppose we want the block itself. We remember where the current run started. That happens whenever the running sum restarts from zero. When we improve the best, we save both ends. The block is four, minus one, two, one.",
                  [FadeIn(h), FadeIn(A.g)],
                  [FadeIn(code.g), code.show(1), FadeIn(S.g), FadeIn(sv.t), FadeIn(bv.t), FadeIn(lr.t)],
                  Q(lambda: [FadeIn(P.g), code.show(3)], *step(0), *step(1), *step(2), *step(3)),
@@ -356,7 +364,7 @@ class D33(DS):
                  lambda: [code.show(10), FadeOut(P.g), FadeOut(S.g), Create(frame(A, 3, 6, GRNc)), FadeIn(out)])
 
     def sc06_stock(self):
-        h = self.title_bar("6. Best time to buy and sell")
+        h = self.title_bar("Best time to buy and sell")
         p = [7, 1, 5, 3, 6, 4]
         x = [-5.7 + 1.0 * i for i in range(6)]
         base, unit = -1.1, 0.4
@@ -398,16 +406,18 @@ class D33(DS):
         sell = txt("sell", x[4], -1.75, GRNc, 26)
         prof = arr(P2(x[1], base + 1 * unit + 0.5), P2(x[4] - 0.35, base + 6 * unit), GRNc, 6)
         pt = txt("profit = 6 - 1 = 5", -2.9, 1.95, GRNc, 26)
-        self.nar("Problem six, buy on one day and sell later, once. The brute force tries every pair of days. On each day, the best sale uses the cheapest price seen before it. So we keep that minimum as we walk. Buy at one and sell at six, a profit of five.",
+        self.nar("Next, buy on one day and sell later, once. The brute force tries every pair of days. On each day, the best sale uses the cheapest price seen before it. So we keep that minimum as we walk. Buy at one and sell at six, a profit of five. What if the prices only fall? Then no trade can gain, so best stays at zero and we simply do not trade.",
                  [FadeIn(h), *[GrowFromEdge(b, DOWN) for b in bars], *[FadeIn(t) for t in nums + days]],
                  [FadeIn(br), Create(arcs), FadeIn(bc)],
                  lambda: [FadeOut(br), FadeOut(arcs), FadeOut(bc), FadeIn(g), Create(line)],
                  Q(lambda: [FadeIn(code.g), code.show(0), FadeIn(lv.t), FadeIn(bv.t)], *[s for e in tr for s in day(*e)]),
                  lambda: [code.show(5), bars[5].animate.set_fill(BLUEc, 0.35), bars[1].animate.set_fill(GRNc, 0.7), bars[4].animate.set_fill(GRNc, 0.7),
-                          FadeIn(buy), FadeIn(sell), Create(prof), FadeIn(pt), FadeIn(c)])
+                          FadeIn(buy), FadeIn(sell), Create(prof), FadeIn(pt), FadeIn(c)],
+                 self.ask("What if prices only fall?", "doubtful"),
+                 lambda: [code.show(0)])
 
     def sc07_alternate(self):
-        h = self.title_bar("7. Alternate positives and negatives")
+        h = self.title_bar("Alternate positives and negatives")
         vals = [3, 1, -2, -5, 2, -4]
         A = AV(vals, cx=-3.2, y=1.3, w=0.95, fs=32, idx=False)
         for i, v in enumerate(vals):
@@ -445,7 +455,7 @@ class D33(DS):
                 return [new.animate.move_to(B.c[d]), B.fill(d, col, 0.3), code.show(3 if pos else 4), (pv if pos else qv).set(nxt)]
             return go
 
-        self.nar("Problem seven, equal numbers of positives and negatives must alternate, starting positive, keeping their order. Positives belong at even positions, and negatives at odd positions. We write each element straight into the next free slot of its kind. That gives three, minus two, one, minus five, two, minus four.",
+        self.nar("Last, equal numbers of positives and negatives must alternate, starting positive, keeping their order. Positives belong at even positions, and negatives at odd positions. We write each element straight into the next free slot of its kind. That gives three, minus two, one, minus five, two, minus four.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(al)],
                  Q([FadeIn(B.g), FadeIn(rl), FadeIn(even)] + fills(B, [0, 2, 4], GRNc, 0.15), [FadeIn(odd)] + fills(B, [1, 3, 5], REDc, 0.15)),
                  Q(lambda: [FadeIn(code.g), code.show(1), FadeIn(pv.t), FadeIn(qv.t)], *[put(*e) for e in tr]),

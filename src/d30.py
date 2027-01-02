@@ -1,8 +1,9 @@
 from dsalib import *
 from a3h import *
+from dsa_up_p import Om
 
 
-class D30(DS):
+class D30(Om):
     def sc00_title(self):
         self.title_card("DSA 3.0", "Arrays: how to think about them")
 
@@ -23,14 +24,18 @@ class D30(DS):
         extra = Square(side_length=1.1 * 0.94, color=GREY_B, stroke_width=3).set_fill(BG, 1).move_to(A.c[5] + RIGHT * 1.1)
         new = Text("8", font_size=32, color=PUR).move_to(A.c[2] + UP * 1.7).set_z_index(2)
         a24 = txt("1024", A.c[5][0] + 1.1, -0.3, GLD, 24).set_opacity(0.35)
-        self.nar("An array is a row of boxes sitting next to each other in memory. Every box holds one value of the same type. An int takes four bytes, so the boxes sit four addresses apart. To reach box number i, the machine multiplies i by four and adds it to the start. That is one step, no matter how long the array is. This is why reading by index costs constant time. Inserting in the middle is different, because every later value has to move one place.",
+        ghost = VGroup(DashedVMobject(Square(side_length=1.03, color=REDc, stroke_width=4), num_dashes=20),
+                       Text("?", font_size=36, color=REDc)).move_to(A.c[5] + RIGHT * 1.1)
+        self.nar("An array is a row of boxes sitting next to each other in memory. Every box holds one value of the same type. An int takes four bytes, so the boxes sit four addresses apart. To reach box number i, the machine multiplies i by four and adds it to the start. That is one step, no matter how long the array is. This is why reading by index costs constant time. But what if i points past the last box? C++ does not check it, so you would read memory that is not part of your array. Inserting in the middle is different, because every later value has to move one place.",
                  LaggedStart(*[FadeIn(r) for r in A.r], lag_ratio=0.2),
                  LaggedStart(*[FadeIn(t) for t in A.t], lag_ratio=0.2),
                  [FadeIn(adr), FadeIn(br)],
                  Q([FadeIn(ids), Write(f)]),
                  Q(FadeIn(P.g), lambda: [P.g.animate.shift(RIGHT * 4 * 1.1), A.fill(4, GRNc), ReplacementTransform(f, one)]),
                  FadeIn(o1),
-                 Q(lambda: [FadeOut(P.g), FadeOut(ids), FadeOut(br), A.clr(4), FadeIn(extra), FadeIn(new, shift=DOWN * 0.3), FadeOut(one), FadeIn(a24)],
+                 self.ask("What if i = 6?", "doubtful"),
+                 FadeIn(ghost),
+                 Q(self.hush(), lambda: [FadeOut(ghost), FadeOut(P.g), FadeOut(ids), FadeOut(br), A.clr(4), FadeIn(extra), FadeIn(new, shift=DOWN * 0.3), FadeOut(one), FadeIn(a24)],
                    lambda: [A.t[i].animate.shift(RIGHT * 1.1) for i in [2, 3, 4, 5]] + [A.fill(3, REDc, 0.35), A.fill(4, REDc, 0.35), A.fill(5, REDc, 0.35), extra.animate.set_fill(REDc, 0.35)],
                    lambda: [new.animate.move_to(A.c[2]), A.fill(2, PUR), FadeIn(on), adr.animate.set_opacity(0.35)]))
 
@@ -52,10 +57,12 @@ class D30(DS):
         half = VGroup(*[Rectangle(width=w, height=0.3, color=GRNc, stroke_width=2).set_fill(GRNc, 0.4).move_to(P2(1.5 + w / 2, 1.4 - 0.5 * k)) for k, w in enumerate([4.0, 2.0, 1.0, 0.5])])
         bars = VGroup(*[Rectangle(width=0.35, height=h, color=GLD, stroke_width=2).set_fill(GLD, 0.4).move_to(P2(2.0 + 0.5 * k, -0.6 + h / 2)) for k, h in enumerate([1.4, 0.5, 1.9, 0.9, 1.1, 0.3, 1.6])])
         order = sorted(range(7), key=lambda k: bars[k].height)
-        self.nar("To compare algorithms we count operations as the size n grows. We keep only the fastest growing term and drop constant factors. One pass over the array costs order n. A loop inside a loop costs order n squared. Cutting the problem in half each step costs order log n. Sorting costs order n log n. At a hundred thousand elements, n squared means ten billion operations, far too slow.",
+        self.nar("To compare algorithms we count operations as the size n grows. We keep only the fastest growing term and drop constant factors. Why can we drop them? A faster machine changes the constant, but not the way the count grows when n grows. One pass over the array costs order n. A loop inside a loop costs order n squared. Cutting the problem in half each step costs order log n. Sorting costs order n log n. At a hundred thousand elements, n squared means ten billion operations, far too slow.",
                  [Create(ax), FadeIn(xl), FadeIn(yl)],
                  Q(Write(e1), ReplacementTransform(e1, e2)),
-                 Q([FadeOut(e2), FadeIn(A.g), FadeIn(P.g), FadeIn(c1), Create(g["n"][0]), FadeIn(g["n"][1])], lambda: P.to(2), lambda: P.to(5)),
+                 self.ask("Why drop the constants?"),
+                 Wait(0.1),
+                 Q(self.hush(), [FadeOut(e2), FadeIn(A.g), FadeIn(P.g), FadeIn(c1), Create(g["n"][0]), FadeIn(g["n"][1])], lambda: P.to(2), lambda: P.to(5)),
                  Q([ReplacementTransform(c1, c2), Create(g["n2"][0]), FadeIn(g["n2"][1]), P.g.animate.shift(LEFT * 3.5)],
                    lambda: P.to(5), lambda: P.g.animate.shift(LEFT * 3.5), lambda: P.to(5)),
                  Q([FadeOut(A.g), FadeOut(P.g), ReplacementTransform(c2, c3), Create(g["logn"][0]), FadeIn(g["logn"][1]), FadeIn(half[0])],
@@ -149,7 +156,7 @@ class D30(DS):
             return lambda: [j.to(k), A.fill(k, GRNc, 0.3), TransformFromCopy(A.t[k], ent[k])]
 
         order = [2, 0, 1, 4, 3]
-        self.nar("Here is the habit we will practise on every problem. Ask whether an array contains a duplicate. The brute force compares every pair, which costs order n squared. A better way sorts first, so equal values become neighbours. That costs order n log n. The best way walks once and stores each value in a set. When a value is already in the set, we stop. That is order n time, paid for with order n memory.",
+        self.nar("Here is the habit we will practise on every problem. Ask whether an array contains a duplicate. The brute force compares every pair, which costs order n squared. A better way sorts first, so equal values become neighbours. That costs order n log n. The best way walks once and stores each value in a set. When a value is already in the set, we stop. So why not always use a set? The set needs extra memory, so when memory is tight, sorting in place can be the better trade. The set does order n work on average, paid for with order n memory.",
                  LaggedStart(*[FadeIn(b) for b in plan], lag_ratio=0.4),
                  [FadeOut(plan), FadeIn(A.g)],
                  Q([FadeIn(b1), FadeIn(i.g), FadeIn(j.g), A.fill(0, GLD), A.fill(1, BLUEc)], pair(0, 2), pair(0, 3), pair(0, 4), pair(1, 2), pair(1, 3), pair(1, 4),
@@ -162,7 +169,9 @@ class D30(DS):
                    lambda: [FadeIn(setbox), FadeIn(slab), FadeIn(j.jumpto(0) or j.g)],
                    put(0), put(1), put(2), put(3)),
                  Q(lambda: [j.to(4), A.fill(4, REDc, 0.8)], lambda: [ent[1].animate.set_color(REDc), A.fill(1, REDc, 0.8), FadeIn(stop)]),
-                 [FadeIn(c3), FadeIn(mem)])
+                 self.ask("Always use a set?", "thinking"),
+                 Wait(0.1),
+                 Q(self.hush(), [FadeIn(c3), FadeIn(mem)]))
 
     def sc90_recap(self):
         h = self.title_bar("Keep these")

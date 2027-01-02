@@ -1,8 +1,9 @@
 from dsalib import *
 from a3h import *
+from dsa_up_p import Om
 
 
-class D32(DS):
+class D32(Om):
     def sc00_title(self):
         self.title_card("DSA 3.2", "Arrays: easy problems II")
 
@@ -22,7 +23,7 @@ class D32(DS):
                  LaggedStart(*[FadeIn(t, shift=UP * 0.3) for t in tiles], lag_ratio=0.35))
 
     def sc01_union(self):
-        h = self.title_bar("1. Union of two sorted arrays")
+        h = self.title_bar("Union of two sorted arrays")
         a, b = [1, 2, 2, 3, 5], [2, 3, 4, 6]
         A = AV(a, cx=-3.35, y=1.4, w=0.7, fs=28, idx=False)
         B = AV(b, cx=-3.7, y=-0.1, w=0.7, fs=28, idx=False)
@@ -103,18 +104,21 @@ class D32(DS):
                 return out
             return go
 
-        self.nar("Problem one, the union of two sorted arrays. A set collects every value, at a cost of order n log n. But both arrays are already sorted. We put a pointer at the start of each. We take the smaller value and advance that pointer. We skip a value if it equals the last one we wrote. When one array ends, we copy the rest of the other. The union is one, two, three, four, five, six.",
+        self.nar("First, the union of two sorted arrays. A set collects every value, at a cost of order n log n. But both arrays are already sorted. We put a pointer at the start of each. We take the smaller value and advance that pointer. We skip a value if it equals the last one we wrote. Why is checking only the last one enough? The output grows in sorted order, so an equal value can only be sitting at its end. After the twos, three is written once, then four and five. When one array ends, we copy the rest of the other. The union is one, two, three, four, five, six.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(B.g), FadeIn(la), FadeIn(lb)],
                  [FadeIn(br), FadeIn(bc)],
                  LaggedStart(Create(arrow1), Create(arrow2), lag_ratio=0.4),
                  lambda: [FadeOut(br), FadeOut(bc), FadeOut(arrow1), FadeOut(arrow2), FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(P.g), FadeIn(R.g), FadeIn(lu), FadeIn(VGroup(*U.r))],
                  Q(*[take(*s) for s in trace[:2]]),
-                 Q(*[take(*s) for s in trace[2:]]),
+                 Q(*[take(*s) for s in trace[2:4]]),
+                 self.ask("Why only check the last one?", x=-6.35, y=-3.25, side=1),
+                 Wait(0.1),
+                 Q(self.hush(), *[take(*s) for s in trace[4:]]),
                  Q(*[take(*s, line=15) for s in tail]),
                  lambda: [code.off(), FadeIn(c)] + fills(U, range(6), GRNc))
 
     def sc02_missing(self):
-        h = self.title_bar("2. The missing number")
+        h = self.title_bar("The missing number")
         A = AV([1, 2, 4, 5, 6], cx=-3.2, y=0.9, w=0.9, fs=32, idx=False)
         N = txt("N = 6, one of 1 to 6 is missing", -3.2, 1.9, GLD, 26)
         br = tag("brute force", "search for each number", REDc)
@@ -146,7 +150,7 @@ class D32(DS):
                 return fills(A, range(5), REDc, 0.4)
             return go
 
-        self.nar("Problem two, one number from one to N is missing. Searching for each number costs order n squared. The sum of one to N is N times N plus one over two. Here that is twenty one. The array sums to eighteen, so three is missing. For large N the sum can overflow an int, so use long long. XOR of all indices and all values gives the same answer without overflow.",
+        self.nar("Next, one number from one to N is missing. Searching for each number costs order n squared. The sum of one to N is N times N plus one over two. Here that is twenty one. The array sums to eighteen, so three is missing. For large N the sum can overflow an int, so use long long. XOR of all indices and all values gives the same answer without overflow. Why does only the missing number survive? Every other number appears twice, once as an index and once as a value, and a pair cancels to zero.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(N)],
                  Q([FadeIn(br), FadeIn(bc)], hunt(1), hunt(2), hunt(3)),
                  lambda: [FadeOut(br), FadeOut(bc), FadeIn(g), Write(f)] + clrs(A),
@@ -155,10 +159,12 @@ class D32(DS):
                  lambda: [code.show(0), FadeIn(over)],
                  Q(lambda: [FadeOut(over), FadeOut(code.g), FadeOut(f), FadeOut(v), FadeOut(d), FadeIn(code2.g)] + clrs(A),
                    lambda: [FadeIn(x1), code2.show(2)], lambda: [FadeIn(x2), code2.show(4)],
-                   lambda: [x1[k].animate.set_color(GREY_D) for k in (0, 2, 6, 8, 10)] + [x2[k].animate.set_color(GREY_D) for k in (0, 2, 4, 6, 8)] + [x1[4].animate.set_color(GRNc), FadeIn(x3), code2.show(5)]))
+                   lambda: [x1[k].animate.set_color(GREY_D) for k in (0, 2, 6, 8, 10)] + [x2[k].animate.set_color(GREY_D) for k in (0, 2, 4, 6, 8)] + [x1[4].animate.set_color(GRNc), FadeIn(x3), code2.show(5)]),
+                 self.ask("Why does only 3 survive?"),
+                 lambda: [x1[4].animate.scale(1.5)])
 
     def sc03_ones(self):
-        h = self.title_bar("3. Most consecutive ones")
+        h = self.title_bar("Most consecutive ones")
         vals = [1, 1, 0, 1, 1, 1, 0, 1]
         A = AV(vals, cx=-3.25, y=0.9, w=0.76, fs=30)
         g = tag("best", "a counter that resets", GRNc)
@@ -188,7 +194,7 @@ class D32(DS):
                 return [code.show(4), best.set(states[i][1])]
             return [go, go2]
 
-        self.nar("Problem three, the longest run of ones. We keep a current count. A one increases it, and a zero resets it. After every step we update the best. The answer here is three.",
+        self.nar("Now, the longest run of ones. We keep a current count. A one increases it, and a zero resets it. After every step we update the best. The answer here is three.",
                  [FadeIn(h), FadeIn(A.g)],
                  [FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(cur.t), FadeIn(best.t)],
                  Q(lambda: [FadeIn(P.g), code.show(1)], *step(0), *step(1), *step(2)),
@@ -196,7 +202,7 @@ class D32(DS):
                  lambda: [code.show(6), FadeOut(P.g), Create(frame(A, 3, 5, GLD)), FadeIn(c)])
 
     def sc04_single(self):
-        h = self.title_bar("4. The single number")
+        h = self.title_bar("The single number")
         vals = [4, 1, 2, 1, 2]
         A = AV(vals, cx=-3.2, y=1.1, w=1.0, fs=34, idx=False)
         br = tag("first idea", "count with a hash map", GLD)
@@ -222,7 +228,7 @@ class D32(DS):
                 val ^= vals[k]
             return lambda: [A.fill(i, GLD), code.show(2), x.set(val), Transform(bt, bits(val))] + ([A.clr(i - 1)] if i else [])
 
-        self.nar("Problem four, every number appears twice except one. A hash map counts them, using extra memory. XOR does better. A number XOR itself is zero, and XOR with zero changes nothing. The order does not matter. So XOR of all elements cancels the pairs and leaves four.",
+        self.nar("Here every number appears twice except one. A hash map counts them, using extra memory. XOR does better. A number XOR itself is zero, and XOR with zero changes nothing. The order does not matter. So XOR of all elements cancels the pairs and leaves four.",
                  [FadeIn(h), FadeIn(A.g)],
                  [FadeIn(br), FadeIn(counts), FadeIn(em)],
                  [FadeOut(br), FadeOut(counts), FadeOut(em), FadeIn(g), FadeIn(code.g), code.show(0)],
@@ -233,7 +239,7 @@ class D32(DS):
                    lambda: [code.show(3), FadeIn(fin), A.clr(4), A.fill(0, GRNc)] + fills(A, [1, 2, 3, 4], GREY_D) + [FadeIn(c)]))
 
     def sc05_window(self):
-        h = self.title_bar("5. Longest subarray with sum K (positives)")
+        h = self.title_bar("Longest subarray with sum K (positives)")
         vals = [2, 3, 1, 1, 1, 4, 2]
         K = 6
         A = AV(vals, cx=-3.2, y=0.8, w=0.85, fs=30)
@@ -287,7 +293,7 @@ class D32(DS):
         def show_block(k):
             return lambda: [Transform(win, frame(A, *blocks[k], REDc))]
 
-        self.nar("Problem five, the longest block of positive numbers with sum K. Trying every block costs order n squared. Because all values are positive, growing a window only raises its sum. Shrinking it only lowers the sum. So we extend the right edge. While the sum exceeds K, we move the left edge. Whenever the sum equals K, we record the length. Each element enters and leaves once, so the cost is order n.",
+        self.nar("Next, find the longest block of positive numbers with sum K. Trying every block costs order n squared. Because all values are positive, growing a window only raises its sum. Shrinking it only lowers the sum. So we extend the right edge. While the sum exceeds K, we move the left edge. Whenever the sum equals K, we record the length. Each element enters and leaves once, so the cost is order n. Why does the left edge never move back? A block that was too big only gets bigger as the right edge moves on, because every value is positive.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(kt)],
                  Q(lambda: [FadeIn(br), FadeIn(bc), FadeIn(win.become(frame(A, *blocks[0], REDc)))], show_block(1), show_block(2)),
                  Q(lambda: [FadeOut(br), FadeOut(bc), FadeIn(g), FadeIn(up), Transform(win, frame(A, 0, 1))], lambda: Transform(win, frame(A, 0, 3))),
@@ -295,10 +301,12 @@ class D32(DS):
                  Q(lambda: [FadeOut(dn), FadeIn(code.g), code.show(2), FadeIn(s.t), FadeIn(best.t), Transform(win, frame(A, 0, 0))], *[ev(e) for e in by_r(0, 2)]),
                  Q(*[ev(e) for e in by_r(3, 3)]),
                  Q(*[ev(e) for e in by_r(4, 6)]),
-                 lambda: [code.show(9), Transform(win, frame(A, 1, 4, GRNc)), FadeIn(c)])
+                 lambda: [code.show(9), Transform(win, frame(A, 1, 4, GRNc)), FadeIn(c)],
+                 self.ask("Why never move l back?", "thinking"),
+                 lambda: [code.show(5)])
 
     def sc06_prefix(self):
-        h = self.title_bar("6. Sum K with negative numbers")
+        h = self.title_bar("Sum K with negative numbers")
         vals = [1, -1, 5, -2, 3]
         A = AV(vals, cx=-3.0, y=1.5, w=0.9, fs=30, idx=False)
         kt = txt("K = 3", -5.9, 2.55, GLD, 28)
@@ -354,16 +362,23 @@ class D32(DS):
             return lambda: [code.show(7), best.set(val)]
 
         msg = need[0].copy()
-        self.nar("Problem six allows negative numbers, and the window trick fails. Growing the window can now lower the sum. We use prefix sums, the total from the start up to each index. A block ending here has sum K exactly when an earlier prefix equals the current prefix minus K. A hash map stores the first index of every prefix sum. We keep only the first index, because it gives the longest block. The best block is one, minus one, five, minus two, with length four.",
+        self.nar("Now allow negative numbers, and the window trick fails. Growing the window can now lower the sum. We use prefix sums, the total from the start up to each index. A block ending here has sum K exactly when an earlier prefix equals the current prefix minus K. A hash map stores the first index of every prefix sum. Why do we put zero at index minus one before we start? It stands for the empty prefix, so a block that begins at index zero can be found. We keep only the first index, because it gives the longest block. At index two the prefix is five, so we need two. Two is not stored, so we only store five. At index three the prefix is three, so we need zero, stored at index minus one. That block runs from index zero to three, so best becomes four. At index four the prefix is six, and we need three, stored at index three. That block has length one, so best stays four. The best block is one, minus one, five, minus two, with length four.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(kt)],
                  Q([Create(win), FadeIn(down)], lambda: [Transform(win, frame(A, 0, 1, REDc)), Transform(down, down2)]),
                  lambda: [FadeOut(win), FadeOut(down), FadeIn(g), FadeIn(pl), LaggedStart(*[FadeIn(t, shift=DOWN * 0.3) for t in PT], lag_ratio=0.4)],
                  Write(eq),
                  Q(lambda: [FadeIn(code.g), code.show(1), FadeIn(ml), FadeIn(E[0]), FadeIn(best.t)],
                    lambda: [code.show(6), FadeIn(msg), PT[0].animate.set_color(GLD), A.fill(0, GLD)], store(0, 1)),
-                 Q(look(1), lambda: [code.show(8), FadeIn(keep), E[0][0].animate.set_stroke(GLD, 5)]),
-                 Q(lambda: [FadeOut(keep), E[0][0].animate.set_stroke(PUR, 2.5)], look(2), store(2, 2), look(3), upd(4), store(3, 3), look(4), upd(4), store(4, 4),
-                   lambda: [Create(frame(A, 0, 3, GRNc)), A.clr(4), code.show(11), FadeIn(c)]))
+                 self.ask("Why pos[0] = -1?"),
+                 lambda: [code.show(1), E[0][0].animate.set_stroke(GLD, 5)],
+                 Q(self.hush(), lambda: [E[0][0].animate.set_stroke(PUR, 2.5)], look(1), lambda: [code.show(8), FadeIn(keep), E[0][0].animate.set_stroke(GLD, 5)]),
+                 Q(lambda: [FadeOut(keep), E[0][0].animate.set_stroke(PUR, 2.5)], look(2)),
+                 store(2, 2),
+                 look(3),
+                 Q(upd(4), store(3, 3)),
+                 look(4),
+                 Q(upd(4), store(4, 4)),
+                 lambda: [Create(frame(A, 0, 3, GRNc)), A.clr(4), code.show(11), FadeIn(c)])
 
     def sc90_recap(self):
         h = self.title_bar("Recap")
