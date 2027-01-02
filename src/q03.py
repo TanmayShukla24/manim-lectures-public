@@ -1,3 +1,5 @@
+from up3d_F import *
+from three_d import ThreeD
 from qhelp_E import *
 
 
@@ -32,35 +34,54 @@ def leg(l, c):
     return np.polynomial.legendre.legval(c, [0] * l + [1])
 
 
-class Q03(PH):
+class Q03(Up3F, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
-        self.title_card("Practice questions, Topic 3", "Formal solution using the Green function")
+        self.title_card("Q03", "Practice questions: formal solution using the Green function")
 
     # ------------------------------------------------------------ Q14
     def sc01_q14ask(self):
-        h = Q(14, "The delta function in other coordinates")
-        O = P2(-5.6, -2.0)
-        arcs = VGroup(*[Arc(radius=r, start_angle=0.15, angle=1.25, color=GREY_D, stroke_width=2).shift(O) for r in (1.5, 2.4, 3.3, 4.2)])
-        rads = VGroup(*[Line(O + 1.5 * P2(np.cos(t), np.sin(t)), O + 4.2 * P2(np.cos(t), np.sin(t)), color=GREY_D, stroke_width=2) for t in (0.15, 0.46, 0.78, 1.09, 1.4)])
-        cell = AnnularSector(inner_radius=2.4, outer_radius=3.3, start_angle=0.46, angle=0.32, color=GLD, fill_opacity=0.35, stroke_width=3).shift(O)
-        pt = Dot(O + 2.85 * P2(np.cos(0.62), np.sin(0.62)), color=REDc, radius=0.1)
-        sides = lbl(r"du/U,\ \ dv/V,\ \ dw/W", P2(-4.0, 2.35), GLD)
+        self.look(68, -15, at=(-4.4, -1.8))
+        h = ttl("The delta function in other coordinates")
+        sides = lbl(r"du/U,\ \ dv/V,\ \ dw/W", P2(-4.0, 2.55), GLD)
         a1 = Tn("(a) Orthogonal coordinates u, v, w with length elements")
         a2 = Mq(r"du/U,\qquad dv/V,\qquad dw/W", GLD)
         a3 = Tn("Show that")
         a4 = Mq(r"\delta(\mathbf{x}-\mathbf{x}')=\delta(u-u')\,\delta(v-v')\,\delta(w-w')\;UVW")
         a5 = Tn("(b) Write the charge density of a uniformly charged thin disc, radius R and total charge Q, in cylindrical and in spherical coordinates.")
         stack(a1, a2, a3, a4, a5)
-        self.nar("Question fourteen has two parts. We use orthogonal coordinates u, v and w, in which small steps have lengths d u over capital U, and so on. Part a asks us to show how the three dimensional delta function looks in these coordinates. It should be the product of three one dimensional deltas, times U V W. Part b applies this to a real object, a uniformly charged thin disc. We must write its charge density in cylindrical and in spherical coordinates.",
-                 [FadeIn(h), FadeIn(arcs), FadeIn(rads)],
-                 [FadeIn(cell), FadeIn(sides), FadeIn(a1), FadeIn(a2)],
-                 [FadeIn(pt), FadeIn(a3)],
+        cap = Tn("one cell, drawn in spherical coordinates", GREY_B, 20).move_to(P2(-3.9, -3.4))
+        self.flat(h, sides, a1, a2, a3, a4, a5, cap)
+        r0, r1, t0, t1, f0, f1 = 2.2, 3.4, 0.7, 1.15, 0.25, 0.95
+
+        def pt(r, t, f):
+            return V(r * np.sin(t) * np.cos(f), r * np.sin(t) * np.sin(f), r * np.cos(t))
+
+        axes = VGroup(line3((0, 0, 0), (3.2, 0, 0), GREY_B, 2), line3((0, 0, 0), (0, 3.2, 0), GREY_B, 2), line3((0, 0, 0), (0, 0, 3.2), GREY_B, 2))
+        grid = VGroup(*[path3([pt(r0, t, f) for t in np.linspace(0, PI / 2, 25)], GREY_D, 2) for f in (0.0, f0, f1, PI / 2)],
+                      *[path3([pt(r0, t, f) for f in np.linspace(0, PI / 2, 25)], GREY_D, 2) for t in (t0, t1, PI / 2)])
+        rays = VGroup(*[line3((0, 0, 0), pt(r0, t, f), GREY_D, 2) for t in (t0, t1) for f in (f0, f1)])
+
+        def face(f, ur, vr):
+            return surf(f, ur, vr, GLD, 0.35, (3, 3), 1.2, 0.9)
+
+        cell = key(VGroup(*[face(lambda t, f, r=r: pt(r, t, f), (t0, t1), (f0, f1)) for r in (r0, r1)],
+                          *[face(lambda r, f, t=t: pt(r, t, f), (r0, r1), (f0, f1)) for t in (t0, t1)],
+                          *[face(lambda r, t, f=f: pt(r, t, f), (r0, r1), (t0, t1)) for f in (f0, f1)]))
+        dot = dot3(pt(0.5 * (r0 + r1), 0.5 * (t0 + t1), 0.5 * (f0 + f1)), REDc, 18)
+        names = VGroup(*[self.face(MathTex(s, font_size=26, color=c).move_to(p)) for s, c, p in (
+            (r"dr", WHITE, pt(2.8, t1 + 0.16, f1)),
+            (r"r\,d\theta", WHITE, pt(r1 + 0.5, 0.92, f1 + 0.12)),
+            (r"r\sin\theta\,d\phi", WHITE, pt(r1 + 0.2, t0 - 0.22, 0.55)))])
+        self.nar("The first question has two parts. We use orthogonal coordinates u, v and w, in which small steps have lengths d u over capital U, and so on. Part a asks us to show how the three dimensional delta function looks in these coordinates. It should be the product of three one dimensional deltas, times U V W. Part b applies this to a real object, a uniformly charged thin disc. We must write its charge density in cylindrical and in spherical coordinates.",
+                 [FadeIn(h), FadeIn(axes), FadeIn(grid), FadeIn(rays)],
+                 [FadeIn(cell), FadeIn(names), FadeIn(cap), FadeIn(sides), FadeIn(a1), FadeIn(a2)],
+                 [FadeIn(dot), FadeIn(a3)],
                  FadeIn(a4),
-                 FadeIn(a5),
-                 Indicate(a5, scale_factor=1.03))
+                 [FadeIn(a5)] + self.go(3.0, 68, 5),
+                 self.go(4.0, 60, -30))
 
     def sc02_q14delta(self):
-        h = Q(14, "(a)  One defining property is enough")
+        h = ttl("(a)  One defining property is enough")
         sp = ValueTracker(0.9)
         x0, y0 = -3.9, -1.7
 
@@ -80,27 +101,20 @@ class Q03(PH):
         stack(key, e1, e2, e3, e4, e5, buff=0.3)
         bx = boxed(e5)
         chk = lbl(r"\text{check: cylindrical }UVW=1/\rho,\quad\text{spherical }UVW=1/(r^2\sin\theta)", P2(0, -3.45), GLD, 30)
+        om, bub = self.narrator("curious", "Why multiply by UVW,\nnot divide?", (-6.2, 0.65), RIGHT)
         self.nar("The key idea is that a delta function is completely fixed by what it integrates to. However narrow we make this bump, its area stays equal to one. So in space, the integral of the delta over volume must be one. The volume of a small cell is the product of its three side lengths. The three one dimensional deltas integrate to one against d u, d v and d w, not against the volume. We therefore replace d u d v d w by U V W times the volume element. That gives the result, with the factor U V W exactly cancelling the size of the cell. As a check, in cylindrical and spherical coordinates this gives the familiar factors one over rho, and one over r squared sine theta.",
                  [FadeIn(h), FadeIn(ax), FadeIn(b), FadeIn(key)],
                  [sp.animate.set_value(0.3), FadeIn(area)],
                  FadeIn(e1),
                  FadeIn(e2),
                  FadeIn(e3),
-                 FadeIn(e4),
+                 [FadeIn(e4), FadeIn(om), FadeIn(bub)],
                  [FadeIn(e5), Create(bx)],
-                 FadeIn(chk))
+                 [FadeIn(chk), FadeOut(om), FadeOut(bub)])
 
     def sc03_q14disc(self):
-        h = Q(14, "(b)  The charged disc")
-        O = P2(-3.8, -0.4)
-        disc = Ellipse(width=4.4, height=1.2, color=RHO, stroke_width=4).set_fill(RHO, 0.3).move_to(O)
-        zax = arr(O + DOWN * 1.7, O + UP * 2.4, GREY_B, 3, 0.18)
-        zl = lbl("z", O + P2(0.25, 2.35), GREY_B)
-        rad = Line(O, O + RIGHT * 2.2, color=WHITE, stroke_width=4)
-        Rl = lbl("R", O + P2(1.3, 0.25))
-        side = VGroup(Line(O + P2(-2.2, -2.0), O + P2(2.2, -2.0), color=RHO, stroke_width=7))
-        ray = arr(O + DOWN * 2.0, O + P2(1.7, -2.0), WHITE, 3, 0.15)
-        th = lbl(r"\theta=\pi/2,\ \ dz=r\,d\theta", O + P2(0.1, -2.5), GREY_B)
+        self.look(72, -70, at=(-3.8, -0.3))
+        h = ttl("(b)  The charged disc")
         c1 = Tn("Cylindrical: the charge lives on the sheet z = 0 and inside radius R.", GLD)
         c2 = Mq(r"\rho(\mathbf{x})=\frac{Q}{\pi R^2}\,\delta(z)\,\Theta(R-\rho)")
         s1 = Tn("Spherical: the same sheet is the cone of angle 90 degrees.", GLD)
@@ -110,19 +124,40 @@ class Q03(PH):
         stack(c1, c2, s1, s2, s3, k1, buff=0.28)
         b1, b2 = boxed(c2), boxed(s3)
         tk = takeaway("Takeaway: put the deltas on the surface, then fix the prefactor with the total charge.")
+        th = lbl(r"|dz|=r\,|d\theta|\ \text{ near }\ \theta=\pi/2", P2(-3.8, -2.8), GREY_B)
+        cl = lbl(r"\text{cone of angle }\theta", P2(-3.8, 2.55), RHO)
+        self.flat(h, c1, c2, s1, s2, s3, k1, b1, b2, tk, th, cl)
+        R = 2.0
+        ang = ValueTracker(0.85)
+
+        def cone():
+            t = ang.get_value()
+            return key(surf(lambda r, p: (r * np.sin(t) * np.cos(p), r * np.sin(t) * np.sin(p), r * np.cos(t)),
+                            (0.001, R), (0, TAU), RHO, 0.45, (5, 24), 1.0, 0.8))
+
+        disc = always_redraw(cone)
+        zax = arrow3((0, 0, -1.4), (0, 0, 2.5), GREY_B, 3)
+        zl = self.face(MathTex("z", font_size=30, color=GREY_B).move_to(V(0.25, 0, 2.5)))
+        rad = line3((0, 0, 0.02), (R, 0, 0.02), WHITE, 5)
+        Rl = self.face(MathTex("R", font_size=30).move_to(V(1.2, 0, 0.35)))
+        dt = 0.28
+        wedge = VGroup(line3((0, 0, 0), (2.5, 0, 0), WHITE, 3),
+                       line3((0, 0, 0), (2.5 * np.cos(dt), 0, 2.5 * np.sin(dt)), WHITE, 3),
+                       line3((2.5 * np.cos(dt), 0, 2.5 * np.sin(dt)), (2.5 * np.cos(dt), 0, 0), REDc, 6))
+        wl = self.face(MathTex("|dz|", font_size=28, color=REDc).move_to(V(3.0, 0, 0.4)))
         self.nar("Now the disc. In cylindrical coordinates it sits on the sheet z equals zero, inside radius R. The density is the surface charge, Q over pi R squared, times a delta in z and a step that switches off outside R. In spherical coordinates the same sheet is the surface where theta is ninety degrees. Near that sheet, a step in z is a step r d theta, so delta of z becomes delta of the angle divided by r. The density now carries one over r, although the surface charge is uniform. To check, integrate with the spherical volume element, and the total comes out to exactly Q. The lesson is to put deltas on the surface and then fix the prefactor with the total charge.",
-                 [FadeIn(h), FadeIn(disc), FadeIn(zax), FadeIn(zl), FadeIn(rad), FadeIn(Rl)],
-                 FadeIn(c1),
-                 [FadeIn(c2), Create(b1)],
-                 [FadeIn(s1), FadeIn(side), GrowArrow(ray)],
-                 [FadeIn(s2), FadeIn(th)],
+                 [FadeIn(h), FadeIn(zax), FadeIn(zl), FadeIn(disc), FadeIn(cl)],
+                 [FadeIn(c1), cont(ApplyMethod(ang.set_value, PI / 2), 4.0), FadeOut(cl)],
+                 [FadeIn(c2), Create(b1), FadeIn(rad), FadeIn(Rl)],
+                 [FadeIn(s1)] + self.go(3.0, 80, -85),
+                 [FadeIn(s2), FadeIn(th), FadeIn(wedge), FadeIn(wl)],
                  [FadeIn(s3), Create(b2)],
                  FadeIn(k1),
                  FadeIn(tk))
 
     # ------------------------------------------------------------ Q15
     def sc04_q15ask(self):
-        h = Q(15, "Reciprocity and a charge between plates")
+        h = ttl("Reciprocity and a charge between plates")
         yb, yt = -2.1, 2.1
         p1 = Line(P2(-6.4, yb), P2(-1.4, yb), color=GREY_B, stroke_width=8)
         p2 = Line(P2(-6.4, yt), P2(-1.4, yt), color=GREY_B, stroke_width=8)
@@ -138,7 +173,7 @@ class Q03(PH):
         a3 = Mq(r"Q_1=-q\;\frac{D-x}{D}", GRNc, 36)
         a4 = Tn("that is, minus q times the fractional distance of q from the other plate.", GREY_B, 21)
         stack(a1, a2, a3, a4)
-        self.nar("Question fifteen starts with a theorem. Take two different sets of charges, with their potentials, on the same geometry, and show that they are related in a reciprocal way. Then use it on a concrete problem. A positive charge q sits between two grounded plates, at a height x above plate one. We have to show that the charge induced on plate one is minus q times the fraction D minus x over D. In words, it is the fractional distance of the charge from the other plate.",
+        self.nar("The next question starts with a theorem. Take two different sets of charges, with their potentials, on the same geometry, and show that they are related in a reciprocal way. Then use it on a concrete problem. A positive charge q sits between two grounded plates, at a height x above plate one. We have to show that the charge induced on plate one is minus q times the fraction D minus x over D. In words, it is the fractional distance of the charge from the other plate.",
                  [FadeIn(h), FadeIn(a1)],
                  still(),
                  [FadeIn(p1), FadeIn(p2), FadeIn(n1), FadeIn(n2)],
@@ -147,7 +182,7 @@ class Q03(PH):
                  FadeIn(a4))
 
     def sc05_q15theorem(self):
-        h = Q(15, "(a)  The reciprocation theorem")
+        h = ttl("(a)  The reciprocation theorem")
         A = Ellipse(width=2.0, height=1.3, color=EC).set_fill(EC, 0.2).move_to(P2(-5.0, 0.9))
         B = Ellipse(width=1.6, height=1.8, color=BC).set_fill(BC, 0.2).move_to(P2(-2.3, -1.2))
         al = lbl(r"\rho,\sigma\ \to\ \Phi", A.get_center() + UP * 1.05, EC)
@@ -172,21 +207,13 @@ class Q03(PH):
                  [FadeIn(e4), Create(bx)])
 
     def sc06_q15plates(self):
-        h = Q(15, "(b)  Choose a clever comparison problem")
-        yb, yt, x0 = -1.5, 2.1, -5.4
-        H_ = yt - yb
-        p1 = Line(P2(-6.4, yb), P2(-3.0, yb), color=GREY_B, stroke_width=8)
-        p2 = Line(P2(-6.4, yt), P2(-3.0, yt), color=GREY_B, stroke_width=8)
-        v1 = lbl(r"V_0", P2(-2.6, yb), GLD)
-        v2 = lbl(r"0", P2(-2.6, yt))
-        eq = VGroup(*[DashedLine(P2(-6.4, yb + H_ * f), P2(-3.0, yb + H_ * f), color=PHI, stroke_width=2.5) for f in (0.2, 0.4, 0.6, 0.8)])
-        ptxt = lbl(r"\Phi'=V_0\,(1-x/D)", P2(-4.7, 2.7), PHI)
-        f = ValueTracker(0.3)
-        q = always_redraw(lambda: chg(P2(-4.7, yb + H_ * f.get_value()), 1, 0.2))
-        base = P2(-2.0, yb)
-        bar1 = always_redraw(lambda: Rectangle(width=0.45, height=max(0.02, 2.4 * (1 - f.get_value())), color=BLUEc, stroke_width=2).set_fill(BLUEc, 0.6).move_to(P2(-1.7, yb + 1.2 * (1 - f.get_value()))))
-        bar2 = always_redraw(lambda: Rectangle(width=0.45, height=max(0.02, 2.4 * f.get_value()), color=REDc, stroke_width=2).set_fill(REDc, 0.6).move_to(P2(-0.95, yb + 1.2 * f.get_value())))
-        bl = VGroup(lbl("-Q_1", P2(-1.7, -1.95), BLUEc), lbl("-Q_2", P2(-0.95, -1.95), REDc))
+        self.look(82, -65, at=(-4.4, 0.0))
+        h = ttl("(b)  Choose a clever comparison problem")
+        D_, x = 2.4, ValueTracker(0.3)
+        zb, zt = -1.2, 1.2
+        ptxt = lbl(r"\Phi'=V_0\,(1-x/D)", P2(-4.4, 2.6), PHI)
+        bl = VGroup(lbl("-Q_1", P2(-1.5, -1.95), BLUEc), lbl("-Q_2", P2(-0.7, -1.95), REDc))
+        cap = Tn("bump height: computed induced surface charge", GREY_B, 20, 8).move_to(P2(-3.4, -3.05))
         c1 = Tn("Comparison: no charge between the plates, plate 1 at V0, plate 2 grounded.", GLD)
         e1 = Mq(r"\text{real: }\ q\ \text{at}\ x,\ \ \Phi=0\ \text{on both plates},\ \ Q_1,\,Q_2")
         e2 = Mq(r"\int\rho\Phi'\,dV+\oint\sigma\Phi'\,da=q\,V_0\Big(1-\frac xD\Big)+Q_1V_0")
@@ -194,20 +221,44 @@ class Q03(PH):
         e4 = Mq(r"Q_1=-q\,\frac{D-x}{D},\qquad Q_2=-q\,\frac{x}{D}", GRNc)
         e5 = Mq(r"Q_1+Q_2=-q\qquad(x\to0:\ Q_1\to-q)", GLD, 30)
         stack(c1, e1, e2, e3, e4, e5, x=3.55, buff=0.34)
-        e2.shift(ORIGIN)
         bx = boxed(e4)
         tk = takeaway("Takeaway: to get one unknown charge, compare with a problem that puts a voltage only there.")
+        bar1 = always_redraw(lambda: Rectangle(width=0.45, height=max(0.02, 2.4 * (1 - x.get_value())), color=BLUEc, stroke_width=2).set_fill(BLUEc, 0.6).move_to(P2(-1.5, -1.5 + 1.2 * (1 - x.get_value()))))
+        bar2 = always_redraw(lambda: Rectangle(width=0.45, height=max(0.02, 2.4 * x.get_value()), color=REDc, stroke_width=2).set_fill(REDc, 0.6).move_to(P2(-0.7, -1.5 + 1.2 * x.get_value())))
+        self.flat(h, ptxt, bl, cap, c1, e1, e2, e3, e4, e5, bx, tk, bar1, bar2)
+        p1 = plane3(zb, (-1.6, 1.6), (-1.2, 1.2), GREY_B, 0.35, (6, 5))
+        p2 = plane3(zt, (-1.6, 1.6), (-1.2, 1.2), GREY_B, 0.2, (6, 5))
+        v1 = self.face(MathTex("V_0", font_size=30, color=GLD).move_to(V(2.35, 0, zb)))
+        v2 = self.face(MathTex("0", font_size=30).move_to(V(1.95, 0, zt)))
+        eq = VGroup(*[plane3(zb + D_ * f, (-1.6, 1.6), (-1.2, 1.2), PHI, 0.14, (4, 3)) for f in (0.2, 0.4, 0.6, 0.8)])
+        rs = np.linspace(0, 1.2, 25)
+        n = np.arange(-30, 31)[:, None]
+
+        def sigma(a):
+            """size of the induced density at radius rs on the plate at distance a from the charge (q = 1)"""
+            zp, zm = 2 * n * D_ + a, 2 * n * D_ - a
+            return np.sum(zp / (rs[None] ** 2 + zp ** 2) ** 1.5 - zm / (rs[None] ** 2 + zm ** 2) ** 1.5, axis=0) / (4 * PI)
+
+        def bump(z0, sgn, a, col):
+            v = sigma(a)
+            return key(surf(lambda r, p: (r * np.cos(p), r * np.sin(p), z0 + sgn * 1.1 * np.interp(r, rs, v)),
+                            (0.001, 1.2), (0, TAU), col, 0.55, (7, 18), 0.8, 0.7))
+
+        b1 = always_redraw(lambda: bump(zb, -1, D_ * x.get_value(), BLUEc))
+        b2 = always_redraw(lambda: bump(zt, 1, D_ * (1 - x.get_value()), REDc))
+        qd = always_redraw(lambda: dot3((0, 0, zb + D_ * x.get_value()), GLD, 24))
+        om, bub = self.narrator("curious", "Can any second problem\nbe used?", (-6.35, -3.0), RIGHT)
         self.nar("For part b we choose the second system ourselves. We remove the charge, hold plate one at V nought, and ground plate two. That problem is trivial, with a potential that falls linearly from plate one to plate two. The real problem has the point charge, both plates at zero, and unknown induced charges. On the left side of the theorem, the point charge sees the comparison potential at height x, and Q one sees V nought. The right side vanishes, since the comparison has no volume charge and the real plates are at zero. Cancel V nought and the result appears, and plate two gets the rest. The two add to minus q. Watch the split as the charge moves: the nearer plate takes the larger share. So to find one unknown charge, compare with a problem that puts a voltage only there.",
-                 [FadeIn(h), FadeIn(c1)],
-                 [FadeIn(p1), FadeIn(p2), FadeIn(v1), FadeIn(v2)],
+                 [FadeIn(h), FadeIn(c1), FadeIn(om), FadeIn(bub)],
+                 [FadeOut(om), FadeOut(bub), FadeIn(p1), FadeIn(p2), FadeIn(v1), FadeIn(v2)],
                  [FadeIn(eq), FadeIn(ptxt)],
-                 [FadeIn(e1), FadeIn(q)],
+                 [FadeIn(e1), FadeOut(eq), FadeOut(v1), FadeOut(ptxt), FadeIn(qd), FadeIn(b1), FadeIn(b2), FadeIn(cap)],
                  FadeIn(e2),
                  FadeIn(e3),
                  [FadeIn(e4), Create(bx)],
                  [FadeIn(e5), FadeIn(bar1), FadeIn(bar2), FadeIn(bl)],
-                 cont(ApplyMethod(f.set_value, 0.85), 4.0),
-                 [ApplyMethod(f.set_value, 0.15), FadeIn(tk)])
+                 [cont(ApplyMethod(x.set_value, 0.85), 5.0)],
+                 [cont(ApplyMethod(x.set_value, 0.15), 5.0), FadeIn(tk)])
 
     # ------------------------------------------------------------ Q16
     def _square(self):
@@ -217,7 +268,7 @@ class Q03(PH):
         return O, S, sq
 
     def sc07_q16ask(self):
-        h = Q(16, "Green function of the square")
+        h = ttl("Green function of the square")
         O, S, sq = self._square()
         src = O + S * P2(0.35, 0.62)
         obs = O + S * P2(0.75, 0.3)
@@ -232,7 +283,7 @@ class Q03(PH):
         a4 = Mq(r"G=8\sum_{n=1}^{\infty}\frac{\sin n\pi x\,\sin n\pi x'\,\sinh n\pi y_<\,\sinh n\pi(1-y_>)}{n\,\sinh n\pi}", GRNc)
         a5 = Tn("Convention: the Laplacian of G is minus 4 pi delta.", GREY_B, 21)
         stack(a1, a2, a3, a4, a5)
-        self.nar("Question sixteen asks for an explicit Green function. The region is a square of side one, and G must vanish on all four sides. A unit source sits at x prime, y prime, and we watch the field point x, y. First we expand in sines in x. Then we find the unknown functions of y from a jump in slope, and reach this single series. We use the convention that the Laplacian of G is minus four pi times the delta function.",
+        self.nar("The next question asks for an explicit Green function. The region is a square of side one, and G must vanish on all four sides. A unit source sits at x prime, y prime, and we watch the field point x, y. First we expand in sines in x. Then we find the unknown functions of y from a jump in slope, and reach this single series. We use the convention that the Laplacian of G is minus four pi times the delta function.",
                  [FadeIn(h), Create(sq), FadeIn(a1)],
                  FadeIn(zz),
                  [FadeIn(d1), FadeIn(l1), FadeIn(d2), FadeIn(l2)],
@@ -241,7 +292,7 @@ class Q03(PH):
                  FadeIn(a5))
 
     def sc08_q16reduce(self):
-        h = Q(16, "Separate the x direction")
+        h = ttl("Separate the x direction")
         x0, y0, w = -6.3, -0.2, 4.8
         ax = Line(P2(x0, y0), P2(x0 + w, y0), color=GREY_B, stroke_width=2)
         xp = 0.35
@@ -251,7 +302,7 @@ class Q03(PH):
             return VMobject(color=GF, stroke_width=4).set_points_as_corners(pts)
 
         c = part(2)
-        nt = lbl(r"2\sum_{n\le N}\sin n\pi x\,\sin n\pi x'", P2(-3.9, -1.9), GF)
+        nt = lbl(r"2\sum_{n\le N}\sin n\pi x\,\sin n\pi x'", P2(-3.9, -1.35), GF)
         n2 = lbl("N=2", P2(-3.9, 2.6), GLD)
         n8 = lbl("N=8", P2(-3.9, 2.6), GLD)
         n20 = lbl("N=20", P2(-3.9, 2.6), GLD)
@@ -261,10 +312,12 @@ class Q03(PH):
         e3 = Mq(r"\Big(\partial_x^2+\partial_y^2\Big)G=-4\pi\,\delta(x-x')\,\delta(y-y')")
         e4 = Mq(r"\Big(\frac{d^2}{dy^2}-n^2\pi^2\Big)g_n=-4\pi\,\delta(y-y')", GRNc)
         stack(key, e1, e2, e3, e4, buff=0.4)
+        om, bub = self.narrator("thinking", "Why sines here?", (-6.35, -3.0), RIGHT)
+        nt.move_to(P2(-3.9, -1.35))
         self.nar("The key idea is to choose functions that already obey the boundary condition in x. Sines of n pi x vanish at both ends, and they are complete, so they can build a delta function. With two terms it is only a broad hump. With eight terms it sharpens around the source point. With twenty it is a narrow spike, which is what completeness means. So we write G as the same kind of series, with unknown coefficients depending on y. Put it into the defining equation. The x derivative brings down minus n squared pi squared, and comparing term by term leaves an ordinary equation for each g n.",
-                 [FadeIn(h), FadeIn(key), Create(ax)],
+                 [FadeIn(h), FadeIn(key), Create(ax), FadeIn(om), FadeIn(bub)],
                  FadeIn(e1),
-                 [Create(c), FadeIn(nt), FadeIn(n2)],
+                 [Create(c), FadeIn(nt), FadeIn(n2), FadeOut(om), FadeOut(bub)],
                  [Transform(c, part(8)), FadeOut(n2), FadeIn(n8)],
                  [Transform(c, part(20)), FadeOut(n8), FadeIn(n20)],
                  FadeIn(e2),
@@ -272,7 +325,7 @@ class Q03(PH):
                  FadeIn(e4))
 
     def sc09_q16jump(self):
-        h = Q(16, "Fix the coefficients from the slope jump")
+        h = ttl("Fix the coefficients from the slope jump")
         x0, y0, w = -6.3, -1.9, 4.8
 
         def gn(y, n, yp=0.6):
@@ -311,33 +364,62 @@ class Q03(PH):
                  [Transform(c, cur(3)), FadeOut(n1), FadeIn(n3)])
 
     def sc10_q16check(self):
-        h = Q(16, "The result, computed")
-        O, S, sq = self._square()
-        X0 = lambda p: (p - O[0]) / S
-        Y0 = lambda p: (p - O[1]) / S
-
-        def pic(xp, yp):
-            f = lambda X, Y: gsq(X0(X), Y0(Y), xp, yp)
-            g = heat_lines(f, [0.15, 0.35, 0.65, 1.1, 1.8, 2.8], (O[0] + 1e-3, O[0] + S - 1e-3), (O[1] + 1e-3, O[1] + S - 1e-3), n=140)
-            return VGroup(g, Dot(O + S * P2(xp, yp), color=REDc, radius=0.1))
-
-        p = pic(0.35, 0.62)
+        self.look(62, -65, at=(-3.9, -1.0))
+        h = ttl("The result, computed")
         a1 = Mq(r"G=8\sum_{n}\frac{\sin n\pi x\,\sin n\pi x'\,\sinh n\pi y_<\,\sinh n\pi(1-y_>)}{n\,\sinh n\pi}", GRNc)
-        a2 = Tn("Contours of this series: closed around the source, flattening to follow the walls.")
+        a2 = Tn("Height of the surface: this series. It is pinned to zero on all four walls.")
         a3 = Mq(r"G=0:\ x\in\{0,1\}\ (\sin),\quad y\in\{0,1\}\ (\sinh)", GLD, 30)
         a4 = Mq(r"\text{swap }(x,y)\leftrightarrow(x',y'):\ \text{unchanged}", GLD, 30)
         a5 = Mq(r"\text{convergence like }e^{-n\pi|y-y'|}", WHITE, 30)
-        a6 = Tn("Independent check: a finite difference solution on a fine grid agrees to better than 0.0001.", GREY_B, 21)
+        a6 = Tn("Independent check: a finite difference solution on a fine grid agrees to better than 0.0002.", GREY_B, 21)
         stack(a1, a2, a3, a4, a5, a6, buff=0.27)
         bx = boxed(a1)
         tk = takeaway("Takeaway: expand in one direction, then solve the other with continuity and a slope jump.")
-        self.nar("Here are the level curves of the series, computed directly. Near the source they are small closed loops, and farther out they bend to follow the walls. Moving the source moves the whole pattern, and the sides stay at zero. The sines vanish on the vertical sides, and the sinh factors vanish on the horizontal ones. Swapping the source and field points leaves the formula unchanged, as it must. The series converges quickly when the two heights differ, because each term is exponentially small. A numerical grid solution agrees with it. So expand in one direction, and solve the other with continuity and a jump in slope.",
-                 [FadeIn(h), Create(sq), FadeIn(p), FadeIn(a1), Create(bx)],
-                 FadeIn(a2),
-                 Transform(p, pic(0.68, 0.35)),
-                 FadeIn(a3),
+        cap = Tn("peak cut off near the source", GREY_B, 20).move_to(P2(-3.9, -3.1))
+        self.flat(h, a1, a2, a3, a4, a5, a6, bx, tk, cap)
+        S, hz = 4.0, 0.42
+
+        def world(x, y, z=0.0):
+            return (S * (x - 0.5), S * (y - 0.5), z)
+
+        tg_ = np.linspace(0, 1, 30)
+        vg = np.linspace(0, 4, 121)
+        corners = np.array([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]], float)
+        B = np.array([corners[min(int(v), 3)] + (v - min(int(v), 3)) * (corners[min(int(v), 3) + 1] - corners[min(int(v), 3)]) for v in vg])
+
+        def pic(xp, yp):
+            d = B - np.array([xp, yp])
+            L = np.linalg.norm(d, axis=1)
+            r = 0.035 * (L[None, :] / 0.035) ** tg_[:, None]
+            X_ = xp + r * d[None, :, 0] / L[None, :]
+            Y_ = yp + r * d[None, :, 1] / L[None, :]
+            # use the series in whichever direction is farther from the source, where it converges fast
+            along = gsq(X_, Y_, xp, yp)
+            across = gsq(Y_, X_, yp, xp)
+            Z = np.where(np.abs(Y_ - yp) >= np.abs(X_ - xp), along, across)
+
+            def P(t, v):
+                i = min(t * 29, 28.999)
+                j = min(v * 30, 119.999)
+                a, b = int(i), int(j)
+                fa, fb = i - a, j - b
+
+                def at(M):
+                    return (M[a, b] * (1 - fa) * (1 - fb) + M[a + 1, b] * fa * (1 - fb) + M[a, b + 1] * (1 - fa) * fb + M[a + 1, b + 1] * fa * fb)
+                return world(at(X_), at(Y_), hz * at(Z))
+
+            sur = surf(P, (0, 1), (0, 4), PHI, 0.5, (10, 40), 0.7, 0.6)
+            return key(VGroup(sur, dot3(world(xp, yp), REDc, 20)))
+
+        walls = path3([world(*c) for c in corners], GLD, 6, piece=1)
+        g = pic(0.35, 0.62)
+        self.nar("Here is the series itself, drawn as a height above the square. At the source it shoots up, and on all four walls it is pinned to zero. Moving the source moves the whole surface, and the sides stay at zero. The sines vanish on the vertical sides, and the sinh factors vanish on the horizontal ones. Swapping the source and field points leaves the formula unchanged, as it must. The series converges quickly when the two heights differ, because each term is exponentially small. A numerical grid solution agrees with it. So expand in one direction, and solve the other with continuity and a jump in slope.",
+                 [FadeIn(h), FadeIn(walls), FadeIn(g), FadeIn(cap), FadeIn(a1), Create(bx)],
+                 [FadeIn(a2)] + self.go(3.0, 74, -45),
+                 cont(Transform(g, pic(0.68, 0.35)), 4.0),
+                 [FadeIn(a3)] + self.go(3.0, 66, -95),
                  FadeIn(a4),
-                 [FadeIn(a5), Transform(p, pic(0.5, 0.5))],
+                 [FadeIn(a5), cont(Transform(g, pic(0.5, 0.5)), 3.0)],
                  FadeIn(a6),
                  FadeIn(tk))
 
@@ -352,12 +434,24 @@ class Q03(PH):
         xpl = lbl(r"\mathbf{x}'", xp.get_center() + DOWN * 0.35, REDc)
         return b, x, xp, xl, xpl
 
+    def _ball(self, col=GREY_B):
+        """an irregular closed surface S with two points inside"""
+        shape = lambda t, p: 1 + 0.16 * np.sin(t) ** 2 * np.sin(3 * p) + 0.1 * np.cos(2 * t)
+        b = key(ball_surf((0, 0, 0), 2.1, col, 0.13, (10, 20), shape))
+        a, c = V(-1.0, -0.2, 0.55), V(1.05, 0.1, -0.5)
+        x, xp = dot3(a, EC, 20), dot3(c, REDc, 20)
+        xl = self.face(MathTex(r"\mathbf{x}", font_size=30, color=EC).move_to(a + V(0, 0, 0.42)))
+        xpl = self.face(MathTex(r"\mathbf{x}'", font_size=30, color=REDc).move_to(c + V(0, 0, -0.42)))
+        return shape, b, x, xp, xl, xpl
+
     def sc11_q17ask(self):
-        h = Q(17, "When is a Green function symmetric?")
-        b, x, xp, xl, xpl = self._blob()
-        vl = lbl("V", P2(-3.6, 1.45), GREY_B)
-        sl = lbl("S", P2(-5.9, 1.85), GREY_B)
-        ar = CurvedDoubleArrow(x.get_center() + P2(0.15, 0.1), xp.get_center() + P2(0.0, 0.2), color=GLD, angle=-1.2)
+        self.look(70, -75, at=(-3.9, -0.3))
+        h = ttl("When is a Green function symmetric?")
+        shape, b, x, xp, xl, xpl = self._ball()
+        vl = self.face(MathTex("V", font_size=32, color=GREY_B).move_to(V(0.1, 0, 1.4)))
+        sl = self.face(MathTex("S", font_size=32, color=GREY_B).move_to(V(-2.4, 0, 1.5)))
+        a, c = x.get_start(), xp.get_start()
+        ar = path3([a + (c - a) * t + V(0, 0, 0.9 * 4 * t * (1 - t)) for t in np.linspace(0.08, 0.92, 30)], GLD, 5)
         a1 = Tn("(a) Using Green's theorem, show that the Dirichlet function obeys")
         a2 = Mq(r"G(\mathbf{x},\mathbf{x}')=G(\mathbf{x}',\mathbf{x})")
         a3 = Tn("(b) Show that the Neumann function need not be symmetric, but that")
@@ -365,41 +459,46 @@ class Q03(PH):
         a5 = Tn("is symmetric.")
         a6 = Tn("(c) Show that including F does not change the potential.")
         stack(a1, a2, a3, a4, a5, a6, buff=0.3)
-        self.nar("Question seventeen is about symmetry. Inside a volume V with surface S we have a source point and a field point. Part a asks us to show that the Dirichlet Green function does not change when the two are exchanged. Part b says the Neumann function need not have this property. But after subtracting the average of G over the surface, the symmetry returns. Part c checks that this subtraction never changes a physical potential.",
+        self.flat(h, a1, a2, a3, a4, a5, a6)
+        self.nar("The next question is about symmetry. Inside a volume V with surface S we have a source point and a field point. Part a asks us to show that the Dirichlet Green function does not change when the two are exchanged. Part b says the Neumann function need not have this property. But after subtracting the average of G over the surface, the symmetry returns. Part c checks that this subtraction never changes a physical potential.",
                  [FadeIn(h), FadeIn(b), FadeIn(vl), FadeIn(sl), FadeIn(x), FadeIn(xl), FadeIn(xp), FadeIn(xpl)],
-                 [Create(ar), FadeIn(a1), FadeIn(a2)],
+                 [FadeIn(ar), FadeIn(a1), FadeIn(a2)] + self.go(3.0, 70, -50),
                  still(),
                  [FadeIn(a3)],
                  [FadeIn(a4), FadeIn(a5)],
-                 FadeIn(a6))
+                 [FadeIn(a6)] + self.go(4.0, 70, -95))
 
     def sc12_q17dir(self):
-        h = Q(17, "(a)  Dirichlet: two sources in one theorem")
-        b, x, xp, xl, xpl = self._blob()
-        y = Dot(P2(-3.6, 0.9), color=GLD, radius=0.09)
-        yl = lbl(r"\mathbf{y}", y.get_center() + UP * 0.3, GLD)
-        l1 = Line(x.get_center(), y.get_center(), color=EC, stroke_width=3)
-        l2 = Line(xp.get_center(), y.get_center(), color=REDc, stroke_width=3)
-        key = Tn("Key idea: put two Green functions, with different sources, into Green's second identity.", GLD)
+        self.look(70, -70, at=(-3.9, -0.3))
+        h = ttl("(a)  Dirichlet: two sources in one theorem")
+        shape, b, x, xp, xl, xpl = self._ball()
+        bd = ball_surf((0, 0, 0), 2.1, PUR, 0.28, (10, 20), shape)
+        yp = V(0.15, -0.5, 1.05)
+        y = dot3(yp, GLD, 18)
+        yl = self.face(MathTex(r"\mathbf{y}", font_size=30, color=GLD).move_to(yp + V(0, 0, 0.4)))
+        l1 = line3(x.get_start(), yp, EC, 4)
+        l2 = line3(xp.get_start(), yp, REDc, 4)
+        keyt = Tn("Key idea: put two Green functions, with different sources, into Green's second identity.", GLD)
         e1 = Mq(r"\phi(\mathbf{y})=G(\mathbf{x},\mathbf{y}),\qquad\psi(\mathbf{y})=G(\mathbf{x}',\mathbf{y})")
         e2 = Mq(r"\int_V(\phi\nabla^2\psi-\psi\nabla^2\phi)\,d^3y=\oint_S\Big(\phi\frac{\partial\psi}{\partial n}-\psi\frac{\partial\phi}{\partial n}\Big)da")
         e3 = Mq(r"\text{left}=-4\pi\big[G(\mathbf{x},\mathbf{x}')-G(\mathbf{x}',\mathbf{x})\big]")
         e4 = Mq(r"\text{Dirichlet: }\phi=\psi=0\ \text{on }S\ \Rightarrow\ \text{right}=0", PUR)
         e5 = Mq(r"G(\mathbf{x},\mathbf{x}')=G(\mathbf{x}',\mathbf{x})", GRNc, 38)
         chk = Tn("Sanity check: this is reciprocity. A unit source at x seen at x' equals the reverse.", GREY_B, 21)
-        stack(key, e1, e2, e3, e4, e5, chk, buff=0.3)
+        stack(keyt, e1, e2, e3, e4, e5, chk, buff=0.3)
         bx = boxed(e5)
+        self.flat(h, keyt, e1, e2, e3, e4, e5, chk, bx)
         self.nar("The key idea is to feed Green's theorem two Green functions at once. One has its source at x, the other at x prime, and y is the integration point. Green's second identity turns a volume integral of Laplacians into a surface integral. Each Laplacian is minus four pi times a delta, so the volume integral picks out each function at the other source. With Dirichlet conditions both functions vanish on the surface, so the right side is zero. Therefore G is symmetric. Physically, the response at one point to a source at another is the same in reverse.",
-                 [FadeIn(h), FadeIn(b), FadeIn(x), FadeIn(xl), FadeIn(xp), FadeIn(xpl), FadeIn(key)],
-                 [FadeIn(y), FadeIn(yl), Create(l1), Create(l2), FadeIn(e1)],
-                 FadeIn(e2),
+                 [FadeIn(h), FadeIn(b), FadeIn(x), FadeIn(xl), FadeIn(xp), FadeIn(xpl), FadeIn(keyt)],
+                 [FadeIn(y), FadeIn(yl), FadeIn(l1), FadeIn(l2), FadeIn(e1)],
+                 [FadeIn(e2)] + self.go(3.0, 70, -45),
                  FadeIn(e3),
-                 [b.animate.set_stroke(PUR, 7), FadeIn(e4)],
+                 [Transform(b, bd), FadeIn(e4)],
                  [FadeIn(e5), Create(bx)],
-                 FadeIn(chk))
+                 [FadeIn(chk)] + self.go(3.0, 70, -90))
 
     def sc13_q17neu(self):
-        h = Q(17, "(b)  Neumann: the surface term survives")
+        h = ttl("(b)  Neumann: the surface term survives")
         x0, w, y0 = -6.3, 4.8, 0.4
 
         def G(t, s, extra):
@@ -437,13 +536,17 @@ class Q03(PH):
                  FadeIn(chk))
 
     def sc14_q17pot(self):
-        h = Q(17, "(c)  F never changes the potential")
-        b, x, xp, xl, xpl = self._blob()
+        self.look(70, -75, at=(-3.9, 1.05))
+        h = ttl("(c)  F never changes the potential")
+        shape = lambda t, p: 1 + 0.16 * np.sin(t) ** 2 * np.sin(3 * p) + 0.1 * np.cos(2 * t)
+        b = key(ball_surf((0, 0, 0), 1.55, GREY_B, 0.13, (10, 20), shape))
         arrows = VGroup()
-        for p, d in [(P2(-5.6, 1.6), P2(-0.4, 0.6)), (P2(-1.4, 0.9), P2(0.65, 0.25)), (P2(-1.6, -1.4), P2(0.55, -0.45)), (P2(-5.7, -1.9), P2(-0.45, -0.55))]:
-            arrows.add(arr(p, p + d, EC, 4, 0.18))
-        qd = VGroup(*[chg(P2(*p), 1, 0.14) for p in [(-4.2, 0.2), (-3.4, -0.6), (-3.0, 0.7)]])
-        ql = lbl("Q", P2(-3.6, -1.35), RHO)
+        for d in fib(14):
+            t, p = np.arccos(d[2]), np.arctan2(d[1], d[0])
+            q0 = 1.55 * shape(t, p) * d
+            arrows.add(arrow3(q0, q0 + 0.6 * d, EC, 4, 0.18))
+        qd = VGroup(*[dot3(p, RHO, 20) for p in [(-0.5, 0.2, 0.2), (0.5, -0.3, -0.3), (0.3, 0.3, 0.6)]])
+        ql = self.face(MathTex("Q", font_size=32, color=RHO).move_to(V(0, 0, -0.75)))
         e1 = Mq(r"\Phi=\langle\Phi\rangle_S+\frac{1}{4\pi\epsilon_0}\int_V\rho\,G_N\,d^3x'+\frac{1}{4\pi}\oint_S\frac{\partial\Phi}{\partial n'}\,G_N\,da'")
         e2 = Mq(r"G_N\to G_N-F(\mathbf{x}):\quad\text{F does not depend on }\mathbf{x}'")
         e3 = Mq(r"\Delta\Phi=-F(\mathbf{x})\Big[\frac{Q}{4\pi\epsilon_0}+\frac{1}{4\pi}\oint\frac{\partial\Phi}{\partial n'}da'\Big]")
@@ -452,14 +555,16 @@ class Q03(PH):
         stack(e1, e2, e3, e4, e5, buff=0.45)
         bx = boxed(e5)
         tk = takeaway("Takeaway: a Neumann function can always be chosen symmetric, at no cost to the physics.")
+        self.flat(h, e1, e2, e3, e4, e5, bx, tk)
+        om, bub = self.narrator("doubtful", "Does F change the physics?", (-6.4, -3.15), RIGHT)
         self.nar("Finally, put G minus F into the Neumann solution. The potential has its surface average, a volume term over the charge, and a surface term over the normal derivative. F depends only on the field point, so it comes outside both integrals. The change is then F times a bracket, the total charge plus the surface integral of the slope. Gauss's law says that the flux of the gradient equals minus the enclosed charge over epsilon nought. The two pieces cancel exactly. So we may always use the symmetric version, and the physics is unchanged.",
-                 [FadeIn(h), FadeIn(b), FadeIn(e1)],
+                 [FadeIn(h), FadeIn(b), FadeIn(e1), FadeIn(om), FadeIn(bub)],
                  [FadeIn(qd), FadeIn(ql), FadeIn(e2)],
-                 FadeIn(e3),
-                 still(),
-                 [*[GrowArrow(a) for a in arrows], FadeIn(e4)],
+                 [FadeIn(e3), FadeOut(om), FadeOut(bub)],
+                 self.go(3.0, 70, -50),
+                 [FadeIn(arrows), FadeIn(e4)],
                  [FadeIn(e5), Create(bx)],
-                 FadeIn(tk))
+                 [FadeIn(tk)] + self.go(3.0, 66, -95))
 
     # ------------------------------------------------------------ Q18
     def _plane(self, y=-2.3, s=1.5, cx=-3.7):
@@ -470,40 +575,36 @@ class Q03(PH):
         return VGroup(g, g2, d), lab
 
     def sc15_q18ask(self):
-        h = Q(18, "A disc held at V in a grounded plane")
-        pl, lab = self._plane()
-        ax = DashedLine(P2(-3.7, -2.3), P2(-3.7, 2.6), color=GREY_B)
-        P = P2(-2.0, 0.6)
-        pt = Dot(P, color=EC, radius=0.1)
-        pl2 = lbl(r"(\rho,\phi,z)", P + UP * 0.4, EC)
-        al = lbl("a", P2(-3.0, -2.0))
+        self.look(68, -75, at=(-3.8, -1.6))
+        h = ttl("A disc held at V in a grounded plane")
         a1 = Tn("In the half space z > 0, the plane is at V inside a circle of radius a and at zero outside.")
         a2 = Tn("(a) Write the Dirichlet Green function and an integral for the potential.")
         a3 = Tn("(b) Show that on the axis")
         a4 = Mq(r"\Phi=V\left(1-\frac{z}{\sqrt{a^2+z^2}}\right)")
         a5 = Tn("(c) Find the first three terms at large distance and check them against (b).")
         stack(a1, a2, a3, a4, a5)
-        self.nar("Question eighteen uses a Green function to solve a real problem. The plane z equals zero is grounded, except for a disc of radius a held at potential V. We want the potential in the whole upper half space. First, write the Green function and an integral for the potential at a general point. Second, evaluate it on the symmetry axis. Third, find how it looks far away, and check against the axis result.",
-                 [FadeIn(h), FadeIn(pl), FadeIn(lab), FadeIn(a1), FadeIn(al)],
-                 [FadeIn(pt), FadeIn(pl2)],
+        self.flat(h, a1, a2, a3, a4, a5)
+        base = plane3(0.0, (-2.4, 2.4), (-2.0, 2.0), GREY_B, 0.18)
+        disc = key(surf(lambda r, p: (r * np.cos(p), r * np.sin(p), 0.01), (0.001, 1.3), (0, TAU), REDc, 0.65, (3, 24)))
+        ax = dash3((0, 0, 0), (0, 0, 3.4), GREY_B, 3, 16)
+        P = V(1.5, 0, 2.2)
+        pt = dot3(P, EC, 20)
+        drop = VGroup(dash3((1.5, 0, 0), P, EC, 2, 10), line3((0, 0, 0.02), (1.5, 0, 0.02), EC, 3))
+        pl2 = self.face(MathTex(r"(\rho,\phi,z)", font_size=28, color=EC).move_to(P + V(0, 0, 0.45)))
+        al = self.face(MathTex("a", font_size=30).move_to(V(-0.8, -0.6, 0.35)))
+        vl = self.face(MathTex("V", font_size=32, color=REDc).move_to(V(-0.4, -1.5, 0.05)))
+        zl = self.face(MathTex("0", font_size=32, color=GREY_B).move_to(V(2.2, -1.5, 0.05)))
+        self.nar("The last question uses a Green function to solve a real problem. The plane z equals zero is grounded, except for a disc of radius a held at potential V. We want the potential in the whole upper half space. First, write the Green function and an integral for the potential at a general point. Second, evaluate it on the symmetry axis. Third, find how it looks far away, and check against the axis result.",
+                 [FadeIn(h), FadeIn(base), FadeIn(disc), FadeIn(vl), FadeIn(zl), FadeIn(a1), FadeIn(al)],
+                 [FadeIn(pt), FadeIn(drop), FadeIn(pl2)],
                  FadeIn(a2),
-                 [Create(ax), FadeIn(a3), FadeIn(a4)],
-                 FadeIn(a5),
-                 still())
+                 [FadeIn(ax), FadeIn(a3), FadeIn(a4)],
+                 [FadeIn(a5)] + self.go(3.0, 72, -55),
+                 self.go(4.0, 60, -90))
 
     def sc16_q18green(self):
-        h = Q(18, "(a)  The Green function and the integral")
-        pl, lab = self._plane(y=-0.6)
-        S = P2(-4.6, 1.5)
-        Si = P2(-4.6, -2.7)
-        P = P2(-2.0, 0.9)
-        q1, q2 = chg(S, 1), chg(Si, -1)
-        l1, l2 = lbl(r"\mathbf{x}'", S + LEFT * 0.45), lbl(r"\mathbf{x}'_I", Si + LEFT * 0.5)
-        pt = Dot(P, color=EC, radius=0.1)
-        pll = lbl(r"\mathbf{x}", P + UP * 0.35, EC)
-        r1, r2 = DashedLine(S, P, color=REDc), DashedLine(Si, P, color=BLUEc)
-        nar_ = arr(P2(-6.2, -0.6), P2(-6.2, -1.5), GLD, 4, 0.18)
-        nl = lbl(r"\mathbf{n}'", P2(-6.5, -1.1), GLD)
+        self.look(76, -80, at=(-3.9, -0.5))
+        h = ttl("(a)  The Green function and the integral")
         e1 = Mq(r"G=\frac{1}{|\mathbf{x}-\mathbf{x}'|}-\frac{1}{|\mathbf{x}-\mathbf{x}'_I|}")
         e2 = Mq(r"\Phi(\mathbf{x})=-\frac{1}{4\pi}\oint_S\Phi\,\frac{\partial G}{\partial n'}\,da'\quad(\rho=0)")
         e3 = Mq(r"\frac{\partial G}{\partial n'}=-\frac{\partial G}{\partial z'}\Big|_{z'=0}=-\frac{2z}{R^3}")
@@ -511,18 +612,31 @@ class Q03(PH):
         e5 = Mq(r"\Phi=\frac{Vz}{2\pi}\int_0^a\!\!\int_0^{2\pi}\frac{\rho'\,d\phi'\,d\rho'}{R^3}", GRNc, 36)
         stack(e1, e2, e3, e4, e5, buff=0.45)
         bx = boxed(e5)
+        self.flat(h, e1, e2, e3, e4, e5, bx)
+        S, Si, P = V(-0.9, 0, 1.8), V(-0.9, 0, -1.8), V(1.7, 0, 1.2)
+        base = plane3(0.0, (-2.4, 2.4), (-1.8, 1.8), GREY_B, 0.22)
+        disc = key(surf(lambda r, p: (r * np.cos(p), r * np.sin(p), 0.01), (0.001, 1.1), (0, TAU), REDc, 0.6, (3, 24)))
+        q1, q2, pt = dot3(S, REDc, 24), dot3(Si, BLUEc, 24), dot3(P, EC, 20)
+        l1 = self.face(MathTex(r"\mathbf{x}'", font_size=30).move_to(S + V(-0.55, 0, 0)))
+        l2 = self.face(MathTex(r"\mathbf{x}'_I", font_size=30).move_to(Si + V(-0.6, 0, 0)))
+        pll = self.face(MathTex(r"\mathbf{x}", font_size=30, color=EC).move_to(P + V(0, 0, 0.4)))
+        r1, r2 = dash3(S, P, REDc, 4, 12), dash3(Si, P, BLUEc, 4, 14)
+        narr = arrow3((2.1, -1.0, 0), (2.1, -1.0, -1.1), GLD, 5, 0.25)
+        nl = self.face(MathTex(r"\mathbf{n}'", font_size=30, color=GLD).move_to(V(2.5, -1.0, -0.9)))
+        vl = self.face(MathTex("V", font_size=32, color=REDc).move_to(V(0.1, -0.7, 0.15)))
+        zl = self.face(MathTex("0", font_size=32, color=GREY_B).move_to(V(2.0, 1.2, 0.15)))
         self.nar("For a grounded plane the Green function is one source and one image of opposite sign, mirrored below the plane. It vanishes on the plane, because both points are then equally far away. There is no charge in the region, so only the surface term of the Green solution survives. The outward normal points down, out of the region, so the normal derivative is minus the derivative in z prime. The two terms add, giving minus two z over R cubed. Here R is the distance from a point of the plane to the field point. Only the disc contributes, since the potential is zero elsewhere. That gives the integral we wanted.",
-                 [FadeIn(h), FadeIn(pl), FadeIn(q1), FadeIn(l1), FadeIn(q2), FadeIn(l2), FadeIn(e1)],
-                 [FadeIn(pt), FadeIn(pll), Create(r1), Create(r2)],
+                 [FadeIn(h), FadeIn(base), FadeIn(q1), FadeIn(l1), FadeIn(q2), FadeIn(l2), FadeIn(e1)],
+                 [FadeIn(pt), FadeIn(pll), FadeIn(r1), FadeIn(r2)] + self.go(3.0, 70, -60),
                  FadeIn(e2),
-                 [FadeOut(r2), GrowArrow(nar_), FadeIn(nl)],
+                 [FadeOut(r2), FadeIn(narr), FadeIn(nl)] + self.go(3.0, 78, -85),
                  FadeIn(e3),
                  FadeIn(e4),
-                 FadeIn(lab),
+                 [FadeIn(disc), FadeIn(vl), FadeIn(zl)],
                  [FadeIn(e5), Create(bx)])
 
     def sc17_q18axis(self):
-        h = Q(18, "(b)  On the axis")
+        h = ttl("(b)  On the axis")
         O = P2(-3.9, 0.0)
         rings = VGroup(*[Circle(radius=r, color=GREY_D, stroke_width=2).move_to(O) for r in (0.45, 0.9, 1.35, 1.8, 2.25)])
         disc = Circle(radius=2.25, color=REDc, stroke_width=4).set_fill(REDc, 0.12).move_to(O)
@@ -546,11 +660,11 @@ class Q03(PH):
                  FadeIn(chk))
 
     def sc18_q18far(self):
-        h = Q(18, "(c)  Far away from the disc")
-        O = P2(-3.9, -2.4)
+        h = ttl("(c)  Far away from the disc")
+        O = P2(-2.9, -2.4)
         s = 1.0
         disc = Line(O + LEFT * s, O + RIGHT * s, color=REDc, stroke_width=10)
-        pl = VGroup(Line(O + LEFT * 2.9, O + LEFT * s, color=GREY_B, stroke_width=8), Line(O + RIGHT * s, O + RIGHT * 2.9, color=GREY_B, stroke_width=8))
+        pl = VGroup(Line(O + LEFT * 2.2, O + LEFT * s, color=GREY_B, stroke_width=8), Line(O + RIGHT * s, O + RIGHT * 2.2, color=GREY_B, stroke_width=8))
         P = O + 4.2 * P2(np.sin(0.55), np.cos(0.55))
         rv = arr(O, P, EC, 4)
         rl = lbl("r", O + 0.55 * (P - O) + P2(0.3, -0.1), EC)
@@ -566,6 +680,7 @@ class Q03(PH):
         t2 = Tn("Group by powers of a/r, not of 1/r.", GLD, 21)
         stack(e1, e2, e3, t1, e4, e5, t2, buff=0.28)
         bx = boxed(e5)
+        om, bub = self.narrator("curious", "Why not group\nby powers\nof 1/r?", (-6.5, -0.2), RIGHT)
         self.nar("Far away the distance r is much larger than the disc. We expand one over R cubed in the small quantity u, which compares the disc size with r. Keep the binomial terms. Then average over the angle and over the disc. The odd powers of cosine average to zero, and we collect terms of the same order in a over r. At the first correction the two pieces combine into the Legendre polynomial P three. The pattern continues, and the first three terms are P one, P three and P five. Note that some printed forms group terms only by powers of one over r, which mixes orders away from the axis.",
                  [FadeIn(h), FadeIn(pl), FadeIn(disc), FadeIn(ax), GrowArrow(rv), FadeIn(rl), Create(th), FadeIn(tl), FadeIn(e1)],
                  FadeIn(e2),
@@ -573,18 +688,13 @@ class Q03(PH):
                  FadeIn(t1),
                  still(),
                  FadeIn(e4),
-                 [FadeIn(e5), Create(bx)],
+                 [FadeIn(e5), Create(bx), FadeIn(om), FadeIn(bub)],
                  FadeIn(t2))
 
     def sc19_q18check(self):
-        h = Q(18, "Check the expansion")
-        # left: equipotentials computed from the integral
-        O = P2(-3.9, -2.2)
-        s = 1.3
-        f = lambda X, Y: disc_phi((X - O[0]) / s, (Y - O[1]) / s)
-        eq = heat_lines(f, [0.05, 0.1, 0.2, 0.35, 0.5, 0.7], (O[0] - 2.8, O[0] + 2.8), (O[1] + 0.07, O[1] + 4.2), n=90)
-        pl = VGroup(Line(O + LEFT * 2.9, O + LEFT * s, color=GREY_B, stroke_width=7), Line(O + RIGHT * s, O + RIGHT * 2.9, color=GREY_B, stroke_width=7), Line(O + LEFT * s, O + RIGHT * s, color=REDc, stroke_width=9))
-        el = lbl(r"\text{equipotentials of the integral}", O + P2(0.0, -0.45), GREY_B, 26)
+        self.look(72, -75, at=(-3.9, -2.0))
+        h = ttl("Check the expansion")
+        # left: surfaces of constant potential computed from the integral
         g, c2p = plot(1.0, -2.3, 4.8, 3.0, (1.0, 4.0), (0, 0.32), xt=[(1, "1"), (2, "2"), (3, "3"), (4, "4")], yt=[(0.1, "0.1"), (0.3, "0.3")], xlab="z/a", ylab=r"\Phi/V")
         exact = curve(c2p, lambda z: 1 - z / np.sqrt(1 + z * z), 1.0, 4.0, WHITE, 7)
         a1 = curve(c2p, lambda z: 0.5 / z ** 2, 1.3, 4.0, BLUEc, 3, clip=(0, 0.32))
@@ -593,17 +703,34 @@ class Q03(PH):
         leg_ = VGroup(lbl(r"\text{exact (b)}", ORIGIN, WHITE, 26), lbl(r"\text{1 term}", ORIGIN, BLUEc, 26), lbl(r"\text{2 terms}", ORIGIN, GLD, 26), lbl(r"\text{3 terms}", ORIGIN, GRNc, 26)).arrange(DOWN, buff=0.18, aligned_edge=LEFT).move_to(P2(4.6, -0.2))
         e1 = Mq(r"\text{(b): }1-\frac{z}{\sqrt{a^2+z^2}}=\frac{a^2}{2z^2}-\frac{3a^4}{8z^4}+\frac{5a^6}{16z^6}-\dots").move_to(P2(3.4, 2.65))
         e2 = Mq(r"\text{(c) at }P_l(1)=1:\ \frac{a^2}{2z^2}\Big(1-\frac{3a^2}{4z^2}+\frac{5a^4}{8z^4}\Big)\ \checkmark", GRNc).move_to(P2(3.4, 1.65))
+        el = lbl(r"\Phi/V=0.1,\ 0.2,\ 0.35,\ 0.6", P2(-3.9, -3.05), PHI, 26)
         tk = takeaway("Takeaway: one Green function gives the integral, the axis value and the far field.")
-        self.nar("First the axis. Expand the exact result of part b in powers of a over z. The expansion of part c, with every Legendre polynomial equal to one, gives exactly the same three coefficients. On a graph, one term overshoots at moderate distance. Two terms are much closer. With three terms the curve sits on the exact one already at twice the radius. Off the axis, I compared with a numerical integration, and the three terms agree there too. The picture of the equipotentials is computed from the integral itself. One Green function has given us the integral, the axis value and the far field.",
+        self.flat(h, g, exact, a1, a2, a3, leg_, e1, e2, el, tk)
+        u = 1.5
+        base = plane3(0.0, (-2.4, 2.4), (-1.7, 1.7), GREY_B, 0.18)
+        disc = key(surf(lambda r, p: (r * np.cos(p), r * np.sin(p), 0.01), (0.001, u), (0, TAU), REDc, 0.65, (3, 24)))
+
+        def dome(c, col, op):
+            # every level surface starts on the rim of the disc; solve along rays from the disc centre
+            bs = np.linspace(0.0, PI / 2 - 0.004, 24)
+            Rs = np.array([root(lambda R: disc_pot(R * np.sin(b), R * np.cos(b)) - c, 1e-3, 8.0, 30) for b in bs])
+
+            def P(b, p):
+                R = np.interp(b, bs, Rs)
+                return (u * R * np.sin(b) * np.cos(p), u * R * np.sin(b) * np.sin(p), u * R * np.cos(b))
+            return key(surf(P, (0.001, PI / 2 - 0.004), (-20 * DEGREES, 230 * DEGREES), col, op, (10, 18), 0.8, 0.65))
+
+        domes = VGroup(dome(0.6, REDc, 0.5), dome(0.35, GLD, 0.4), dome(0.2, PHI, 0.3), dome(0.1, EC, 0.18))
+        self.nar("First the axis. Expand the exact result of part b in powers of a over z. The expansion of part c, with every Legendre polynomial equal to one, gives exactly the same three coefficients. On a graph, one term overshoots at moderate distance. Two terms are much closer. With three terms the curve sits on the exact one already at twice the radius. Off the axis, I compared with a numerical integration, and the three terms agree there too. The shells on the left are surfaces of constant potential, computed from the integral itself. One Green function has given us the integral, the axis value and the far field.",
                  [FadeIn(h), FadeIn(e1)],
                  FadeIn(e2),
                  [FadeIn(g), Create(exact), FadeIn(leg_[0])],
                  [Create(a1), FadeIn(leg_[1])],
                  [Create(a2), FadeIn(leg_[2])],
                  [Create(a3), FadeIn(leg_[3])],
-                 [FadeIn(pl), still()],
-                 [cont(Create(eq), 3.0), FadeIn(el)],
-                 FadeIn(tk))
+                 [FadeIn(base), FadeIn(disc)],
+                 [LaggedStart(*[FadeIn(m) for m in domes], lag_ratio=0.35), FadeIn(el)],
+                 [FadeIn(tk)] + self.go(4.0, 68, -45))
 
     def sc20_end(self):
-        self.end_card("Practice questions, Topic 4", "The method of images")
+        self.end_card("Q04", "Practice questions: the method of images")
