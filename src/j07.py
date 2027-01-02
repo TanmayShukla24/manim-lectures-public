@@ -1,11 +1,14 @@
 from ph import *
+from up3d_C import Up3D, V, key, line3, path3, arrow3, cloud3, surf
+from up3d_H import *
 from jhelp_c import *
+from three_d import ThreeD
 
 EPS0 = 8.854e-12
 
 
 def diel_lines(q2_over_q, qpp_over_q, q_pos, plane_x, box_, nl=16):
-    """lines of D for a charge right of the interface x = plane_x (images as in (4.43), (4.44))"""
+    """lines of D for a charge right of the interface x = plane_x (method of images)"""
     d = q_pos[0] - plane_x
     img = P2(plane_x - d, q_pos[1])
 
@@ -50,53 +53,56 @@ def molecule(c, stretch=0.0, r=0.2):
     return VGroup(cloud, nuc)
 
 
-class J07(PH):
+class J07(Up3D, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
-        self.title_card("Lecture J07", "Electric polarization and dielectrics (Jackson 4.3 to 4.7)")
+        self.title_card("Lecture J07", "Electric polarization and dielectrics")
 
     # ------------------------------------------------------------------ 4.3
     def sc01_average(self):
-        h = ttl("4.3  Electrostatics in ponderable media")
-        rng = np.random.RandomState(4)
-        mols = VGroup()
-        for i in range(8):
-            for j in range(5):
-                c = P2(-6.0 + 0.55 * i + rng.uniform(-0.07, 0.07), -1.4 + 0.6 * j + rng.uniform(-0.07, 0.07))
-                mols.add(molecule(c, 0.0, 0.17))
-        slab = Rectangle(width=4.7, height=3.3, color=GREY_B, stroke_width=2).move_to(P2(-4.07, -0.2))
-        av = DashedVMobject(Circle(radius=0.85, color=GLD, stroke_width=4).move_to(P2(-4.1, -0.2)), num_dashes=30)
-        t1 = N("average over a region that is large for molecules, small for us", -4.1, -2.6, GLD, 21, 5.4)
+        self.look(62, -72, at=(-3.7, -0.1), zoom=0.95)
+        h = self.fix(ttl("Electrostatics in ponderable media"))
+        rough, smooth, mpos = micro_average()
+        res = (40, 28)
+        mols = cloud3([(x, y, -1.35) for x, y in mpos], REDc, 13, 1.0)
+        base = VGroup(*[path3([(-2.2, y, -1.35), (2.2, y, -1.35)], GREY_D, 2) for y in (-1.5, 0.0, 1.5)],
+                      *[path3([(x, -1.5, -1.35), (x, 1.5, -1.35)], GREY_D, 2) for x in (-2.2, 0.0, 2.2)])
+        micro = key(height(rough, (-2.2, 2.2), (-1.5, 1.5), res, BLUEc, 0.5, 0.75))
+        flat = height(smooth, (-2.2, 2.2), (-1.5, 1.5), res, GLD, 0.55, 0.75)
+        av = key(path3([(0.85 * np.cos(t), 0.85 * np.sin(t), -1.35) for t in np.linspace(0, TAU, 49)], GLD, 5))
+        lab = self.fix(N("height: potential in a plane (illustrative)", -3.7, -2.95, GREY_B, 20, 8))
+        t1 = self.fix(N("average: large for molecules, small for us", -3.7, -3.5, GLD, 20, 8))
         a = Q(r"\nabla\times\mathbf{E}_{\text{micro}}=0", 2.8, 1.9, 40)
         b = Q(r"\nabla\times\mathbf{E}=0", 2.8, 0.5, 44, EC)
         bx = box(b)
-        nb = N("(4.27) same equation for the averaged field", 2.8, -0.35, GREY_B, 22, 7)
+        nb = N("same equation for the averaged field", 2.8, -0.35, GREY_B, 22, 7)
         c = Q(r"\mathbf{E}=-\nabla\Phi", 2.8, -1.4, 40, PHI)
-        t2 = N("an elementary treatment here; the careful averaging is in section 6.6", 2.8, -2.8, GREY_B, 22, 7)
+        t2 = N("an elementary treatment here; the careful averaging comes later", 2.8, -2.6, GREY_B, 22, 6)
+        for m in (a, b, bx, nb, c, t2):
+            self.fix(m)
         self.nar("So far we treated only charges and conductors. Now we fill space with matter, made of enormous numbers of molecules.",
-                 [FadeIn(h), Create(slab)],
+                 [FadeIn(h), FadeIn(base)],
                  FadeIn(mols))
         self.nar("The microscopic field varies wildly between the molecules. What we measure is its average over a small but still crowded region.",
-                 Create(av),
-                 FadeIn(t1))
+                 [FadeIn(micro), FadeIn(lab)] + self.go(3.0, 70, -55, 0.95),
+                 [Create(av), cont(Transform(micro, flat), 2.5), FadeIn(t1)])
         self.nar("The first observation is that averaging the equation curl E equals zero gives the same equation again.",
                  FadeIn(a),
                  [FadeIn(b), Create(bx), FadeIn(nb)])
         self.nar("So the macroscopic electric field is still minus the gradient of a potential.",
                  FadeIn(c))
-        self.nar("Jackson gives an elementary treatment here, and postpones the subtle parts of the averaging to chapter six.",
+        self.nar("We use an elementary treatment here, and postpone the subtle parts of the averaging.",
                  FadeIn(t2))
 
     def sc02_P(self):
-        h = ttl("4.3  The polarization P")
+        h = ttl("The polarization P")
         base = [P2(-6.0 + 0.8 * i, -1.5 + 0.75 * j) for i in range(6) for j in range(5)]
         m0 = VGroup(*[molecule(c, 0.0) for c in base])
         m1 = VGroup(*[molecule(c, 0.2) for c in base])
         ef = VGroup(*[vec(P2(-6.3, y), P2(-5.1, y), WHITE, 3, 0.14) for y in (2.2,)], N("applied field", -3.9, 2.2, WHITE, 22, 3))
         a = Q(r"\mathbf{P}(\mathbf{x})=\sum_iN_i\,\langle\mathbf{p}_i\rangle", 3.0, 2.0, 40, EC)
         ba = box(a)
-        na = N("(4.28) dipole moment per unit volume", 3.0, 0.95, GREY_B, 22, 6)
+        na = N("dipole moment per unit volume", 3.0, 0.95, GREY_B, 22, 6)
         b = Q(r"\rho(\mathbf{x})=\sum_iN_i\,\langle e_i\rangle+\rho_{\text{excess}}", 3.0, -0.3, 36, GLD)
-        nb = N("(4.29)", 3.0, -1.15)
         c = N("molecules are usually neutral, so ρ is just the excess or free charge", 3.0, -2.3, GRNc, 24, 6)
         n = N("N_i: molecules of type i per unit volume", -4.0, -2.8, GREY_B, 21, 5)
         self.nar("Apply a field to a medium. The bound charges in each molecule respond, and the molecular charge clouds are distorted.",
@@ -111,13 +117,13 @@ class J07(PH):
         self.nar("Here N i counts molecules of type i per unit volume, and the average is taken over a small volume around x.",
                  FadeIn(n))
         self.nar("If molecules carry a net charge, and if extra charge has been placed in the medium, both enter the macroscopic charge density.",
-                 [FadeIn(b), FadeIn(nb)])
+                 [FadeIn(b)])
         self.nar("Usually the molecules are neutral on average. Then the charge density is only the excess, or free, charge.",
                  still(),
                  FadeIn(c))
 
     def sc03_potential(self):
-        h = ttl("4.3  The potential of a polarized medium")
+        h = ttl("The potential of a polarized medium")
         body = blob(P2(-4.6, 0.2), 1.6, 1.3, GREY_B, 0.2)
         dv = Square(side_length=0.45, color=GLD, stroke_width=4).move_to(P2(-4.9, -0.1))
         dvl = Q(r"\Delta V\ \text{at}\ \mathbf{x}'", -4.7, -0.75, 28, GLD)
@@ -125,51 +131,45 @@ class J07(PH):
         ol = Q(r"\mathbf{x}", -2.35, 2.45, 30)
         ln = DashedLine(P2(-4.85, -0.05), P2(-2.75, 2.35), color=GREY_B)
         a = Q(r"\Delta\Phi=\frac{1}{4\pi\epsilon_0}\left[\frac{\rho(\mathbf{x}')\,\Delta V}{|\mathbf{x}-\mathbf{x}'|}+\frac{\mathbf{P}(\mathbf{x}')\cdot(\mathbf{x}-\mathbf{x}')}{|\mathbf{x}-\mathbf{x}'|^3}\,\Delta V\right]", 2.3, 2.1, 32, WHITE, 8.4)
-        na = N("(4.30)", 6.4, 1.15)
         g = Q(r"\frac{\mathbf{x}-\mathbf{x}'}{|\mathbf{x}-\mathbf{x}'|^3}=\nabla'\!\left(\frac{1}{|\mathbf{x}-\mathbf{x}'|}\right)", 2.3, 0.7, 32, GREY_A)
         b = Q(r"\Phi(\mathbf{x})=\frac{1}{4\pi\epsilon_0}\int d^3x'\left[\frac{\rho(\mathbf{x}')}{|\mathbf{x}-\mathbf{x}'|}+\mathbf{P}(\mathbf{x}')\cdot\nabla'\frac{1}{|\mathbf{x}-\mathbf{x}'|}\right]", 2.3, -0.75, 32, EC, 8.6)
-        nb = N("(4.31)", 6.4, -1.7)
-        c = N("the P term is a volume version of the dipole layer potential (1.25)", 0.5, -2.9, GREY_B, 23, 12)
+        c = N("the P term is a volume version of the dipole layer potential", 0.5, -2.9, GREY_B, 23, 12)
         self.nar("Now build up the potential by superposition. Cut the medium into macroscopically small volume elements.",
                  [FadeIn(h), FadeIn(body)],
                  [FadeIn(dv), FadeIn(dvl)])
         self.nar("The element at x prime has a charge rho times delta V, and a dipole moment P times delta V.",
                  [FadeIn(obs), FadeIn(ol), Create(ln)])
         self.nar("Provided the point x is outside that element, its potential is just a charge term plus a dipole term.",
-                 [FadeIn(a), FadeIn(na)])
+                 [FadeIn(a)])
         self.nar("Now notice that the dipole kernel is the gradient, with respect to the source point, of the inverse distance.",
                  FadeIn(g))
         self.nar("Treat delta V as infinitesimal and integrate over all space.",
-                 [FadeIn(b), FadeIn(nb)])
-        self.nar("The second term looks like the dipole layer of chapter one, but spread through a volume.",
+                 [FadeIn(b)])
+        self.nar("The second term looks like the dipole layer we met earlier, but spread through a volume.",
                  FadeIn(c))
 
     def sc04_bound(self):
-        h = ttl("4.3  Polarization charge")
+        h = ttl("Polarization charge")
         a = Q(r"\mathbf{P}\cdot\nabla'\frac1R=\nabla'\!\cdot\!\left(\frac{\mathbf{P}}{R}\right)-\frac{\nabla'\!\cdot\mathbf{P}}{R},\qquad R=|\mathbf{x}-\mathbf{x}'|", 0, 2.35, 32, GREY_A)
         s = N("the total divergence becomes a surface integral at infinity, where P vanishes", 0, 1.5, GREY_B, 22, 12)
         b = Q(r"\Phi(\mathbf{x})=\frac{1}{4\pi\epsilon_0}\int d^3x'\,\frac{\rho(\mathbf{x}')-\nabla'\cdot\mathbf{P}(\mathbf{x}')}{|\mathbf{x}-\mathbf{x}'|}", 0, 0.35, 38, EC)
-        nb = N("(4.32)", 5.4, 0.35)
         d = Q(r"\nabla\cdot\mathbf{E}=\frac{1}{\epsilon_0}\left[\rho-\nabla\cdot\mathbf{P}\right]", -3.2, -1.8, 38, GLD, 6)
         bd = box(d)
-        nd = N("(4.33)", -3.2, -2.9)
-        # figure 4.2: molecules around a small volume, polarization growing to the right
-        c = P2(3.6, -2.1)
-        ring = Circle(radius=1.25, color=GREY_B, stroke_width=3).move_to(c)
-        mols = VGroup()
-        for t in np.linspace(0, TAU, 14, endpoint=False):
-            u = P2(np.cos(t), np.sin(t))
-            st = 0.08 + 0.3 * (1 + np.cos(t)) / 2
-            mols.add(molecule(c + 1.25 * u + RIGHT * st / 2, st, 0.12))
-        tag = N("P grows rightward: net negative charge inside", -2.6, -3.55, GREY_B, 21, 8)
+        self.look(70, -68, at=(3.7, -2.15), zoom=0.95)
+        ring, mols = bound_boxes()
+        key(ring)
+        key(mols)
+        tag = N("P grows rightward: net negative charge inside (illustrative)", -2.9, -3.55, GREY_B, 20, 8)
+        for m in (h, a, s, b, d, bd, tag):
+            self.fix(m)
         self.nar("Integrate by parts to move the derivative off the inverse distance and onto P.",
                  [FadeIn(h), FadeIn(a)])
         self.nar("The total divergence turns into a surface term, which vanishes for a finite piece of matter.",
                  FadeIn(s))
         self.nar("What remains is the ordinary Coulomb integral of an effective charge density, rho minus the divergence of P.",
-                 [FadeIn(b), FadeIn(nb)])
+                 [FadeIn(b)])
         self.nar("So the first Maxwell equation in matter carries that effective density.",
-                 [FadeIn(d), Create(bd), FadeIn(nd)])
+                 [FadeIn(d), Create(bd)])
         self.nar("Why should the divergence of P carry charge? Look at a small volume inside the medium.",
                  Create(ring),
                  FadeIn(mols))
@@ -177,25 +177,22 @@ class J07(PH):
                  still(),
                  still())
         self.nar("If P varies, more molecular charge may leave the volume than enters it. A net charge is left inside.",
-                 still(),
+                 self.go(3.0, 78, -100, 0.95),
                  FadeIn(tag))
 
     def sc05_D(self):
-        h = ttl("4.3  The displacement D and linear media")
+        h = ttl("The displacement D and linear media")
         a = Q(r"\mathbf{D}=\epsilon_0\mathbf{E}+\mathbf{P}", -3.4, 2.2, 42, GLD)
-        na = N("(4.34)", -0.9, 2.2)
         b = Q(r"\nabla\cdot\mathbf{D}=\rho", -3.4, 1.0, 42, GLD)
-        nb = N("(4.35)", -0.9, 1.0)
         need = N("still needed: a constitutive relation linking D and E", 3.5, 1.65, GREY_B, 23, 5.6)
         ass = N("assume: linear response (no ferroelectrics, moderate fields), and isotropic", -3.2, 0.1, GREY_B, 21, 7)
         c = Q(r"\mathbf{P}=\epsilon_0\chi_e\mathbf{E}", -3.6, -1.25, 40, EC)
-        nc = N("(4.36) susceptibility", -0.6, -1.25, GREY_B, 21, 3)
+        nc = N("susceptibility", -0.6, -1.25, GREY_B, 21, 3)
         d = Q(r"\mathbf{D}=\epsilon\mathbf{E}", -3.6, -2.35, 40, EC)
-        nd = N("(4.37)", -0.6, -2.35)
         e = Q(r"\epsilon=\epsilon_0(1+\chi_e)", -3.6, -3.35, 40, EC)
-        ne = N("(4.38) ε/ε₀: dielectric constant", 0.3, -3.35, GREY_B, 21, 4.4)
+        ne = N("ε/ε₀: dielectric constant", 0.3, -3.35, GREY_B, 21, 4.4)
         f = Q(r"\nabla\cdot\mathbf{E}=\rho/\epsilon", 3.8, 0.55, 40, PHI)
-        nf = N("(4.39) uniform medium: fields reduced by ε₀/ε", 3.8, -0.25, GREY_B, 21, 5.8)
+        nf = N("uniform medium: fields reduced by ε₀/ε", 3.8, -0.25, GREY_B, 21, 5.8)
         top = Line(P2(2.9, -1.2), P2(5.9, -1.2), color=WHITE, stroke_width=6)
         bot = Line(P2(2.9, -2.6), P2(5.9, -2.6), color=WHITE, stroke_width=6)
         slab = Rectangle(width=3.0, height=1.2, color=GREY_B, stroke_width=1).set_fill(GREY_D, 0.6).move_to(P2(4.4, -1.9))
@@ -203,9 +200,9 @@ class J07(PH):
         ind = VGroup(*[chg(P2(x, -1.45), -1, 0.09) for x in np.linspace(3.4, 5.4, 4)], *[chg(P2(x, -2.35), 1, 0.09) for x in np.linspace(3.4, 5.4, 4)])
         cap = N("capacitance × ε/ε₀ (fringing neglected)", 4.4, -3.3, GRNc, 20, 4.2)
         self.nar("It is convenient to absorb the polarization into a new field, the electric displacement D.",
-                 [FadeIn(h), FadeIn(a), FadeIn(na)])
+                 [FadeIn(h), FadeIn(a)])
         self.nar("Then the divergence of D equals the free charge density alone. Together with curl E equals zero, these are the macroscopic field equations.",
-                 [FadeIn(b), FadeIn(nb)],
+                 [FadeIn(b)],
                  still())
         self.nar("But they cannot be solved until we know how D depends on E.",
                  FadeIn(need))
@@ -215,7 +212,7 @@ class J07(PH):
         self.nar("Then P is proportional to E, with a constant called the electric susceptibility.",
                  [FadeIn(c), FadeIn(nc)])
         self.nar("So D is proportional to E as well. The constant epsilon is the permittivity, and its ratio to epsilon zero is the dielectric constant.",
-                 [FadeIn(d), FadeIn(nd)],
+                 [FadeIn(d)],
                  [FadeIn(e), FadeIn(ne)])
         self.nar("If the medium is also uniform, the old problems return, with every field from given charges weakened by epsilon zero over epsilon.",
                  [FadeIn(f), FadeIn(nf)])
@@ -224,7 +221,7 @@ class J07(PH):
                  FadeIn(cap))
 
     def sc06_bc(self):
-        h = ttl("4.3  Conditions at an interface")
+        h = ttl("Conditions at an interface")
         y0 = -0.3
         up = Rectangle(width=6.0, height=2.3, stroke_width=0).set_fill(EC, 0.10).move_to(P2(-3.4, y0 + 1.15))
         dn = Rectangle(width=6.0, height=2.3, stroke_width=0).set_fill(GLD, 0.16).move_to(P2(-3.4, y0 - 1.15))
@@ -237,8 +234,8 @@ class J07(PH):
         loop = VGroup(Rectangle(width=1.6, height=0.55, color=PHI, stroke_width=4).move_to(P2(-1.7, y0)), N("loop", -1.7, y0 - 0.65, PHI, 21, 2))
         a = Q(r"(\mathbf{D}_2-\mathbf{D}_1)\cdot\mathbf{n}_{21}=\sigma", 3.4, 1.2, 40, GRNc)
         b = Q(r"(\mathbf{E}_2-\mathbf{E}_1)\times\mathbf{n}_{21}=0", 3.4, -0.2, 40, PHI)
-        na = N("(4.40), derived with section I.5", 3.4, -1.3, GREY_B, 22, 6)
         t = N("σ is the free surface charge only, not the polarization charge", 3.4, -2.5, GLD, 23, 6)
+        om, bub = self.narrator("curious", "Is the bound charge in σ?", size=0.42)
         self.nar("When different media meet, or a medium does not fill all space, we need conditions linking the fields across the surface.",
                  [FadeIn(h), FadeIn(up), FadeIn(dn), Create(line)],
                  [FadeIn(l1), FadeIn(l2), Create(n), FadeIn(nl)])
@@ -248,14 +245,14 @@ class J07(PH):
                  FadeIn(a))
         self.nar("Apply Stokes theorem for E to a thin loop. The tangential component of E is continuous.",
                  FadeIn(loop),
-                 [FadeIn(b), FadeIn(na)])
+                 [FadeIn(b)])
         self.nar("Note carefully that sigma counts only free charge. The polarization charge is already inside D.",
-                 FadeIn(t),
-                 still())
+                 [FadeIn(om), FadeIn(bub)],
+                 [FadeOut(om, bub), FadeIn(t)])
 
     # ------------------------------------------------------------------ 4.4
     def sc07_images(self):
-        h = ttl("4.4  A charge near a dielectric interface")
+        h = ttl("A charge near a dielectric interface")
         xi = -3.4
         left = Rectangle(width=2.9, height=5.4, stroke_width=0).set_fill(GLD, 0.14).move_to(P2(xi - 1.45, -0.4))
         right = Rectangle(width=2.9, height=5.4, stroke_width=0).set_fill(EC, 0.08).move_to(P2(xi + 1.45, -0.4))
@@ -269,11 +266,9 @@ class J07(PH):
         a = Q(r"\epsilon_1\nabla\cdot\mathbf{E}=\rho\quad(z>0)", 3.0, 2.0, 34, EC)
         b = Q(r"\epsilon_2\nabla\cdot\mathbf{E}=0\quad(z<0)", 3.0, 1.1, 34, GLD)
         c = Q(r"\nabla\times\mathbf{E}=0\quad\text{everywhere}", 3.0, 0.2, 34)
-        na = N("(4.41)", 6.4, 1.1)
         d = Q(r"\lim_{z\to0^+}\{\epsilon_1E_z,\,E_x,\,E_y\}=\lim_{z\to0^-}\{\epsilon_2E_z,\,E_x,\,E_y\}", 3.2, -1.3, 32, PHI, 6.8)
-        nd = N("(4.42)", 6.4, -2.1)
         t = N("curl E = 0, so E = −∇Φ on both sides", 3.2, -3.0, GREY_B, 23, 6.5)
-        self.nar("The methods of the earlier chapters carry over to dielectrics. The first is the method of images.",
+        self.nar("The methods we already know carry over to dielectrics. The first is the method of images.",
                  FadeIn(h),
                  still())
         self.nar("Put a point charge q a distance d from a plane, inside a semi infinite dielectric epsilon one.",
@@ -281,17 +276,17 @@ class J07(PH):
         self.nar("On the other side of the plane lies a second semi infinite dielectric, epsilon two.",
                  [FadeIn(left), Create(line), FadeIn(e2)])
         self.nar("We need the field satisfying Gauss's law on each side, with the only free charge on the right.",
-                 [FadeIn(a), FadeIn(na)],
+                 [FadeIn(a)],
                  FadeIn(b))
         self.nar("The curl of the field vanishes everywhere.",
                  FadeIn(c))
         self.nar("At the plane, the normal component of D and the tangential components of E must be continuous.",
-                 [FadeIn(d), FadeIn(nd)])
+                 [FadeIn(d)])
         self.nar("Since the curl vanishes, we can work with a potential in both regions.",
                  FadeIn(t))
 
     def sc08_ansatz(self):
-        h = ttl("4.4  Where to put the images")
+        h = ttl("Where to put the images")
         xi = -3.6
         line = Line(P2(xi, -2.3), P2(xi, 2.2), color=WHITE, stroke_width=4)
         zax = Line(P2(-6.6, -0.9), P2(-0.6, -0.9), color=GREY_D, stroke_width=2)
@@ -306,17 +301,16 @@ class J07(PH):
         r1l = Q("R_1", -1.95, 0.55, 28, EC)
         r2l = Q("R_2", -4.55, 0.75, 28, GLD)
         a = Q(r"\Phi=\frac{1}{4\pi\epsilon_1}\left(\frac{q}{R_1}+\frac{q'}{R_2}\right),\quad z>0", 3.0, 2.0, 34, EC, 6.8)
-        na = N("(4.43)", 6.4, 1.15)
         b = Q(r"R_1=\sqrt{\rho^2+(d-z)^2},\qquad R_2=\sqrt{\rho^2+(d+z)^2}", 3.0, 0.3, 30, GREY_A, 6.8)
         c = Q(r"\Phi=\frac{1}{4\pi\epsilon_2}\,\frac{q''}{R_1},\quad z<0", 3.0, -1.2, 34, GLD)
-        nc = N("(4.44) q'' sits at A, seen from the left side", 3.0, -2.2, GREY_B, 22, 6.5)
+        nc = N("q'' sits at A, seen from the left side", 3.0, -2.2, GREY_B, 22, 6.5)
         t = N("cylindrical coordinates (ρ, φ, z); here ρ is a distance, not a charge density", 0, -3.3, GREY_B, 21, 12)
         self.nar("The natural guess, as for a conductor, is an image charge q prime at the mirror position, A prime.",
                  [FadeIn(h), Create(line), Create(zax), FadeIn(qa)],
                  FadeIn(qb))
         self.nar("Then on the right, the potential at a point P is that of q and q prime, both screened by epsilon one.",
                  [FadeIn(pt), Create(r1), Create(r2), FadeIn(r1l), FadeIn(r2l)],
-                 [FadeIn(a), FadeIn(na)])
+                 [FadeIn(a)])
         self.nar("In cylindrical coordinates the two distances differ only by the sign of d.",
                  [FadeIn(b), FadeIn(t)])
         self.nar("Unlike the conductor, the field also penetrates to the left, and we must give a potential there too.",
@@ -327,7 +321,7 @@ class J07(PH):
                  [FadeIn(c), FadeIn(nc)])
 
     def sc09_solve(self):
-        h = ttl("4.4  Fixing q′ and q″")
+        h = ttl("Fixing q′ and q″")
         a = Q(r"\frac{\partial}{\partial z}\frac{1}{R_1}\Big|_{z=0}=-\frac{\partial}{\partial z}\frac{1}{R_2}\Big|_{z=0}=\frac{d}{(\rho^2+d^2)^{3/2}}", -3.3, 2.2, 30, WHITE, 6.6)
         b = Q(r"\frac{\partial}{\partial\rho}\frac{1}{R_1}\Big|_{z=0}=\frac{\partial}{\partial\rho}\frac{1}{R_2}\Big|_{z=0}=\frac{-\rho}{(\rho^2+d^2)^{3/2}}", 3.5, 2.2, 30, WHITE, 6.6)
         t1 = N("normal D continuous", -3.3, 0.9, EC, 24, 5)
@@ -339,7 +333,6 @@ class J07(PH):
         g = Q(r"q''=\left(\frac{2\epsilon_2}{\epsilon_2+\epsilon_1}\right)q", 3.0, -2.6, 40, GLD)
         bf = box(f)
         bg = box(g)
-        n = N("(4.45)", 0, -3.55)
         self.nar("Now impose the conditions at z equals zero. Only two kinds of derivative are needed.",
                  FadeIn(h),
                  still())
@@ -356,11 +349,11 @@ class J07(PH):
         self.nar("The first image is minus the ratio of the difference to the sum of the permittivities, times q.",
                  [FadeIn(f), Create(bf)])
         self.nar("The second is twice epsilon two over the sum, times q. Both conditions are now met everywhere on the plane.",
-                 [FadeIn(g), Create(bg), FadeIn(n)],
+                 [FadeIn(g), Create(bg)],
                  still())
 
     def sc10_lines(self):
-        h = ttl("4.4  Lines of electric displacement")
+        h = ttl("Lines of electric displacement")
         pics = []
         for cx, ratio in ((-3.5, 4.0), (3.5, 0.25)):
             qp = -(ratio - 1) / (ratio + 1)
@@ -386,20 +379,25 @@ class J07(PH):
                  FadeIn(b2))
 
     def sc11_sigma(self):
-        h = ttl("4.4  The polarization charge on the plane")
+        h = ttl("The polarization charge on the plane")
         a = Q(r"-\nabla\cdot\mathbf{P}=-\epsilon_0\chi_e\nabla\cdot\mathbf{E}=0\quad\text{inside, away from }q", -0.4, 2.35, 32, GREY_A, 11)
         b = Q(r"\sigma_{\text{pol}}=-(\mathbf{P}_2-\mathbf{P}_1)\cdot\mathbf{n}_{21}", -3.4, 1.15, 34, EC)
-        nb = N("(4.46) n₂₁ from 1 to 2", -3.4, 0.35, GREY_B, 21, 5)
+        nb = N("n₂₁ from 1 to 2", -3.4, 0.35, GREY_B, 21, 5)
         c = Q(r"\mathbf{P}_i=(\epsilon_i-\epsilon_0)\mathbf{E}_i=-(\epsilon_i-\epsilon_0)\nabla\Phi(0^\pm)", 3.3, 1.15, 30, WHITE, 6.8)
         d = Q(r"E_{iz}=-\frac{q''\,d}{4\pi\epsilon_i(\rho^2+d^2)^{3/2}}", 3.3, 0.0, 30, GREY_A)
         e = Q(r"\sigma_{\text{pol}}=-\frac{q}{2\pi}\,\frac{\epsilon_0(\epsilon_2-\epsilon_1)}{\epsilon_1(\epsilon_2+\epsilon_1)}\,\frac{d}{(\rho^2+d^2)^{3/2}}", -3.0, -1.4, 34, GLD, 7.4)
         be = box(e)
-        ne = N("(4.47)", -3.0, -2.45)
-        ax = Axes(x_range=[-3, 3, 1], y_range=[-1.1, 0.2, 0.5], x_length=4.8, y_length=2.4, tips=False,
-                  axis_config={"color": GREY_B, "stroke_width": 2}).move_to(P2(4.0, -2.0))
-        g = ax.plot(lambda r: -1.0 / (r * r + 1) ** 1.5, x_range=[-3, 3], color=GLD, stroke_width=4)
-        gl = N("σ(ρ) for ε₂ > ε₁", 4.0, -3.6, GREY_B, 21, 4)
-        lim = N("ε₂ much larger than ε₁: conductor value, apart from a factor ε₀/ε₁", -3.0, -3.3, GRNc, 23, 7)
+        self.look(74, -70, at=(4.1, -1.9), zoom=0.9)
+        sg = lambda r: -1.25 / (r * r / 0.55 + 1) ** 1.5
+        plane = VGroup(*[path3([(-1.7, t, 0), (1.7, t, 0)], GREY_D, 2) for t in np.linspace(-1.7, 1.7, 5)],
+                       *[path3([(t, -1.7, 0), (t, 1.7, 0)], GREY_D, 2) for t in np.linspace(-1.7, 1.7, 5)])
+        g = key(surf(lambda r, p: (r * np.cos(p), r * np.sin(p), sg(r)), (0.001, 1.7), (0, TAU), GLD, 0.55, (14, 20)))
+        qc = key(VGroup(cloud3([(0, 0, 0.75)], REDc, 22, 1.0), line3((0, 0, 0.05), (0, 0, 0.65), GREY_B, 2)))
+        gl = N("surface density for ε₂ > ε₁: negative, drawn below the plane", 3.9, -3.55, GREY_B, 20, 6)
+        lim = N("ε₂ much larger than ε₁: conductor value, apart from a factor ε₀/ε₁", -3.4, -3.2, GRNc, 21, 6)
+        for m in (h, a, b, nb, c, d, e, be, gl, lim):
+            if m is not None:
+                self.fix(m)
         self.nar("Where is the polarization charge? Inside either dielectric, P is proportional to E, whose divergence is zero away from q.",
                  FadeIn(h),
                  FadeIn(a))
@@ -410,14 +408,14 @@ class J07(PH):
         self.nar("The normal field on each side follows from the potential we just found.",
                  FadeIn(d))
         self.nar("Subtracting the two sides gives this surface density.",
-                 [FadeIn(e), Create(be), FadeIn(ne)])
+                 [FadeIn(e), Create(be)])
         self.nar("It is strongest directly opposite the charge, and fades as one over the distance cubed.",
-                 [Create(ax), Create(g), FadeIn(gl)])
+                 [FadeIn(plane), FadeIn(qc), FadeIn(g), FadeIn(gl)] + self.go(4.0, 78, -35, 0.9))
         self.nar("When epsilon two is very large, the second medium acts like a conductor, with almost no field inside it.",
                  FadeIn(lim))
 
     def sc12_sphere_setup(self):
-        h = ttl("4.4  A dielectric sphere in a uniform field")
+        h = ttl("A dielectric sphere in a uniform field")
         c = P2(-3.8, -0.2)
         a = 1.1
         sph = Circle(radius=a, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.6).move_to(c)
@@ -428,11 +426,9 @@ class J07(PH):
         el = Q(r"\epsilon", c[0] + 0.3, c[1] - 0.45, 32)
         i = Q(r"\Phi_{\text{in}}=\sum_{l=0}^{\infty}A_l\,r^lP_l(\cos\theta)", 2.8, 2.0, 34, GLD)
         o = Q(r"\Phi_{\text{out}}=\sum_{l=0}^{\infty}\left[B_l\,r^l+C_l\,r^{-(l+1)}\right]P_l(\cos\theta)", 2.8, 0.7, 34, EC, 7.4)
-        ni = N("(4.48), (4.49)", 2.8, -0.2)
         f = Q(r"\Phi\to-E_0z=-E_0r\cos\theta\ \Rightarrow\ B_1=-E_0,\ \text{other }B_l=0", 2.8, -1.1, 30, PHI, 7.6)
         t = Q(r"\text{tangential }E:\ \ -\frac1a\frac{\partial\Phi_{\text{in}}}{\partial\theta}\Big|_a=-\frac1a\frac{\partial\Phi_{\text{out}}}{\partial\theta}\Big|_a", 2.8, -2.3, 30, WHITE, 7.4)
         d = Q(r"\text{normal }D:\ \ -\epsilon\,\frac{\partial\Phi_{\text{in}}}{\partial r}\Big|_a=-\epsilon_0\,\frac{\partial\Phi_{\text{out}}}{\partial r}\Big|_a", 2.8, -3.35, 30, WHITE, 7.4)
-        n = N("(4.50)", -1.9, -2.8)
         self.nar("The second example is a dielectric sphere of radius a, placed in a field that was uniform before it arrived.",
                  [FadeIn(h), FadeIn(fld), FadeIn(e0)],
                  [FadeIn(sph), Create(rr), FadeIn(al), FadeIn(el)])
@@ -442,30 +438,28 @@ class J07(PH):
                  still(),
                  FadeIn(i))
         self.nar("Outside, both kinds of power appear.",
-                 [FadeIn(o), FadeIn(ni)])
+                 [FadeIn(o)])
         self.nar("Far away the field must return to the uniform one. That leaves only one growing term, with B one equal to minus E zero.",
                  still(),
                  FadeIn(f))
         self.nar("At the surface, the tangential component of E is continuous.",
-                 [FadeIn(t), FadeIn(n)])
+                 [FadeIn(t)])
         self.nar("And with no free surface charge, so is the normal component of D.",
                  FadeIn(d))
 
     def sc13_sphere_solve(self):
-        h = ttl("4.4  Solving for the coefficients")
+        h = ttl("Solving for the coefficients")
         t1 = N("from tangential E", -3.4, 2.5, PHI, 23, 4)
         t2 = N("from normal D", 3.4, 2.5, EC, 23, 4)
         a = Q(r"A_1=-E_0+\frac{C_1}{a^3}", -3.4, 1.65, 34, PHI)
         b = Q(r"A_l=\frac{C_l}{a^{2l+1}}\quad(l\neq1)", -3.4, 0.55, 34, PHI)
         c = Q(r"\frac{\epsilon}{\epsilon_0}A_1=-E_0-2\,\frac{C_1}{a^3}", 3.4, 1.65, 34, EC)
         d = Q(r"\frac{\epsilon}{\epsilon_0}\,l\,A_l=-(l+1)\,\frac{C_l}{a^{2l+1}}\quad(l\neq1)", 3.4, 0.55, 32, EC)
-        n = N("(4.51), (4.52)", 0, -0.25)
         z = N("the two equations for l ≠ 1 agree only if A_l = C_l = 0", 0, -0.95, GREY_B, 23, 11)
         e = Q(r"A_1=-\left(\frac{3}{2+\epsilon/\epsilon_0}\right)E_0", -3.2, -2.1, 38, GLD)
         f = Q(r"C_1=\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)a^3E_0", 3.2, -2.1, 38, GLD)
         be = box(e)
         bf = box(f)
-        m = N("(4.53)", 0, -3.3)
         self.nar("Each Legendre function must balance separately, because they are orthogonal.",
                  FadeIn(h),
                  still())
@@ -474,77 +468,73 @@ class J07(PH):
                  FadeIn(b))
         self.nar("The normal condition involves the radial derivative, and gives a second set.",
                  [FadeIn(t2), FadeIn(c)],
-                 [FadeIn(d), FadeIn(n)])
+                 [FadeIn(d)])
         self.nar("For every l other than one, the two relations are incompatible unless the coefficients vanish.",
                  FadeIn(z))
         self.nar("For l equals one, subtract the two equations to remove A one, or C one, and solve.",
                  [FadeIn(e), Create(be)],
-                 [FadeIn(f), Create(bf), FadeIn(m)])
+                 [FadeIn(f), Create(bf)])
 
     def sc14_sphere_result(self):
-        h = ttl("4.4  The field of the polarized sphere")
-        c = P2(-3.5, -0.2)
+        self.look(0, -90, at=(-3.6, -0.2), zoom=0.92)
+        h = self.fix(ttl("The field of the polarized sphere"))
         a = 1.3
-        sph = Circle(radius=a, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.5).move_to(c)
-        lines = sphere_lines(4.0, c, a, -6.8, -0.2, np.linspace(-2.6, 2.6, 13))
-        lab = N("lines of D, ε/ε₀ = 4 (illustrative)", -3.5, -3.4, GREY_B, 21, 6)
+        sph = key(Circle(radius=a, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.5))
+        lines = sphere_lines(4.0, ORIGIN, a, -3.0, 3.0, np.linspace(-2.6, 2.6, 13))
+        lab = self.fix(N("lines of D, ε/ε₀ = 4 (illustrative)", -3.6, -3.4, GREY_B, 21, 6))
+        top = key(height(sphere_phi, (-2.7, 2.7), (-2.2, 2.2), (30, 24), BLUEc, 0.5, 0.65))
+        colour_faces(top, lambda c: GLD if np.hypot(c[0], c[1]) < a else BLUEc, 0.55)
+        edge = key(path3([(a * np.cos(t), a * np.sin(t), 0.65 * sphere_phi(a * np.cos(t), a * np.sin(t))) for t in np.linspace(0, TAU, 49)], WHITE, 4))
+        lab2 = self.fix(N("height: Φ in a plane through the axis; gold: inside the sphere", -3.6, -3.4, GREY_B, 20, 6.4))
         i = Q(r"\Phi_{\text{in}}=-\left(\frac{3}{\epsilon/\epsilon_0+2}\right)E_0\,r\cos\theta", 3.3, 2.1, 32, GLD)
         o = Q(r"\Phi_{\text{out}}=-E_0r\cos\theta+\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)E_0\frac{a^3}{r^2}\cos\theta", 3.3, 0.8, 30, EC, 6.8)
-        n4 = N("(4.54)", 6.4, 0.0)
         e = Q(r"E_{\text{in}}=\frac{3}{\epsilon/\epsilon_0+2}\,E_0\;<E_0\quad(\epsilon>\epsilon_0)", 3.3, -0.9, 34, WHITE, 6.8)
-        n5 = N("(4.55)", 6.4, -1.6)
         p = Q(r"p=4\pi\epsilon_0\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)a^3E_0", 3.3, -2.6, 36, PHI)
         bp = box(p)
-        n6 = N("(4.56)", 6.4, -2.6)
+        for m in (i, o, e, p, bp):
+            self.fix(m)
         self.nar("Putting the coefficients back gives the potential in both regions.",
-                 [FadeIn(h), FadeIn(sph), FadeIn(i)],
-                 [FadeIn(o), FadeIn(n4)])
+                 [FadeIn(h), FadeIn(i)],
+                 [FadeIn(o)])
         self.nar("Here is the resulting picture, computed from those formulas. The lines crowd into the sphere.",
-                 [cont(Create(lines), 4.0), FadeIn(lab)],
+                 [FadeIn(sph), cont(Create(lines), 4.0), FadeIn(lab)],
                  still())
         self.nar("Inside, the potential is linear in r cosine theta, so the field is uniform and parallel to the applied one.",
-                 still())
+                 [FadeOut(lines, sph, lab), FadeIn(top), FadeIn(edge), FadeIn(lab2)] + self.go(4.0, 62, -75, 0.85))
         self.nar("Its strength is reduced when epsilon exceeds epsilon zero.",
-                 [FadeIn(e), FadeIn(n5)])
+                 [FadeIn(e)])
         self.nar("Outside, we have the applied field plus the field of a dipole at the centre, with this moment.",
-                 [FadeIn(p), Create(bp), FadeIn(n6)])
+                 [FadeIn(p), Create(bp)] + self.go(4.0, 64, -105, 0.85))
 
     def sc15_sphere_P(self):
-        h = ttl("4.4  Polarization and surface charge of the sphere")
-        def ball(cx, charges):
-            c = P2(cx, 0.9)
-            g = VGroup(Circle(radius=1.15, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.4).move_to(c))
-            if not charges:
-                g.add(*[vec(c + P2(-0.75, y), c + P2(0.75, y), WHITE, 4, 0.14) for y in (-0.55, 0.0, 0.55)])
-            else:
-                for t in np.linspace(-1.2, 1.2, 7):
-                    s = 0.1 * np.cos(t) + 0.03
-                    g.add(chg(c + 1.3 * P2(np.cos(t), np.sin(t)), 1, s), chg(c + 1.3 * P2(-np.cos(t), np.sin(t)), -1, s))
-                g.add(*[vec(c + P2(0.75, y), c + P2(-0.75, y), EC, 4, 0.14) for y in (-0.55, 0.0, 0.55)])
-            return g
-        b1 = ball(-3.6, False)
-        b2 = ball(3.6, True)
+        self.look(76, -78, at=(3.6, 0.85))
+        h = ttl("Polarization and surface charge of the sphere")
+        c = P2(-3.6, 0.9)
+        b1 = VGroup(Circle(radius=1.15, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.4).move_to(c),
+                    *[vec(c + P2(-0.75, y), c + P2(0.75, y), WHITE, 4, 0.14) for y in (-0.55, 0.0, 0.55)])
+        b2 = key(charge_sphere())
+        inner = VGroup(*[arrow3((0.7, 0, z), (-0.7, 0, z), BLUEc, 5, 0.18) for z in (-0.5, 0.0, 0.5)])
         t1 = N("polarization P", -3.6, -0.8, WHITE, 23, 4)
         t2 = N("its charge and the opposing field", 3.6, -0.8, EC, 22, 6.6)
         a = Q(r"\mathbf{P}=(\epsilon-\epsilon_0)\mathbf{E}=3\epsilon_0\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)\mathbf{E}_0", -3.4, -1.75, 32, GLD, 6.6)
-        na = N("(4.57)", -3.4, -2.65)
         s = Q(r"\sigma_{\text{pol}}=\frac{\mathbf{P}\cdot\mathbf{r}}{r}=3\epsilon_0\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)E_0\cos\theta", 3.4, -1.75, 32, EC, 6.6)
-        ns = N("(4.58)", 3.4, -2.65)
-        v = N("P times the volume 4πa³/3 equals the dipole moment (4.56)", 0, -3.45, GRNc, 23, 12)
+        v = N("P times the volume 4πa³/3 equals the dipole moment", 0, -3.45, GRNc, 23, 12)
+        for m in (h, b1, t1, t2, a, s, v):
+            self.fix(m)
         self.nar("The dipole moment is the volume integral of the polarization. Inside the sphere P is constant.",
                  [FadeIn(h), FadeIn(b1), FadeIn(t1)],
-                 [FadeIn(a), FadeIn(na)])
+                 [FadeIn(a)])
         self.nar("Multiply it by the volume of the sphere and you recover exactly the moment we found.",
                  FadeIn(v))
         self.nar("The surface density of polarization charge is the normal component of P. It varies as cosine theta.",
-                 [FadeIn(b2), FadeIn(t2)],
-                 [FadeIn(s), FadeIn(ns)])
+                 [FadeIn(b2), FadeIn(t2)] + self.go(3.0, 70, -60),
+                 [FadeIn(s)])
         self.nar("That charge makes a field inside, pointing against the applied field. This is why the internal field is reduced.",
-                 still(),
-                 still())
+                 FadeIn(inner),
+                 self.go(4.0, 78, -112))
 
     def sc16_cavity(self):
-        h = ttl("4.4  A spherical cavity in a dielectric")
+        h = ttl("A spherical cavity in a dielectric")
         c = P2(-3.5, -0.2)
         a = 1.3
         med = Rectangle(width=6.6, height=5.4, stroke_width=0).set_fill(GLD, 0.14).move_to(c)
@@ -553,9 +543,8 @@ class J07(PH):
         lab = N("lines of D, ε/ε₀ = 4 outside; sparser inside, since D = ε₀E there", -3.5, -3.4, GREY_B, 21, 6)
         r = Q(r"\frac{\epsilon}{\epsilon_0}\ \longrightarrow\ \frac{\epsilon_0}{\epsilon}", 3.4, 2.0, 42, PHI)
         e = Q(r"E_{\text{in}}=\frac{3\epsilon}{2\epsilon+\epsilon_0}\,E_0\;>E_0\quad(\epsilon>\epsilon_0)", 3.4, 0.4, 36, GLD, 6.6)
-        ne = N("(4.59)", 3.4, -0.55)
         p = Q(r"p=4\pi\epsilon_0\left(\frac{\epsilon/\epsilon_0-1}{2\epsilon/\epsilon_0+1}\right)a^3E_0", 3.4, -1.8, 36, EC)
-        np_ = N("(4.60) p in Φ = p cos θ / 4πε₀r², against the applied field", 3.4, -2.8, GREY_B, 22, 6.5)
+        np_ = N("p in Φ = p cos θ / 4πε₀r², against the applied field", 3.4, -2.8, GREY_B, 22, 6.5)
         self.nar("The opposite problem is a spherical cavity cut in a dielectric, with a uniform field applied far away.",
                  [FadeIn(h), FadeIn(med), FadeIn(hole)])
         self.nar("The boundary conditions have the same form. Only the ratio of permittivities is inverted.",
@@ -564,13 +553,13 @@ class J07(PH):
         self.nar("So we simply replace epsilon over epsilon zero by its reciprocal in the sphere results.",
                  [cont(Create(lines), 4.0), FadeIn(lab)])
         self.nar("The field in the cavity is again uniform, but now it is stronger than the applied field.",
-                 [FadeIn(e), FadeIn(ne)])
+                 [FadeIn(e)])
         self.nar("Outside it is the applied field plus a dipole field, with the dipole pointing the opposite way.",
                  [FadeIn(p), FadeIn(np_)])
 
     # ------------------------------------------------------------------ 4.5
     def sc17_local(self):
-        h = ttl("4.5  The field that acts on a molecule")
+        h = ttl("The field that acts on a molecule")
         rng = np.random.RandomState(7)
         c = P2(-3.6, -0.3)
         dots = VGroup()
@@ -584,101 +573,94 @@ class J07(PH):
         a = Q(r"\mathbf{P}=\epsilon_0\chi_e\mathbf{E}\quad(\text{macroscopic }\mathbf{E})", 3.2, 2.2, 34, EC, 6.6)
         b = Q(r"\text{field at a molecule}=\mathbf{E}+\mathbf{E}_i", 3.2, 1.0, 34, GLD)
         c_ = Q(r"\mathbf{E}_i=\mathbf{E}_{\text{near}}-\mathbf{E}_P", 3.2, -0.3, 40, WHITE)
-        nc = N("(4.61)", 3.2, -1.2)
         t1 = N("E_near: the true contribution of the close neighbours", 3.2, -2.05, GRNc, 22, 6.5)
         t2 = N("E_P: the same neighbours, treated as a smooth continuum", 3.2, -3.05, PHI, 22, 6.5)
+        om, bub = self.narrator("curious", "Why not the average field?", size=0.45)
         self.nar("Next we connect the measured susceptibility to properties of single molecules, using classical models.",
                  [FadeIn(h), FadeIn(dots)],
                  still())
         self.nar("The susceptibility is defined using the macroscopic field. But a molecule does not feel that average field.",
                  FadeIn(a),
-                 FadeIn(me))
+                 [FadeIn(me), FadeIn(om), FadeIn(bub)])
         self.nar("In a thin gas the difference is small. In a dense medium, the polarized neighbours add an internal field E i.",
                  still(),
                  FadeIn(b))
         self.nar("To find it, draw a sphere around our molecule, small for us but containing very many molecules.",
-                 Create(sph))
+                 [Create(sph), FadeOut(om, bub)])
         self.nar("We remove the smoothed, continuum contribution of those neighbours, and put back their true contribution.",
-                 [FadeIn(c_), FadeIn(nc)],
+                 [FadeIn(c_)],
                  still())
         self.nar("The first piece is the real field of the near molecules. The second is what the continuum description had assigned to them.",
                  FadeIn(t1),
                  FadeIn(t2))
 
     def sc18_EP(self):
-        h = ttl("4.5  The continuum part")
+        h = ttl("The continuum part")
         a = Q(r"\mathbf{p}=\frac{4\pi R^3}{3}\,\mathbf{P}", 0, 2.1, 42, GLD)
         t = N("sphere of radius R, small enough that P is constant inside", 0, 1.1, GREY_B, 23, 11)
         b = Q(r"\mathbf{E}_P=\frac{3}{4\pi R^3}\int_{r<R}\mathbf{E}\,d^3x=-\frac{\mathbf{P}}{3\epsilon_0}", 0, -0.1, 42, EC)
         bb = box(b)
-        nb = N("(4.62), using (4.18)", 0, -1.2)
         c = Q(r"\mathbf{E}_i=\frac{1}{3\epsilon_0}\mathbf{P}+\mathbf{E}_{\text{near}}", 0, -2.4, 42, WHITE)
-        nc = N("(4.63)", 0, -3.45)
         self.nar("The continuum part is easy, thanks to an earlier result for the field integrated over a sphere.",
                  FadeIn(h),
                  still())
         self.nar("The sphere carries a total dipole moment equal to its volume times P.",
                  [FadeIn(a), FadeIn(t)])
         self.nar("The average field inside a sphere is its volume integral divided by the volume, and that integral is minus p over three epsilon zero.",
-                 [FadeIn(b), FadeIn(nb)])
+                 [FadeIn(b)])
         self.nar("So the average is minus P over three epsilon zero.",
                  Create(bb))
         self.nar("Therefore the internal field is plus P over three epsilon zero, plus whatever the near molecules really produce.",
-                 [FadeIn(c), FadeIn(nc)])
+                 [FadeIn(c)])
 
     def sc19_lorentz(self):
-        h = ttl("4.5  Lorentz: a simple cubic lattice")
-        def pr(i, j, k):
-            return P2(-4.6 + 1.25 * i + 0.55 * k, -0.7 + 1.25 * j + 0.4 * k)
-        edges = VGroup()
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                edges.add(Line(pr(i, j, -1), pr(i, j, 1), color=GREY_D, stroke_width=2))
-        for k in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                edges.add(Line(pr(-1, j, k), pr(1, j, k), color=GREY_D, stroke_width=2))
-            for i in (-1, 0, 1):
-                edges.add(Line(pr(i, -1, k), pr(i, 1, k), color=GREY_D, stroke_width=2))
-        dips = VGroup(*[vec(pr(i, j, k) + P2(-0.1, -0.2), pr(i, j, k) + P2(0.1, 0.2), WHITE, 3, 0.1) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)])
-        org = Dot(pr(0, 0, 0), radius=0.12, color=GLD)
-        al = N("spacing a", -4.6, -3.0, GREY_B, 22, 3)
+        self.look(74, -68, at=(-4.1, -0.25), zoom=0.9)
+        h = self.fix(ttl("Lorentz: a simple cubic lattice"))
+        edges, dips = lattice()
+        key(dips)
+        org = key(cloud3([(0, 0, 0)], GLD, 24, 1.0))
+        al = self.fix(N("spacing a", -4.1, -3.0, GREY_B, 22, 3))
+        L = 1.25
+        pair = VGroup(line3((0, 0, 0), (L, 0, L), GLD, 7), line3((0, 0, 0), (-L, 0, L), PHI, 7))
+        pl = self.fix(N("partners i and −i cancel in pairs", -4.1, -3.55, GLD, 20, 8))
+        axes3 = VGroup(*[line3(tuple(-L * V(*u)), tuple(L * V(*u)), col, 8) for u, col in (((1, 0, 0), REDc), ((0, 1, 0), GRNc), ((0, 0, 1), BLUEc))])
+        al3 = self.fix(N("three equivalent axes", -4.1, -3.55, GREY_A, 20, 8))
         a = Q(r"\mathbf{E}=\sum_{ijk}\frac{3(\mathbf{p}\cdot\mathbf{x}_{ijk})\mathbf{x}_{ijk}-x_{ijk}^2\,\mathbf{p}}{4\pi\epsilon_0\,x_{ijk}^5}", 3.0, 2.0, 32, EC)
-        na = N("(4.64), with x = (ia, ja, ka)", 3.0, 0.95, GREY_B, 21, 6.8)
+        na = N("with x = (ia, ja, ka)", 3.0, 0.95, GREY_B, 21, 6.8)
         b = Q(r"E_1=\sum_{ijk}\frac{3(i^2p_1+ij\,p_2+ik\,p_3)-(i^2+j^2+k^2)p_1}{4\pi\epsilon_0a^3\,(i^2+j^2+k^2)^{5/2}}", 3.0, -0.2, 30, WHITE, 7.4)
-        nb = N("(4.65)", 6.4, -1.05)
         c = Q(r"\sum\frac{i^2}{(i^2+j^2+k^2)^{5/2}}=\sum\frac{j^2}{(\ldots)^{5/2}}=\sum\frac{k^2}{(\ldots)^{5/2}}", 3.0, -1.85, 28, GREY_A, 7.4)
         d = Q(r"E_1=\sum_{ijk}\frac{[3i^2-(i^2+j^2+k^2)]\,p_1}{4\pi\epsilon_0a^3\,(i^2+j^2+k^2)^{5/2}}=0", 3.0, -3.15, 32, GLD, 7.4)
-        nd = N("(4.66)", -1.6, -3.3)
+        for m in (a, na, b, c, d):
+            if m is not None:
+                self.fix(m)
         self.nar("The near field is harder. Lorentz showed that it vanishes at any site of a simple cubic lattice.",
-                 [FadeIn(h), Create(edges)],
+                 [FadeIn(h), FadeIn(edges)],
                  FadeIn(org))
         self.nar("Give every molecule in the sphere the same dipole moment p, all pointing the same way.",
                  [FadeIn(dips), FadeIn(al)])
         self.nar("The field at the origin is the sum of the dipole fields of all the others.",
                  [FadeIn(a), FadeIn(na)])
         self.nar("Write out its x component in terms of the integers i, j and k that label the sites.",
-                 [FadeIn(b), FadeIn(nb)])
+                 [FadeIn(b)])
         self.nar("The indices run equally over positive and negative values, so the cross terms i j and i k cancel in pairs.",
-                 still())
+                 [FadeIn(pair), FadeIn(pl)] + self.go(4.0, 78, -92, 0.9))
         self.nar("The cube treats its three axes alike, so the sums with i squared, j squared and k squared are equal.",
-                 FadeIn(c))
+                 [FadeIn(c), FadeOut(pair, pl), FadeIn(axes3), FadeIn(al3)] + self.go(4.0, 62, -55, 0.9))
         self.nar("Then three i squared sums to the same as i squared plus j squared plus k squared, and the x component vanishes.",
-                 [FadeIn(d), FadeIn(nd)])
+                 [FadeIn(d)])
         self.nar("The other two components vanish in the same way.",
-                 still())
+                 self.go(3.0, 72, -75, 0.9))
 
     def sc20_cm(self):
-        h = ttl("4.5  The Clausius-Mossotti relation")
+        h = ttl("The Clausius-Mossotti relation")
         a = N("E_near = 0 also for random (amorphous) media; other lattices need a traceless tensor", 0, 2.55, GREY_B, 22, 12.5)
         b = Q(r"\mathbf{P}=N\langle\mathbf{p}_{\text{mol}}\rangle,\qquad\langle\mathbf{p}_{\text{mol}}\rangle=\epsilon_0\gamma_{\text{mol}}(\mathbf{E}+\mathbf{E}_i)", 0, 1.55, 34, WHITE, 11)
-        nb = N("(4.67) γ: molecular polarizability", 0, 0.75, GREY_B, 22, 8)
+        nb = N("γ: molecular polarizability", 0, 0.75, GREY_B, 22, 8)
         c = Q(r"\mathbf{P}=N\gamma_{\text{mol}}\left(\epsilon_0\mathbf{E}+\tfrac13\mathbf{P}\right)", -3.2, -0.3, 36, GLD)
-        nc = N("(4.68)", -3.2, -1.15)
         d = Q(r"\chi_e=\frac{N\gamma_{\text{mol}}}{1-\frac13N\gamma_{\text{mol}}}", -3.2, -2.3, 40, EC)
-        nd = N("(4.69)", -3.2, -3.4)
         e = Q(r"\gamma_{\text{mol}}=\frac{3}{N}\left(\frac{\epsilon/\epsilon_0-1}{\epsilon/\epsilon_0+2}\right)", 3.2, -0.25, 40, PHI)
         be = box(e)
-        ne = N("(4.70) Mossotti 1850, Clausius 1879", 3.2, -1.35, GREY_B, 21, 6)
+        ne = N("Mossotti 1850, Clausius 1879", 3.2, -1.35, GREY_B, 21, 6)
         f = N("(ε/ε₀ − 1)/(ε/ε₀ + 2) proportional to the density: best for gases, rough for liquids and solids", 3.2, -2.3, GRNc, 22, 6.2)
         g = N("optics: with n² for ε/ε₀ it is the Lorenz-Lorentz equation", 3.2, -3.4, GREY_B, 21, 6.4)
         self.nar("The same symmetry argument suggests zero near field for a completely random arrangement. We adopt that as a working assumption.",
@@ -687,10 +669,10 @@ class J07(PH):
         self.nar("Now define the molecular polarizability, the average dipole moment divided by epsilon zero times the field at the molecule.",
                  [FadeIn(b), FadeIn(nb)])
         self.nar("Insert the internal field P over three epsilon zero. The polarization appears on both sides.",
-                 [FadeIn(c), FadeIn(nc)],
+                 [FadeIn(c)],
                  still())
         self.nar("Solve for P and compare with epsilon zero chi E. This gives the susceptibility in terms of the microscopic polarizability.",
-                 [FadeIn(d), FadeIn(nd)],
+                 [FadeIn(d)],
                  still())
         self.nar("Invert it, using epsilon over epsilon zero equals one plus chi.",
                  [FadeIn(e), Create(be)])
@@ -702,7 +684,7 @@ class J07(PH):
 
     # ------------------------------------------------------------------ 4.6
     def sc21_spring(self):
-        h = ttl("4.6  Induced dipoles: a charge on a spring")
+        h = ttl("Induced dipoles: a charge on a spring")
         t = N("two sources of polarization: induced distortion, and alignment of permanent dipoles", 0, 2.55, GREY_B, 22, 12.5)
         nuc = Dot(P2(-5.0, 0.3), radius=0.16, color=BLUEc)
         x = ValueTracker(0.0)
@@ -717,37 +699,35 @@ class J07(PH):
         ef = vec(P2(-5.0, 1.4), P2(-3.2, 1.4), EC, 4)
         el = Q(r"\mathbf{E}", -2.8, 1.4, 32, EC)
         a = Q(r"\mathbf{F}=-m\omega_0^2\,\mathbf{x}", 2.8, 1.4, 38)
-        na = N("(4.71)", 5.8, 1.4)
         b = Q(r"m\omega_0^2\,\mathbf{x}=e\,\mathbf{E}", 2.8, 0.3, 38)
         c = Q(r"\mathbf{p}_{\text{mol}}=e\,\mathbf{x}=\frac{e^2}{m\omega_0^2}\,\mathbf{E}", 2.8, -1.0, 40, GLD)
-        nc = N("(4.72)", 6.4, -1.0)
         d = Q(r"\gamma=\frac{e^2}{m\omega_0^2\epsilon_0}", -3.6, -1.8, 40, EC)
         e = Q(r"\gamma_{\text{mol}}=\frac{1}{\epsilon_0}\sum_j\frac{e_j^2}{m_j\omega_j^2}", 2.8, -2.7, 40, PHI)
         be = box(e)
-        ne = N("(4.73) several bound charges", -3.6, -2.85, GREY_B, 21, 5.5)
+        ne = N("several bound charges", -3.6, -2.85, GREY_B, 21, 5.5)
         self.nar("The polarization of a material arises in two ways. A field can distort molecules, or it can line up dipoles that already exist.",
                  FadeIn(h),
                  FadeIn(t))
         self.nar("For induced moments, model each electron or ion as a charge held by a linear restoring force.",
                  [FadeIn(nuc), FadeIn(sp)],
-                 [FadeIn(a), FadeIn(na)])
+                 [FadeIn(a)])
         self.nar("A field displaces it until the spring balances the electric force.",
                  [Create(ef), FadeIn(el), cont(x.animate.set_value(0.8), 2.0)],
                  FadeIn(b))
         self.nar("The induced dipole moment is charge times displacement, and it is proportional to the field.",
-                 [FadeIn(c), FadeIn(nc)])
+                 [FadeIn(c)])
         self.nar("So the polarizability is e squared over m omega zero squared epsilon zero.",
                  FadeIn(d))
         self.nar("With several bound charges, of different masses and frequencies, the contributions simply add.",
                  [FadeIn(e), Create(be), FadeIn(ne)])
 
     def sc22_estimates(self):
-        h = ttl("4.6  How big is it?")
-        a = Q(r"\gamma\ \text{is a volume:}\quad\gamma_{\text{el}}\lesssim10^{-29}\ \text{m}^3\ (\text{molecular size})", -0.2, 2.3, 32, WHITE, 12)
+        h = ttl("How big is it?")
+        a = Q(r"\gamma\ \text{is a volume:}\quad\gamma_{\text{el}}\sim10^{-29}\ \text{to}\ 10^{-28}\ \text{m}^3\ (\text{molecular size})", -0.2, 2.3, 32, WHITE, 12)
         b = Q(r"\lambda\approx3000\ \text{\AA}\ \Rightarrow\ \omega\approx6\times10^{15}\ \text{s}^{-1}", -0.2, 1.3, 32, GREY_A)
         c = Q(r"\gamma_{\text{el}}\sim\frac{e^2}{m\omega^2\epsilon_0}\approx8.8\times10^{-29}\ \text{m}^3", -0.2, 0.2, 34, GLD)
         nc = N("only an order of magnitude estimate", 4.8, 0.2, GREY_B, 20, 3.8)
-        d = Q(r"\text{gas at NTP: }N=2.7\times10^{25}\ \text{m}^{-3}\ \Rightarrow\ \chi_e\lesssim10^{-3}", -0.2, -0.95, 32, EC)
+        d = Q(r"\text{gas at NTP: }N=2.7\times10^{25}\ \text{m}^{-3}\ \Rightarrow\ \chi_e\sim10^{-3}", -0.2, -0.95, 32, EC)
         base = -3.2
         rows = [("air", "1.00054", 0.00054), ("ammonia", "1.0072", 0.0072), ("methyl alcohol", "1.0057", 0.0057), ("helium", "1.000068", 0.000068)]
         bars = VGroup()
@@ -766,84 +746,85 @@ class J07(PH):
                  FadeIn(b))
         self.nar("Putting in the electron charge and mass gives about nine times ten to the minus twenty nine cubic metres.",
                  [FadeIn(c), FadeIn(nc)])
-        self.nar("For a gas at normal temperature and pressure, the susceptibility should then be about a thousandth or less.",
+        self.nar("For a gas at normal temperature and pressure, the susceptibility should then be a few thousandths at most.",
                  FadeIn(d))
         self.nar("Experiment agrees. Air, ammonia, methyl alcohol vapour and helium differ from one by only a few parts in a thousand, or less.",
                  FadeIn(bars),
                  FadeIn(t))
-        self.nar("In solids and liquids the molecules are thousands of times denser, and susceptibilities of order unity are indeed observed.",
+        self.nar("In solids and liquids the molecules are hundreds to thousands of times denser, and susceptibilities of order unity are indeed observed.",
                  FadeIn(s))
 
     def sc23_thermal(self):
-        h = ttl("4.6  Does heat change the induced moment?")
+        h = ttl("Does heat change the induced moment?")
         a = Q(r"f(H)=e^{-H/kT}", -4.0, 2.2, 36, GLD)
-        na = N("(4.74) Boltzmann factor", -4.0, 1.4, GREY_B, 21, 4)
+        na = N("Boltzmann factor", -4.0, 1.4, GREY_B, 21, 4)
         b = Q(r"H=\frac{\mathbf{p}^2}{2m}+\frac m2\,\omega_0^2\mathbf{x}^2-eEz", 2.3, 2.2, 36)
-        nb = N("(4.75) p is momentum here", 2.3, 1.3, GREY_B, 21, 6)
+        nb = N("p is momentum here", 2.3, 1.3, GREY_B, 21, 6)
         c = Q(r"\langle p_{\text{mol}}\rangle=\frac{\int d^3p\int d^3x\,(ez)\,f(H)}{\int d^3p\int d^3x\,f(H)}", -3.5, 0.05, 32, EC, 6.4)
-        nc = N("(4.76)", -3.5, -0.95)
         d = Q(r"\mathbf{x}'=\mathbf{x}-\frac{eE\,\hat{\mathbf z}}{m\omega_0^2},\quad H=\frac{\mathbf{p}^2}{2m}+\frac{m\omega_0^2}{2}\mathbf{x}'^2-\frac{e^2E^2}{2m\omega_0^2}", 3.4, 0.05, 30, WHITE, 6.6)
-        nd = N("(4.77)", 3.4, -0.95)
         e = Q(r"\langle p_{\text{mol}}\rangle=\frac{\int d^3p\int d^3x'\left(ez'+\frac{e^2E}{m\omega_0^2}\right)f(H)}{\int d^3p\int d^3x'\,f(H)}=\frac{e^2}{m\omega_0^2}E", 0, -2.25, 34, GLD, 11.5)
-        ne = N("(4.78): H is even in z′, so the z′ term integrates to zero", 0, -3.45, GREY_B, 22, 12)
+        ne = N("H is even in z′, so the z′ term integrates to zero", 0, -3.45, GREY_B, 22, 12)
+        om, bub = self.narrator("doubtful", "Won't heat spoil this?", size=0.45)
         self.nar("Thermal motion shakes the charges. Could it change this result? Statistical mechanics weights each state by a function of the energy.",
                  FadeIn(h),
-                 still(),
+                 [FadeIn(om), FadeIn(bub)],
                  [FadeIn(a), FadeIn(na)])
         self.nar("For the bound charge in a field along z, the energy is kinetic, plus spring, plus field terms.",
                  [FadeIn(b), FadeIn(nb)])
         self.nar("The average dipole moment is the weighted average of e z over positions and momenta.",
-                 [FadeIn(c), FadeIn(nc)])
+                 [FadeOut(om, bub), FadeIn(c)])
         self.nar("Complete the square by measuring position from the new equilibrium point.",
-                 [FadeIn(d), FadeIn(nd)])
+                 [FadeIn(d)])
         self.nar("The energy is now even in the new coordinate, so only the constant shift survives the average.",
                  [FadeIn(e), FadeIn(ne)])
         self.nar("The induced moment is exactly what we found without thermal motion, whatever the temperature.",
                  still())
 
     def sc24_orient(self):
-        h = ttl("4.6  Orientation of permanent dipoles")
-        rng = np.random.RandomState(3)
-        pos = [P2(-6.0 + 0.9 * i, -1.3 + 0.9 * j) for i in range(5) for j in range(4)]
-        ang = rng.uniform(0, TAU, len(pos))
-        ang2 = [np.arctan2(np.sin(t), np.cos(t) + 1.1) for t in ang]
-        def dips(angs):
-            return VGroup(*[vec(p - 0.3 * P2(np.cos(t), np.sin(t)), p + 0.3 * P2(np.cos(t), np.sin(t)), WHITE, 4, 0.12) for p, t in zip(pos, angs)])
-        d0 = dips(ang)
-        d1 = dips(ang2)
-        ef = VGroup(vec(P2(-5.6, 2.2), P2(-3.6, 2.2), EC, 4), Q(r"\mathbf{E}", -3.1, 2.2, 32, EC))
-        t = N("polar molecules (HCl, H₂O); Debye, 1912", -4.2, -2.6, GLD, 22, 5.5)
+        self.look(74, -75, at=(-4.2, -0.1))
+        h = self.fix(ttl("Orientation of permanent dipoles"))
+        R = 1.6
+        shell = surf(lambda t, p: (R * np.sin(t) * np.cos(p), R * np.sin(t) * np.sin(p), R * np.cos(t)),
+                     (0.001, PI - 0.001), (0, TAU), GREY_B, 0.05, (8, 16), 0.6, 0.35)
+        d0 = key(orient_dirs(0.0))
+        d1 = orient_dirs(2.0)
+        ef = arrow3((-2.0, 0, -1.2), (-2.0, 0, 1.2), BLUEc, 6, 0.28)
+        el = self.fix(Q(r"\mathbf{E}", -6.5, 0.9, 32, EC))
+        mean = arrow3((0, 0, 0), (0, 0, R * (1 / np.tanh(2.0) - 0.5)), WHITE, 9, 0.28)
+        cap = self.fix(N("dots: dipole directions (p₀E/kT = 2)", -3.8, -3.3, GREY_B, 20, 9))
+        t = N("polar molecules: HCl, H₂O (Debye, 1912)", -4.0, -2.6, GLD, 20, 9)
         a = Q(r"H=H_0-\mathbf{p}_0\cdot\mathbf{E}", 2.8, 2.1, 38)
-        na = N("(4.79) H₀: internal coordinates only", 2.8, 1.25, GREY_B, 21, 6)
+        na = N("H₀: internal coordinates only", 2.8, 1.25, GREY_B, 21, 6)
         b = Q(r"\langle p_{\text{mol}}\rangle=\frac{\int d\Omega\;p_0\cos\theta\,\exp\!\left(\frac{p_0E\cos\theta}{kT}\right)}{\int d\Omega\,\exp\!\left(\frac{p_0E\cos\theta}{kT}\right)}", 2.8, -0.1, 34, EC, 7)
-        nb = N("(4.80)", 6.4, -1.0)
         c = Q(r"\frac{p_0E}{kT}\ll1:\quad e^{x\cos\theta}\simeq1+x\cos\theta,\quad\langle\cos^2\theta\rangle=\tfrac13", 2.8, -1.7, 30, GREY_A, 7.4)
         d = Q(r"\langle p_{\text{mol}}\rangle\simeq\frac13\,\frac{p_0^2}{kT}\,E", 2.8, -3.0, 40, GLD)
         bd = box(d)
-        nd = N("(4.81)", 6.0, -3.0)
+        for m in (t, a, na, b, c, d, bd):
+            if m is not None:
+                self.fix(m)
         self.nar("The second mechanism applies to molecules with a permanent dipole moment p zero, such as water or hydrogen chloride.",
-                 [FadeIn(h), FadeIn(d0)],
+                 [FadeIn(h), FadeIn(shell), FadeIn(d0), FadeIn(cap)],
                  FadeIn(t))
         self.nar("With no field, thermal agitation keeps them randomly oriented and the net moment is zero.",
-                 still())
+                 self.go(3.0, 74, -50))
         self.nar("A field favours the low energy orientation, along the field, so an average moment appears.",
-                 [FadeIn(ef), Transform(d0, d1)])
+                 [FadeIn(ef), FadeIn(el), cont(Transform(d0, d1), 2.5), FadeIn(mean)])
         self.nar("The energy of a molecule is its internal energy minus p zero dot E.",
                  [FadeIn(a), FadeIn(na)])
         self.nar("Average over all directions with the Boltzmann weight. Only the component along the field survives.",
-                 [FadeIn(b), FadeIn(nb)],
-                 still())
+                 [FadeIn(b)],
+                 self.go(3.0, 70, -80))
         self.nar("Except at low temperatures, the field energy is tiny compared with k T, so expand the exponential.",
                  FadeIn(c))
         self.nar("The average moment is one third p zero squared over k T, times E. Heat fights the alignment.",
-                 [FadeIn(d), Create(bd), FadeIn(nd)],
+                 [FadeIn(d), Create(bd)],
                  still())
 
     def sc25_gammaT(self):
-        h = ttl("4.6  Separating the two effects")
+        h = ttl("Separating the two effects")
         a = Q(r"\gamma_{\text{mol}}\simeq\gamma_i+\frac{1}{3\epsilon_0}\,\frac{p_0^2}{kT}", 0, 2.25, 42, GLD)
         ba = box(a)
-        na = N("(4.82) induced (electronic and ionic) plus orientation", 0, 1.2, GREY_B, 22, 10)
+        na = N("induced (electronic and ionic) plus orientation", 0, 1.2, GREY_B, 22, 10)
         ax = Axes(x_range=[0, 4, 1], y_range=[0, 5, 1], x_length=6.0, y_length=3.6, tips=False,
                   axis_config={"color": GREY_B, "stroke_width": 2}).move_to(P2(-2.6, -1.4))
         xl = Q("1/T", -2.6, -3.55, 30, GREY_B)
@@ -872,28 +853,28 @@ class J07(PH):
 
     # ------------------------------------------------------------------ 4.7
     def sc26_dW(self):
-        h = ttl("4.7  Energy in a dielectric")
+        h = ttl("Energy in a dielectric")
         a = Q(r"W=\frac12\int\rho(\mathbf{x})\,\Phi(\mathbf{x})\,d^3x", -3.4, 2.1, 36, GREY_A)
-        na = N("(4.83) free space result: does it still hold?", -3.4, 1.2, GREY_B, 22, 6)
+        na = N("free space result: does it still hold?", -3.4, 1.2, GREY_B, 22, 6)
         t = N("in matter, work also goes into polarizing the medium", 3.5, 2.0, GLD, 23, 6)
         b = Q(r"\delta W=\int\delta\rho(\mathbf{x})\,\Phi(\mathbf{x})\,d^3x", -3.4, 0.0, 36, EC)
-        nb = N("(4.84) Φ from the charge already present", -3.4, -0.85, GREY_B, 21, 6)
+        nb = N("Φ from the charge already present", -3.4, -0.85, GREY_B, 21, 6)
         c = Q(r"\delta\rho=\nabla\cdot(\delta\mathbf{D})", 3.4, 0.0, 36, PHI)
-        nc = N("(4.85)", 3.4, -0.85)
         d = Q(r"\int\Phi\,\nabla\cdot\delta\mathbf{D}\,d^3x=-\int\nabla\Phi\cdot\delta\mathbf{D}\,d^3x", 0, -1.85, 32, GREY_A)
         e = Q(r"\delta W=\int\mathbf{E}\cdot\delta\mathbf{D}\,d^3x", 0, -3.05, 40, GLD)
+        om, bub = self.narrator("curious", "Why not reuse the old formula?", size=0.45)
         be = box(e)
-        ne = N("(4.86) localized charge", 4.6, -3.05, GREY_B, 21, 4)
+        ne = N("localized charge", 4.6, -3.05, GREY_B, 21, 4)
         self.nar("In free space the energy is one half the integral of charge density times potential. In matter we cannot just carry it over.",
                  [FadeIn(h), FadeIn(a), FadeIn(na)],
-                 still())
+                 [FadeIn(om), FadeIn(bub)])
         self.nar("That formula came from bringing charges in bit by bit. Now work is also spent in polarizing the medium.",
                  still(),
                  FadeIn(t))
         self.nar("So assume nothing about the response, and add a small amount of free charge to what is already there.",
-                 [FadeIn(b), FadeIn(nb)])
+                 [FadeOut(om, bub), FadeIn(b), FadeIn(nb)])
         self.nar("Since the divergence of D is rho, the added charge is the divergence of the change in D.",
-                 [FadeIn(c), FadeIn(nc)])
+                 [FadeIn(c)])
         self.nar("Integrate by parts. The surface term vanishes for localized charge.",
                  FadeIn(d),
                  still())
@@ -901,15 +882,13 @@ class J07(PH):
                  [FadeIn(e), Create(be), FadeIn(ne)])
 
     def sc27_linear(self):
-        h = ttl("4.7  Linear and nonlinear media")
+        h = ttl("Linear and nonlinear media")
         a = Q(r"W=\int d^3x\int_0^{D}\mathbf{E}\cdot\delta\mathbf{D}", -3.4, 2.2, 36, GLD)
-        na = N("(4.87)", -3.4, 1.35)
         b = Q(r"\text{linear:}\quad\mathbf{E}\cdot\delta\mathbf{D}=\tfrac12\,\delta(\mathbf{E}\cdot\mathbf{D})", -3.4, 0.4, 34, EC)
-        nb = N("(4.88)", -3.4, -0.35)
         c = Q(r"W=\frac12\int\mathbf{E}\cdot\mathbf{D}\,d^3x", -3.4, -1.35, 42, EC)
         bc = box(c)
-        nc = N("(4.89), equivalent to (4.83)", -3.4, -2.4, GREY_B, 21, 6)
-        d = N("(4.83) holds in matter only if the response is linear", -3.4, -3.35, GRNc, 23, 6.5)
+        nc = N("same form as in free space", -3.4, -2.4, GREY_B, 21, 6)
+        d = N("the free space form holds in matter only if the response is linear", -3.4, -3.35, GRNc, 23, 6.5)
         o1, o2 = P2(3.4, 1.0), P2(3.4, -2.0)
         ax1 = VGroup(vec(o1 + P2(-1.8, 0), o1 + P2(1.9, 0), GREY_B, 2.5), vec(o1 + P2(0, -0.6), o1 + P2(0, 1.6), GREY_B, 2.5))
         lin = Line(o1, o1 + P2(1.4, 1.2), color=EC, stroke_width=4)
@@ -921,9 +900,9 @@ class J07(PH):
         dn = ParametricFunction(lambda t: o2 + P2(1.5 * t, np.tanh(2.2 * (t + 0.3))), t_range=[-1, 1, 0.05], color=REDc, stroke_width=4)
         tnl = N("hysteresis: depends on history", 3.4, -3.55, GLD, 21, 5)
         self.nar("Build the field up from zero to its final value, and the total energy is this double integral.",
-                 [FadeIn(h), FadeIn(a), FadeIn(na)])
+                 [FadeIn(h), FadeIn(a)])
         self.nar("If the medium is linear, E dot delta D is half the change of E dot D.",
-                 [FadeIn(b), FadeIn(nb)],
+                 [FadeIn(b)],
                  )
         self.nar("Then the integral can be done at once.",
                  [FadeIn(c), Create(bc), FadeIn(nc)])
@@ -937,7 +916,7 @@ class J07(PH):
                  FadeIn(tnl))
 
     def sc28_insert(self):
-        h = ttl("4.7  Inserting a dielectric body, sources fixed")
+        h = ttl("Inserting a dielectric body, sources fixed")
         src = VGroup(*[chg(P2(-6.2, y), 1, 0.15) for y in (-0.6, 0.2, 1.0)])
         sl = N("fixed charges ρ₀", -5.5, -1.3, GLD, 21, 2.6)
         fl = VGroup(*[vec(P2(-5.8, y), P2(-2.2, y), EC, 2.5, 0.14) for y in (-0.6, 0.2, 1.0)])
@@ -948,7 +927,6 @@ class J07(PH):
         b = Q(r"W_1=\frac12\int\mathbf{E}\cdot\mathbf{D}\,d^3x,\qquad\mathbf{D}=\epsilon\mathbf{E}", 2.6, 0.9, 30, WHITE, 8)
         c = Q(r"W=W_1-W_0=\frac12\int(\mathbf{E}\cdot\mathbf{D}-\mathbf{E}_0\cdot\mathbf{D}_0)\,d^3x", 2.6, -0.35, 32, GLD, 8.4)
         d = Q(r"=\frac12\int(\mathbf{E}\cdot\mathbf{D}_0-\mathbf{D}\cdot\mathbf{E}_0)\,d^3x+\frac12\int(\mathbf{E}+\mathbf{E}_0)\cdot(\mathbf{D}-\mathbf{D}_0)\,d^3x", 0, -2.7, 32, EC, 12.5)
-        nd = N("(4.90)", 0, -3.55)
         self.nar("An important case is a dielectric object brought into a field whose source charges stay fixed.",
                  [FadeIn(h), FadeIn(src), FadeIn(sl), FadeIn(fl)])
         self.nar("At first the field is E zero, in a medium of permittivity epsilon zero, which need not be the vacuum value and may vary.",
@@ -961,22 +939,21 @@ class J07(PH):
         self.nar("The energy change is the difference of the two expressions.",
                  FadeIn(c))
         self.nar("Add and subtract cross terms, and it splits into two integrals.",
-                 [FadeIn(d), FadeIn(nd)])
+                 [FadeIn(d)])
 
     def sc29_W(self):
-        h = ttl("4.7  The energy of the inserted body")
+        h = ttl("The energy of the inserted body")
         a = Q(r"\nabla\times(\mathbf{E}+\mathbf{E}_0)=0\ \Rightarrow\ \mathbf{E}+\mathbf{E}_0=-\nabla\Phi", 0, 2.35, 32, GREY_A)
         b = Q(r"I=-\frac12\int\nabla\Phi\cdot(\mathbf{D}-\mathbf{D}_0)\,d^3x=\frac12\int\Phi\,\nabla\cdot(\mathbf{D}-\mathbf{D}_0)\,d^3x=0", 0, 1.2, 32, WHITE, 12)
         t = N("because ∇·(D − D₀) = 0: the source charge ρ₀ is unaltered", 0, 0.4, GREY_B, 22, 11)
         c = Q(r"W=\frac12\int(\mathbf{E}\cdot\mathbf{D}_0-\mathbf{D}\cdot\mathbf{E}_0)\,d^3x", -3.4, -0.55, 32, EC, 6.4)
-        nc = N("(4.91)", -3.4, -1.35)
         d = Q(r"W=-\frac12\int_{V_1}(\epsilon_1-\epsilon_0)\,\mathbf{E}\cdot\mathbf{E}_0\,d^3x", 3.4, -0.55, 32, GLD, 6.4)
-        nd = N("(4.92) outside V₁, D = ε₀E", 3.4, -1.35, GREY_B, 21, 6)
+        nd = N("outside V₁, D = ε₀E", 3.4, -1.35, GREY_B, 21, 6)
         e = Q(r"W=-\frac12\int_{V_1}\mathbf{P}\cdot\mathbf{E}_0\,d^3x", -3.4, -2.4, 36, PHI)
-        ne = N("(4.93) body in free space", -3.4, -3.35, GREY_B, 21, 6)
+        ne = N("body in free space", -3.4, -3.35, GREY_B, 21, 6)
         f = Q(r"w=-\tfrac12\,\mathbf{P}\cdot\mathbf{E}_0", 3.4, -2.4, 40, PHI)
         bf = box(f)
-        nf = N("(4.94) compare −p·E for a permanent dipole", 3.4, -3.35, GREY_B, 21, 6)
+        nf = N("compare −p·E for a permanent dipole", 3.4, -3.35, GREY_B, 21, 6)
         self.nar("The second integral vanishes. The curl of E plus E zero is zero, so this sum is a gradient.",
                  [FadeIn(h), FadeIn(a)],
                  still())
@@ -985,7 +962,7 @@ class J07(PH):
         self.nar("Its divergence is zero, because inserting the body did not alter the source charges.",
                  FadeIn(t))
         self.nar("Only the first integral is left.",
-                 [FadeIn(c), FadeIn(nc)])
+                 [FadeIn(c)])
         self.nar("It seems to cover all space, but outside the body D equals epsilon zero E, so the integrand cancels there.",
                  [FadeIn(d), FadeIn(nd)])
         self.nar("If the surroundings are empty space, the combination of permittivity and field is just the polarization.",
@@ -995,7 +972,7 @@ class J07(PH):
                  FadeIn(nf))
 
     def sc30_force(self):
-        h = ttl("4.7  Forces: fixed charges and fixed potentials")
+        h = ttl("Forces: fixed charges and fixed potentials")
         top = Line(P2(-6.4, 1.5), P2(-2.4, 1.5), color=WHITE, stroke_width=6)
         bot = Line(P2(-6.4, -0.3), P2(-2.4, -0.3), color=WHITE, stroke_width=6)
         x = ValueTracker(0.15)
@@ -1003,7 +980,7 @@ class J07(PH):
                                               stroke_width=3).set_fill(PHI, 0.4).move_to(P2(-6.4 + 2.0 * x.get_value(), 0.6)))
         cl = N("capacitor with a sliding slab, ε = 3 ε₀ (illustrative)", -4.4, 2.2, GREY_B, 21, 5.4)
         a = Q(r"F_\xi=-\left(\frac{\partial W}{\partial\xi}\right)_{Q}", 2.8, 2.0, 40, EC)
-        na = N("(4.95) charges fixed: ξ is a displacement of the body", 2.8, 0.8, GREY_B, 22, 7.6)
+        na = N("charges fixed: ξ is a displacement of the body", 2.8, 0.8, GREY_B, 22, 7.6)
         b = N("a body with ε₁ > ε₀ is pulled towards stronger E₀", 2.8, -0.2, GLD, 23, 7.6)
         ax = Axes(x_range=[0, 1, 0.5], y_range=[0, 3.2, 1], x_length=4.6, y_length=2.6, tips=False,
                   axis_config={"color": GREY_B, "stroke_width": 2}).move_to(P2(-4.2, -2.1))
@@ -1033,22 +1010,20 @@ class J07(PH):
                  still())
 
     def sc31_fixedV(self):
-        h = ttl("4.7  Two steps with batteries")
+        h = ttl("Two steps with batteries")
         a = Q(r"\delta W=\frac12\int(\rho\,\delta\Phi+\Phi\,\delta\rho)\,d^3x", -3.3, 2.2, 34, WHITE)
-        na = N("(4.96) linear media", -3.3, 1.35, GREY_B, 21, 5)
+        na = N("linear media", -3.3, 1.35, GREY_B, 21, 5)
         b = Q(r"\epsilon(\mathbf{x})\to\epsilon(\mathbf{x})+\delta\epsilon(\mathbf{x})", 3.4, 2.2, 34, PHI)
-        nb = N("(4.97) the two terms are then unequal", 3.4, 1.35, GREY_B, 21, 6)
+        nb = N("the two terms are then unequal", 3.4, 1.35, GREY_B, 21, 6)
         t = N("changing ε changes the polarization charge; with all charges counted, the terms would be equal", 0, 0.55, GREY_B, 22, 12)
         s1 = N("step 1: batteries off, δρ = 0", -3.3, -0.35, EC, 23, 6.4)
         c = Q(r"\delta W_1=\frac12\int\rho\,\delta\Phi_1\,d^3x", -3.3, -1.25, 34, EC)
-        nc = N("(4.98) same as (4.92)", -3.3, -2.05, GREY_B, 21, 6)
+        nc = N("same as for fixed charges", -3.3, -2.05, GREY_B, 21, 6)
         s2 = N("step 2: reconnect, restore potentials: δΦ₂ = −δΦ₁", 3.4, -0.35, GLD, 23, 6.4)
         d = Q(r"\delta W_2=\frac12\int(\rho\,\delta\Phi_2+\Phi\,\delta\rho_2)\,d^3x=-2\,\delta W_1", 3.4, -1.25, 30, GLD, 6.6)
-        nd = N("(4.99) the two parts are equal", 3.4, -2.05, GREY_B, 21, 6)
+        nd = N("the two parts are equal", 3.4, -2.05, GREY_B, 21, 6)
         e = Q(r"\delta W=-\frac12\int\rho\,\delta\Phi_1\,d^3x,\qquad\delta W_V=-\delta W_Q", -1.2, -2.85, 36, WHITE, 8.5)
-        ne = N("(4.100), (4.101)", 4.8, -2.85, GREY_B, 21, 3)
         f = Q(r"F_\xi=+(\partial W/\partial\xi)_{V}", 0, -3.55, 32, GLD)
-        nf = N("(4.102)", 2.6, -3.6, GREY_B, 21, 2)
         self.nar("For linear media the change in energy has two terms, one from the potential and one from the charge.",
                  [FadeIn(h), FadeIn(a), FadeIn(na)])
         self.nar("If the dielectric properties stay fixed, the two terms are equal. If the permittivity changes, they need not be.",
@@ -1056,7 +1031,7 @@ class J07(PH):
                  [FadeIn(b), FadeIn(nb)])
         self.nar("The reason is the polarization charge, which changes even when the free charge does not.",
                  FadeIn(t))
-        self.nar("Jackson splits the process. First disconnect the batteries, so the charges are frozen, and change the dielectric.",
+        self.nar("We split the process. First disconnect the batteries, so the charges are frozen, and change the dielectric.",
                  FadeIn(s1),
                  [FadeIn(c), FadeIn(nc)])
         self.nar("Then reconnect them. Charge flows until the potentials on the electrodes return to their old values.",
@@ -1065,12 +1040,12 @@ class J07(PH):
         self.nar("In this step the two terms are equal, and the energy change is minus twice that of the first step.",
                  [FadeIn(d), FadeIn(nd)])
         self.nar("Adding the steps, the change at fixed potential is exactly the negative of the change at fixed charge.",
-                 [FadeIn(e), FadeIn(ne)])
+                 [FadeIn(e)])
         self.nar("So the mechanical force is plus the derivative of the energy at constant potential, the same physical force as before.",
-                 [FadeIn(f), FadeIn(nf)])
+                 [FadeIn(f)])
 
     def sc32_summary(self):
-        h = ttl("What to keep from 4.3 to 4.7")
+        h = ttl("What to keep")
         ps = VGroup(pill("P adds a bound charge −∇·P; D = ε₀E + P obeys ∇·D = ρ", GLD, 10.6, 0.75, 23),
                     pill("interfaces: normal D jumps by free σ, tangential E continuous", EC, 10.6, 0.75, 23),
                     pill("images, and Legendre series, work for dielectrics too", PHI, 10.6, 0.75, 23),
@@ -1088,4 +1063,4 @@ class J07(PH):
                  FadeIn(ps[4]))
 
     def sc99_end(self):
-        self.end_card("Lecture J08", "Boundary value problems in magnetostatics (Jackson chapter 5)")
+        self.end_card("Lecture J08", "Boundary value problems in magnetostatics")
