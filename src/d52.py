@@ -1,5 +1,4 @@
-from dsalib import *
-from chelp import *
+from dsa_up_l import *
 
 CODE_ATM = [
     "long long atMost(string &s, int k) {",
@@ -15,6 +14,10 @@ CODE_ATM = [
     "  }",
     "  return res;",
     "}",
+]
+CODE_EXACT = [
+    "return atMost(s, k)",
+    "     - atMost(s, k - 1);",
 ]
 CODE_CEN = [
     "int best = 0, st = 0, n = s.size();",
@@ -106,9 +109,7 @@ def beauty(s):
     return rows
 
 
-class D52(DS):
-    nar = lazy_nar
-
+class D52(Talk):
     def sc00_title(self):
         self.title_card("DSA 5.2", "Strings: medium problems II")
 
@@ -126,100 +127,278 @@ class D52(DS):
                  lambda: [*[box(S, i, GLD) for i in range(2, 6)], FadeIn(br), FadeIn(bt)])
 
     def sc01_kdistinct(self):
-        title = self.title_bar("1. Substrings with exactly K distinct")
+        title = self.title_bar("Substrings with exactly K distinct")
         s = "pqpqs"
         A = AV(list(s), cx=-3.3, y=2.0, w=0.85, fs=34)
         kb = bdg("K = 2", -0.4, 2.0, GLD, 24)
         br = BraceBetweenPoints(P2(A.c[0][0] - 0.38, 2.45), P2(A.c[2][0] + 0.38, 2.45), UP, color=GRNc)
         bt = tx("pqp: 2 letters", A.c[1][0], 3.1, 22, GRNc)
-        self.nar("Count the substrings with exactly K different letters.",
-                 lambda: [FadeIn(title), FadeIn(A.g), FadeIn(kb)],
+        self.nar("We are given a string and a number K, and we count substrings with exactly K different letters.",
+                 lambda: [FadeIn(title), FadeIn(A.g), FadeIn(kb)])
+        self.nar("For K equal to two, pqp counts, because it uses only p and q.",
                  lambda: [FadeIn(br), FadeIn(bt)])
-        bru = VGroup(bdg("brute: every substring", -3.3, 0.2, REDc), cost("time", r"O(n^2)", REDc, P2(-3.3, -0.5), 40))
-        self.nar("Checking every substring costs order n squared.",
-                 lambda: [FadeOut(br), FadeOut(bt), FadeIn(bru)])
-        cp = CP(CODE_ATM, 0.3, 2.75, fs=20, lh=0.38, w=6.35)
+        st = self.swapper(P2(3.5, 2.0), 30)
+        ct = self.swapper(P2(3.5, 1.0), 30)
+        self.nar("The simple way fixes a start, extends the end, and keeps a set of letters seen.",
+                 lambda: [FadeOut(br), FadeOut(bt), *st("start at 0", REDc)()],
+                 lambda: [*[box(A, i, REDc) for i in range(2)], *ct("{p, q}: count it", REDc)()],
+                 lambda: [box(A, 2, REDc), *ct("pqp {p, q}: count it", REDc)()],
+                 lambda: [box(A, 3, REDc), *ct("pqpq {p, q}: count it", REDc)()])
+        self.nar("Then it moves to the next start and does the whole walk again.",
+                 lambda: [plain(A, 0), *st("start at 1", REDc)(), *ct("qp {p, q}: count it", REDc)(), plain(A, 3)])
+        bru = cost("time", r"O(n^2)", REDc, P2(0, -0.6), 44)
+        big = tx("n = 100,000: about 5,000,000,000 substrings", 0, -1.5, 30, REDc)
+        self.nar("That is order n squared, about five billion substrings for a hundred thousand letters.",
+                 lambda: [*[plain(A, i) for i in range(4)], FadeIn(bru)], lambda: FadeIn(big))
+        self.nar("A sliding window can avoid repeating that work, but exactly K is awkward for a window.",
+                 self.ask("Why is exactly K awkward?"))
+        aw = tx("several starts can work, and one pointer cannot count them", 0, -2.35, 26, GLD)
+        self.nar("For one right end, the good starts lie between two borders, so one left pointer is not enough.",
+                 self.hush(), lambda: FadeIn(aw))
+
+    def sc01b_atmost(self):
+        title = self.title_bar("The idea: count at most K")
+        f = mt(r"\text{exact}(K)=\text{atMost}(K)-\text{atMost}(K-1)", 0, 2.3, 44, GLD, w=11)
+        sets = VGroup(
+            RoundedRectangle(corner_radius=0.3, width=8.0, height=2.0, color=BLUEc, stroke_width=4).move_to(P2(0, 0.2)),
+            RoundedRectangle(corner_radius=0.3, width=4.4, height=1.1, color=GREY_B, stroke_width=4).move_to(P2(-1.3, 0.1)),
+            tx("at most K", 2.6, 0.75, 28, BLUEc), tx("at most K-1", -1.3, 0.1, 28, GREY_B),
+            tx("exactly K", 2.5, -0.1, 28, GRNc))
+        self.nar("Substrings with at most K letters include every one with at most K minus one letters.",
+                 [FadeIn(title), FadeIn(sets[:4])])
+        self.nar("What is left after removing those has exactly K letters.",
+                 lambda: FadeIn(sets[4]), lambda: FadeIn(f))
+        A = AV(list("pqpqs"), cx=0, y=-1.6, w=0.8, fs=32, idx=False)
+        br = BraceBetweenPoints(P2(A.c[1][0] - 0.35, -2.0), P2(A.c[3][0] + 0.35, -2.0), DOWN, color=GLD)
+        t = tx("right end 3: every start from l = 0 to 3 works", 0, -2.9, 28, GLD)
+        self.nar("At most is easy for a window, because shrinking a good window keeps it good.",
+                 lambda: [FadeOut(sets), FadeIn(A.g)],
+                 lambda: [box(A, i, GLD) for i in range(4)])
+        self.nar("So if l is the smallest valid start for a right end, every later start is valid too.",
+                 lambda: [FadeIn(br), FadeIn(t)])
+        t2 = tx("count = r - l + 1", 0, -3.5, 30, GRNc)
+        self.nar("That is r minus l plus one substrings ending at r.", lambda: FadeIn(t2))
+        self.nar("Also, adding a letter never removes a letter, so l only moves forward.", still())
+
+    def sc01c_run(self):
+        title = self.title_bar("Dry run: atMost with K = 2")
+        s = "pqpqs"
+        A = AV(list(s), cx=-3.3, y=2.2, w=0.85, fs=34)
+        cp = CP(CODE_ATM, 0.3, 2.9, fs=21, lh=0.39, w=6.5)
         win = Rectangle(width=0.85, height=0.9, color=GLD, stroke_width=6).move_to(A.c[0])
-        self.nar("A window can count those with at most K letters.",
-                 lambda: [FadeOut(bru), FadeIn(cp.g), cp.show(5)],
-                 lambda: FadeIn(win))
-        rv = Var("res", 0, P2(-5.4, 0.4), GRNc, 36)
-        lv = Var("length", 0, P2(-3.0, 0.4), GLD, 36)
+        cnt = self.swapper(P2(-3.3, 0.55), 30, 6.2)
+        info = self.swapper(P2(-3.3, -0.35), 28, 6.4)
+        rv = Var("res", 0, P2(-5.4, -1.3), GRNc, 36)
+        lv = Var("length", 0, P2(-3.0, -1.3), GLD, 36)
         tr = at_most(s, 2)
         assert [t[2] for t in tr] == [1, 3, 6, 10, 12]
 
         def wrect(l, r):
             return Rectangle(width=(r - l + 1) * 0.85, height=0.9, color=GLD, stroke_width=6).move_to((A.c[l] + A.c[r]) / 2)
 
-        def step(l, r, res):
-            return lambda: [cp.show(9), Transform(win, wrect(l, r)), lv.set(r - l + 1), rv.set(res)]
-        self.nar("For each right end, we add the window length.",
-                 lambda: [FadeIn(rv.t), FadeIn(lv.t)], *[step(*t) for t in tr])
-        f = mt(r"\text{exact}(K)=\text{atMost}(K)-\text{atMost}(K-1)", -3.3, -0.8, 36, GLD, w=6.3)
+        def grow(l, r, text):
+            return lambda: [cp.show(4), Transform(win, wrect(l, r)), *cnt(text, BLUEc)()]
+
+        def add(l, r, res):
+            return lambda: [cp.show(9), lv.set(r - l + 1), rv.set(res)]
+        self.nar("We trace the function with two arrays of facts: letter counts and d, the number of different letters.",
+                 lambda: [FadeIn(title), FadeIn(A.g), FadeIn(cp.g), cp.show(1), FadeIn(rv.t), FadeIn(lv.t)],
+                 cnt("p:0  q:0  s:0    d = 0", BLUEc))
+        self.nar("The first letter is p, so d becomes one, and one substring ends here.",
+                 lambda: [FadeIn(win), *grow(0, 0, "p:1  q:0  s:0    d = 1")()], add(0, 0, 1))
+        self.nar("Then q arrives, d is two, still allowed, so we add two.",
+                 grow(0, 1, "p:1  q:1  s:0    d = 2"), add(0, 1, 3))
+        self.nar("The third letter p adds nothing new, and the window of three adds three.",
+                 grow(0, 2, "p:2  q:1  s:0    d = 2"), add(0, 2, 6))
+        self.nar("The fourth letter q is also known, so we add four and reach ten.",
+                 grow(0, 3, "p:2  q:2  s:0    d = 2"), add(0, 3, 10))
+        self.nar("Now s arrives, and d becomes three, which is more than K.",
+                 lambda: [*grow(0, 4, "p:2  q:2  s:1    d = 3")(), *info("too many letters: shrink", REDc)()])
+        self.nar("We drop the left p, but another p remains, so d stays three.",
+                 lambda: [cp.show(6), Transform(win, wrect(1, 4)), *cnt("p:1  q:2  s:1    d = 3", BLUEc)()])
+        self.nar("We drop q, and one q remains, so d is still three.",
+                 lambda: [cp.show(7), Transform(win, wrect(2, 4)), *cnt("p:1  q:1  s:1    d = 3", BLUEc)()])
+        self.nar("Dropping the next p removes the last p, so d falls to two.",
+                 lambda: [cp.show(6), Transform(win, wrect(3, 4)), *cnt("p:0  q:1  s:1    d = 2", BLUEc)(), *info("l = 3: window qs is valid", GRNc)()])
+        self.nar("The window qs has length two, so the total becomes twelve.", add(3, 4, 12))
+        self.nar("The left pointer only moved forward, so the whole scan is linear.",
+                 lambda: [cp.off(), *info("atMost(2) = 12", GRNc)()])
+
+    def sc01d_subtract(self):
+        title = self.title_bar("Subtracting the two counts")
+        s = "pqpqs"
+        A = AV(list(s), cx=-3.3, y=2.2, w=0.85, fs=34)
+        cp = CP(CODE_ATM, 0.3, 2.9, fs=21, lh=0.39, w=6.5)
+        cp2 = CP(CODE_EXACT, 0.3, -2.65, fs=22, lh=0.42, w=6.5)
+        rv = Var("atMost(1)", 0, P2(-4.6, 0.6), GRNc, 36)
+        info = self.swapper(P2(-3.3, -0.3), 28, 6.4)
         tr1 = at_most(s, 1)
-        assert tr1[-1][2] == 5
-        f2 = mt(r"\text{atMost}(2)=12,\quad \text{atMost}(1)=5", -3.3, -1.7, 36)
-        self.nar("Exactly K is at most K minus at most K minus one.",
-                 lambda: [cp.off(), FadeOut(win), FadeOut(lv.t), FadeOut(rv.t), FadeIn(f)],
-                 lambda: FadeIn(f2))
-        ans = mt(r"12-5=7", -3.3, -2.8, 54, GRNc)
-        self.nar("The answer here is seven.", lambda: FadeIn(ans))
+        assert [t[2] for t in tr1] == [1, 2, 3, 4, 5]
+        self.nar("For K minus one, which is one, every new letter here differs from the previous one.",
+                 lambda: [FadeIn(title), FadeIn(A.g), FadeIn(cp.g), FadeIn(rv.t)],
+                 info("K = 1", GLD))
+
+        def one(i):
+            return lambda: [cp.show(9), *[(box(A, k, GLD) if k == i else plain(A, k)) for k in range(5)], rv.set(i + 1)]
+        self.nar("So the window keeps length one, and each right end adds just one.", *[one(i) for i in range(5)])
+        ans = mt(r"\text{exact}(2)=12-5=7", -3.3, -1.3, 44, GRNc, w=6.2)
+        self.nar("Subtracting five from twelve gives seven substrings with exactly two letters.",
+                 lambda: [cp.off(), FadeIn(cp2.g), cp2.show(0), FadeIn(ans)])
+        lst = mono("pq qp pq qs pqp qpq pqpq", -3.3, -2.5, 26, GLD, w=6.2)
+        self.nar("Listing them confirms seven: pq, qp, pq, qs, pqp, qpq and pqpq.",
+                 lambda: FadeIn(lst))
+
+    def sc01e_kedges(self):
+        title = self.title_bar("Edge cases and cost")
+        rows = [eg_row(2.0, '"aaaa", K=1', "10", "every substring has one letter"),
+                eg_row(0.9, '"abc", K=1', "3", "only the single letters"),
+                eg_row(-0.2, '"abc", K=4', "0", "not enough different letters"),
+                eg_row(-1.3, "K = 1", "atMost(0) = 0", "the window empties each time")]
+        self.nar("A string of four equal letters has ten substrings, and all of them count for K equal to one.",
+                 [FadeIn(title), FadeIn(rows[0])])
+        self.nar("For abc with K one, only the three single letters qualify.", lambda: FadeIn(rows[1]))
+        self.nar("If K is larger than the number of letters present, both counts agree and the answer is zero.",
+                 lambda: FadeIn(rows[2]))
+        self.nar("When K is one, the call for zero letters gives zero, because the window becomes empty.",
+                 lambda: FadeIn(rows[3]))
+        c = costs(r"O(n)", r"O(1)", -2.35)
+        self.nar("Two linear passes with twenty six counters give order n time and constant memory.", lambda: FadeIn(c))
+        n_ = tx("use long long: the count can reach about n squared / 2", 0, -3.1, 26, GLD)
+        self.nar("The answer can be near n squared over two, so we keep it in a long long.", lambda: FadeIn(n_))
+        self.nar("We assume lowercase letters and K at least one.", still())
 
     def sc02_palindrome(self):
-        title = self.title_bar("2. Longest palindromic substring")
+        title = self.title_bar("Longest palindromic substring")
         s = "babad"
         A = AV(list(s), cx=-3.3, y=2.0, w=0.95, fs=38)
-        self.nar("Find the longest palindromic substring without dynamic programming.",
-                 lambda: [FadeIn(title), FadeIn(A.g)])
+        ex = mono("racecar  reads the same both ways", 3.4, 2.0, 24, GRNc, w=6.2)
+        self.nar("A palindrome reads the same forwards and backwards.",
+                 lambda: [FadeIn(title), FadeIn(ex)])
+        self.nar("Given a string, we want its longest substring that is a palindrome.",
+                 lambda: FadeIn(A.g))
+        st = self.swapper(P2(-3.3, 0.4), 30)
+        self.nar("The simple way takes every substring and compares its two ends moving inwards.",
+                 lambda: [*[box(A, i, REDc) for i in range(4)], *st('"baba": check b and a, fail', REDc)()],
+                 lambda: [box(A, 0, REDc, op=0.1), *[box(A, i, REDc) for i in range(1, 4)], *st('"aba": check a and a, then b', REDc)()])
+        c = cost("time", r"O(n^2)\text{ substrings}\times O(n)=O(n^3)", REDc, P2(0, -0.8), 40)
+        self.nar("There are order n squared substrings, each needing up to n comparisons, so order n cubed.",
+                 lambda: [*[plain(A, i) for i in range(5)], FadeIn(c)])
+        dp = tx("a table of all substrings: O(n^2) time, but O(n^2) memory too", 0, -1.8, 28, GREY_B)
+        self.nar("A dynamic programming table reaches order n squared time, but also uses order n squared memory.",
+                 lambda: FadeIn(dp))
+        key = tx("grow palindromes outwards from their centres", 0, -2.5, 30, GLD)
+        self.nar("We can keep the same time with constant memory by growing palindromes from their centres.",
+                 lambda: FadeIn(key))
+
+    def sc02b_centres(self):
+        title = self.title_bar("Every palindrome has a centre")
+        s = "babad"
+        A = AV(list(s), cx=-3.3, y=2.0, w=0.95, fs=38)
         mark = Triangle(color=GLD).set_fill(GLD, 1).scale(0.14).rotate(PI).move_to(P2(A.c[1][0], 2.72))
         ct = tx("centre", A.c[1][0], 3.1, 22, GLD)
-        self.nar("Every palindrome has a centre.",
-                 lambda: [*[box(A, i, GRNc) for i in range(3)], FadeIn(mark), FadeIn(ct)])
+        self.nar("The palindrome bab is centred on its middle letter, the a.",
+                 lambda: [FadeIn(title), FadeIn(A.g), *[box(A, i, GRNc) for i in range(3)], FadeIn(mark), FadeIn(ct)])
+        ex = VGroup(mono("abba", 3.4, 2.0, 40, GRNc), tx("centre between the two b's", 3.4, 1.3, 26, GLD))
+        self.nar("An even length palindrome like abba has its centre between two letters.", lambda: FadeIn(ex))
         cx = [A.c[0][0] + k * 0.475 for k in range(9)]
         dots = VGroup(*[Dot(P2(x, 0.8), radius=0.08, color=GLD if k % 2 == 0 else PUR) for k, x in enumerate(cx)])
-        f = mt(r"2n-1 = 9", -3.3, 0.25, 38, GLD)
-        self.nar("There are two n minus one centres, on letters and between them.",
+        f = mt(r"n + (n-1) = 2n-1 = 9", -3.3, 0.25, 38, GLD)
+        self.nar("So there are n centres on letters and n minus one between letters, two n minus one in all.",
                  lambda: [*[plain(A, i) for i in range(3)], FadeOut(mark), FadeOut(ct), FadeIn(dots[0::2])],
                  lambda: [FadeIn(dots[1::2]), FadeIn(f)])
-        cp = CP(CODE_CEN, 0.3, 2.5, fs=20, lh=0.4, w=6.35)
-        mk = Triangle(color=GLD).set_fill(GLD, 1).scale(0.14).move_to(P2(cx[0], 0.48))
-        best = Var("best", '""', P2(-4.4, -1.1), GRNc, 36)
+        why = VGroup(tx("grow while s[l] == s[r]", 0, -0.9, 30, GRNc),
+                     tx("first mismatch: no longer palindrome has this centre", 0, -1.7, 28, REDc))
+        self.nar("From a centre we move two pointers outwards while the two letters match.", lambda: FadeIn(why[0]))
+        self.nar("At the first mismatch we stop, since any longer palindrome would contain that mismatched pair.",
+                 lambda: FadeIn(why[1]))
+        self.nar("Can a palindrome be missed?",
+                 self.ask("Could one hide from every centre?", "doubtful"))
+        self.nar("No, each palindrome has exactly one centre, and growing from it passes through that palindrome.",
+                 self.hush())
+
+    def sc02c_run(self):
+        title = self.title_bar("Dry run: babad")
+        s = "babad"
+        A = AV(list(s), cx=-3.3, y=2.2, w=0.95, fs=38)
+        cp = CP(CODE_CEN, 0.3, 2.7, fs=21, lh=0.4, w=6.5)
+        cx = [A.c[0][0] + k * 0.475 for k in range(9)]
+        mk = Triangle(color=GLD).set_fill(GLD, 1).scale(0.14).move_to(P2(cx[0], 0.9))
+        pos = self.swapper(P2(-3.3, 0.1), 28, 6.4)
+        best = Var("best", '""', P2(-4.4, -0.9), GRNc, 36)
+        note_ = self.swapper(P2(-3.3, -1.9), 28, 6.4)
         tr = centres(s)
         assert tr[-1][3:] == (3, 0)
 
-        def step(c, l, r, b, st):
+        def step(k):
+            c, l, r, b, st = tr[k]
+
             def f_():
-                o = [cp.show(3 if l is not None else 2), mk.animate.move_to(P2(cx[c], 0.48)), best.set(f'"{s[st:st + b]}"')]
+                line = 3 if l is not None else 2
+                o = [cp.show(line), mk.animate.move_to(P2(cx[c], 0.9)), best.set(f'"{s[st:st + b]}"')]
                 for i in range(5):
                     o.append(box(A, i, GLD) if l is not None and l <= i <= r else plain(A, i))
+                o += pos(f"centre {c}: " + ("no match" if l is None else f"l = {l}, r = {r}"), GLD)()
                 return o
             return f_
-        steps = [step(*t) for t in tr]
-        self.nar("From each we expand while both sides match.",
-                 lambda: [FadeOut(f), FadeIn(cp.g), FadeIn(mk), FadeIn(best.t)], *steps)
-        cst = VGroup(cost("time", r"O(n^2)", GRNc, P2(-4.4, -2.0), 40), cost("extra space", r"O(1)", GRNc, P2(-1.7, -2.0), 40))
-        self.nar("The cost is order n squared with constant memory.",
-                 lambda: [cp.off(), *[plain(A, i) for i in range(5)], FadeOut(mk), FadeIn(cst)])
-        b1 = BraceBetweenPoints(P2(A.c[0][0] - 0.4, 2.45), P2(A.c[2][0] + 0.4, 2.45), UP, color=GRNc)
-        t1 = tx("bab", A.c[1][0], 3.1, 26, GRNc)
-        b2 = BraceBetweenPoints(P2(A.c[1][0] - 0.4, 1.08), P2(A.c[3][0] + 0.4, 1.08), DOWN, color=BLUEc)
-        t2 = tx("aba", A.c[2][0], 0.45, 26, BLUEc)
-        self.nar("We get bab, and aba is equally long.",
-                 lambda: [FadeOut(dots), FadeIn(b1), FadeIn(t1), *[box(A, i, GRNc) for i in range(3)]],
-                 lambda: [FadeIn(b2), FadeIn(t2)])
+        self.nar("We start at centre zero, the first b, and the best becomes b.",
+                 lambda: [FadeIn(title), FadeIn(A.g), FadeIn(cp.g), FadeIn(mk), FadeIn(best.t), cp.show(2)], step(0))
+        self.nar("Centre one lies between b and a, which differ, so nothing grows.", step(1))
+        self.nar("Centre two is the a, a single letter that always matches.", step(2))
+        self.nar("Moving outwards, b and b match, so the best becomes bab.",
+                 step(3), lambda: [cp.show(5), *note_("r - l + 1 = 3 > 1: new best", GRNc)()])
+        self.nar("The next move would leave the string, so this centre is finished.",
+                 lambda: [cp.show(8), *note_("l = -1: stop", REDc)()])
+        self.nar("Centre three has different neighbours again.", step(4), note_(" "))
+        self.nar("Centre four is the b, and growing gives aba, which also has length three.",
+                 step(5), step(6))
+        self.nar("It is not longer than bab, so the best is not replaced.",
+                 note_("3 > 3 is false: keep bab", GREY_B))
+        self.nar("After that, a mismatch between b and d stops the growth.",
+                 lambda: [cp.show(3), *note_("s[0] = b, s[4] = d: differ", REDc)()])
+        self.nar("The remaining centres only find single letters.",
+                 note_(" "), step(7), step(8), step(9), step(10))
+        self.nar("The longest palindrome is bab, and aba would be an equally good answer.",
+                 lambda: [cp.show(11), *pos("answer: bab", GRNc)(), *[box(A, i, GRNc) if i < 3 else plain(A, i) for i in range(5)], FadeOut(mk)])
+
+    def sc02d_paledges(self):
+        title = self.title_bar("Edge cases and cost")
+        rows = [eg_row(2.0, '""', '""', "no centres at all"),
+                eg_row(0.9, '"a"', '"a"', "one letter is a palindrome"),
+                eg_row(-0.2, '"abcd"', '"a"', "no pair matches: first letter"),
+                eg_row(-1.3, '"aaaa"', '"aaaa"', "the slowest kind of input")]
+        self.nar("An empty string has no centres, so the result is empty.", [FadeIn(title), FadeIn(rows[0])])
+        self.nar("A single letter is already a palindrome.", lambda: FadeIn(rows[1]))
+        self.nar("If no neighbours match, we keep the first letter found.", lambda: FadeIn(rows[2]))
+        self.nar("All equal letters make every centre grow as far as it can.", lambda: FadeIn(rows[3]))
+        c = costs(r"O(n^2)", r"O(1)", -2.5)
+        self.nar("There are about two n centres, each growing at most about n over two steps.", lambda: FadeIn(c))
+        self.nar("So the time is order n squared, and apart from the returned string the memory is constant.", still())
 
     def sc03_beauty(self):
-        title = self.title_bar("3. Sum of beauty of all substrings")
+        title = self.title_bar("Sum of beauty of all substrings")
+        ex = VGroup(cells(list("aab"), -3.3, 1.9, 0.85, GREY_B, None, 34), mt(r"a:2,\quad b:1", -3.3, 0.8, 38),
+                    mt(r"\text{beauty}=2-1=1", -3.3, -0.1, 40, GRNc))
+        self.nar("The beauty of a string is its highest letter count minus its lowest count among letters present.",
+                 lambda: [FadeIn(title), FadeIn(ex[0])], lambda: [FadeIn(ex[1]), FadeIn(ex[2])])
+        ex2 = VGroup(mono('"abc"  beauty 0', 3.5, 1.9, 30), mono('"aaaa" beauty 0', 3.5, 1.1, 30))
+        self.nar("Equal counts, or a single letter, give zero.", lambda: FadeIn(ex2))
+        sm = mt(r"\text{total}=\sum \text{beauty over all substrings}", 0, -1.0, 36, GLD, w=9)
+        self.nar("We must add up this value over every substring.", lambda: FadeIn(sm))
+        bru = tx("simple way: build and count every substring from scratch", 0, -1.8, 28, REDc)
+        bc = cost("time", r"O(n^2)\text{ substrings}\times O(n)=O(n^3)", REDc, P2(0, -2.5), 38)
+        self.nar("The simple way counts the letters of each substring from scratch, which is order n cubed.",
+                 lambda: FadeIn(bru), lambda: FadeIn(bc))
+        self.nar("But the next substring differs from the last one by a single letter.",
+                 self.ask("Must we count again?"))
+        self.nar("No, we keep the counts and add one for the new letter.", self.hush())
+
+    def sc03b_beautyrun(self):
+        title = self.title_bar("Beauty: dry run on aabcb")
         s = "aabcb"
         rows = beauty(s)
         assert rows[-1][-1][3] == 5
-        ex = VGroup(cells(list("aab"), -3.3, 1.9, 0.85, GREY_B, None, 34), mt(r"a:2,\quad b:1", -3.3, 0.8, 38),
-                    mt(r"\text{beauty}=2-1=1", -3.3, -0.1, 40, GRNc))
-        self.nar("The beauty of a string is the highest letter count minus the lowest count among present letters.",
-                 lambda: [FadeIn(title), FadeIn(ex[0])], lambda: [FadeIn(ex[1]), FadeIn(ex[2])])
         A = AV(list(s), cx=-3.3, y=2.1, w=0.85, fs=34)
-        sm = mt(r"\text{total}=\sum \text{beauty of each substring}", -3.3, 0.5, 34, GLD, w=6.2)
-        self.nar("We add it over all substrings.", lambda: [FadeOut(ex), FadeIn(A.g), FadeIn(sm)])
+        self.nar("Trace the code on aabcb, starting every substring at a fixed left position.", lambda: [FadeIn(title), FadeIn(A.g)])
         cp = CP(CODE_BEAUTY, 0.4, 2.55, fs=20, lh=0.39, w=6.2)
         K = cells(list("abc"), -3.3, 0.3, 0.9, PUR, None, 30)
         C = [cell(0, -3.3 + 0.9 * (k - 1), -0.6, 0.9, GREY_B, None, 30) for k in range(3)]
@@ -240,18 +419,58 @@ class D52(DS):
                 o += [bv.set(b), tv.set(res)]
                 return o
             return f_
-        self.nar("Fix the start and extend the end, updating twenty six counts.",
-                 lambda: [FadeOut(sm), FadeIn(cp.g), FadeIn(K), FadeIn(VGroup(*C)), FadeIn(kl), FadeIn(bv.t), FadeIn(tv.t), cp.show(4)],
-                 *[step(0, *t) for t in rows[0]])
-        self.nar("Each step scans the counts for the maximum and minimum.",
-                 lambda: cp.show(6), *[step(1, *t) for t in rows[1]])
+        self.nar("Fix the start at the first letter, and keep twenty six counts that begin at zero.",
+                 lambda: [FadeIn(cp.g), FadeIn(K), FadeIn(VGroup(*C)), FadeIn(kl), FadeIn(bv.t), FadeIn(tv.t), cp.show(2)])
+        self.nar("One a, then two a's, have only one kind of letter, so both score zero.",
+                 step(0, *rows[0][0]), step(0, *rows[0][1]))
+        self.nar("Adding b gives counts two and one, so this substring scores one.", step(0, *rows[0][2]))
+        self.nar("The next two extensions also score one each, so the total is now three.",
+                 step(0, *rows[0][3]), step(0, *rows[0][4]))
+        self.nar("For the second start we clear the counts and extend again.",
+                 *[step(1, *t) for t in rows[1][:3]])
+        self.nar("Only abcb scores, with two b's against one a, so the total becomes four.",
+                 step(1, *rows[1][3]))
+        self.nar("From the third start, bcb scores one, and the total reaches five.",
+                 *[step(2, *t) for t in rows[2]])
         ans = bdg("total beauty = 5", -3.3, -2.6, GRNc, 34)
-        self.nar("The total here is five.",
-                 *[step(2, *t) for t in rows[2]], *[step(3, *t) for t in rows[3]], step(4, *rows[4][0]),
+        self.nar("The last two starts only give substrings with equal counts, so they add nothing.",
+                 *[step(3, *t) for t in rows[3]], step(4, *rows[4][0]),
                  lambda: [cp.off(), FadeIn(ans)])
 
+    def sc03c_beautyedges(self):
+        title = self.title_bar("Edge cases and cost")
+        rows = [eg_row(2.0, '"a"', "0", "one substring, one letter"),
+                eg_row(0.9, '"abc"', "0", "all counts are always equal"),
+                eg_row(-0.2, '"aaaa"', "0", "one kind of letter: max equals min"),
+                eg_row(-1.3, '"aab"', "1", "only the whole string scores")]
+        self.nar("A single letter, or a string with all different letters, totals zero.",
+                 [FadeIn(title), FadeIn(rows[0])], lambda: FadeIn(rows[1]))
+        self.nar("One repeated letter also totals zero.", lambda: FadeIn(rows[2]))
+        self.nar("In aab only the full string has unequal counts.", lambda: FadeIn(rows[3]))
+        skip = tx("the minimum must skip letters with count zero", 0, -2.1, 28, GLD)
+        self.nar("The test for a positive count matters, or the minimum would always be zero.", lambda: FadeIn(skip))
+        c = costs(r"O(26\,n^2)", r"O(1)", -3.0)
+        self.nar("Each of the order n squared substrings scans twenty six counts, with constant memory.", lambda: FadeIn(c))
+
     def sc04_revwords(self):
-        title = self.title_bar("4. Reverse every word")
+        title = self.title_bar("Reverse every word")
+        ex = mono('"Let us learn"  ->  "teL su nrael"', 0, 2.2, 36, GRNc)
+        self.nar("We reverse the letters inside each word but keep the words in their order.",
+                 lambda: [FadeIn(title), FadeIn(ex)])
+        naive = VGroup(tx("simple way: collect each word, reverse a copy, glue it to a new string", 0, 0.9, 28, REDc),
+                       cost("time", r"O(n)", GREY_B, P2(-2.6, 0.1), 40), cost("extra memory", r"O(n)", REDc, P2(2.6, 0.1), 40))
+        self.nar("The simple way copies each word out, reverses it and appends it to a new string.",
+                 lambda: FadeIn(naive[0]))
+        self.nar("It is linear in time, but it needs a second string as large as the first.",
+                 lambda: FadeIn(naive[1]), lambda: FadeIn(naive[2]))
+        A = AV(list("Let"), cx=0, y=-1.5, w=0.9, fs=36, idx=False)
+        key = tx("swap the two ends, then move both inwards", 0, -2.6, 30, GLD)
+        self.nar("We can do it in place, by swapping the two ends of a word and moving inwards.",
+                 lambda: FadeIn(A.g), lambda: [*A.swap(0, 2), FadeIn(key)])
+        self.nar("A word ends at a space or at the end of the string.", still())
+
+    def sc04b_revrun(self):
+        title = self.title_bar("Reverse words: dry run")
         s = "Let us learn"
         A = AV([c if c != " " else "_" for c in s], cx=-3.35, y=1.7, w=0.5, fs=30, idx=False)
         for i, c in enumerate(s):
@@ -261,7 +480,7 @@ class D52(DS):
         lab = tx("grey cells are spaces", -3.35, 2.6, 22, GREY_C)
         words = [(0, 2), (4, 5), (7, 11)]
         unders = VGroup(*[Line(P2(A.c[a][0] - 0.2, 1.3), P2(A.c[b][0] + 0.2, 1.3), color=PUR, stroke_width=6) for a, b in words])
-        self.nar("Reverse the letters of each word but keep the word order.",
+        self.nar("Trace the code on three words.",
                  lambda: [FadeIn(title), FadeIn(A.g), FadeIn(lab)], lambda: FadeIn(unders))
         cp = CP(CODE_REV, 0.4, 2.1, fs=22, lh=0.46, w=6.2)
         pl = Ptr(A, "l", 0, GLD)
@@ -290,10 +509,27 @@ class D52(DS):
                     first = False
                 st = i + 1
         assert "".join(cur) == "teL su nrael"
-        self.nar("Walk to each space, and reverse the piece before it with two pointers.", *steps)
+        self.nar("The variable st marks where the current word starts, and i scans for its end.", steps[0])
+        self.nar("At the first space, l is on L and r is on t, and one swap gives teL.", *steps[1:3])
+        self.nar("The next word is us, and swapping its two letters gives su.", *steps[3:5])
+        self.nar("For learn, which ends at the end of the string, we first swap l and n.", *steps[5:7])
+        self.nar("Then we swap e and r, and the pointers meet at a, which stays.", *steps[7:])
         ans = bdg("teL su nrael", -3.35, -1.6, GRNc, 34)
         self.nar("We get teL su nrael.",
                  lambda: [cp.off(), FadeOut(pl.g), FadeOut(pr.g), *[box(A, i, GRNc) for i, c in enumerate(s) if c != " "], FadeIn(ans)])
+
+    def sc04c_revedges(self):
+        title = self.title_bar("Edge cases and cost")
+        rows = [eg_row(2.0, '""', '""', "the loop runs once and does nothing"),
+                eg_row(0.9, '"a b"', '"a b"', "one letter words stay the same"),
+                eg_row(-0.2, '"  ab  "', '"  ba  "', "extra spaces are empty words"),
+                eg_row(-1.3, '"abc"', '"cba"', "no space: the end closes the word")]
+        self.nar("An empty string is handled without any swap.", [FadeIn(title), FadeIn(rows[0])])
+        self.nar("One letter words do not change.", lambda: FadeIn(rows[1]))
+        self.nar("Several spaces in a row just give empty words, and the spaces stay put.", lambda: FadeIn(rows[2]))
+        self.nar("The condition that i equals n closes the last word.", lambda: FadeIn(rows[3]))
+        c = costs(r"O(n)", r"O(1)", -2.5)
+        self.nar("Each character is scanned once and swapped at most once, with constant extra memory.", lambda: FadeIn(c))
 
     def sc90_recap(self):
         h = tx("Recap", 0, 3.1, 34, GLD)
