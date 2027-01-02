@@ -1,4 +1,6 @@
 from qhelp_E import *
+from three_d import ThreeD
+from up3d_b import Up3D, unit, surf, pline, arrow3
 
 
 def leg(l, c):
@@ -45,43 +47,46 @@ def disc_phi(rho, z):
     return out * (TAU / 64) * z / TAU
 
 
-class Q05(PH):
+class Q05(Up3D, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
         self.title_card("Practice questions, Topic 5", "Laplace's equation and separation of variables")
 
     # ------------------------------------------------------------ Q23
-    def _cube(self, o=P2(-5.8, -2.1), s=3.2):
-        d = P2(1.3, 0.9)
-        A = [o, o + RIGHT * s, o + RIGHT * s + UP * s, o + UP * s]
-        B = [p + d for p in A]
-        top = Polygon(A[3], A[2], B[2], B[3], color=REDc, stroke_width=3).set_fill(REDc, 0.35)
-        bot = Polygon(A[0], A[1], B[1], B[0], color=REDc, stroke_width=3).set_fill(REDc, 0.35)
-        edges = VGroup(*[Line(A[i], A[(i + 1) % 4], color=GREY_B) for i in range(4)], *[Line(B[i], B[(i + 1) % 4], color=GREY_D) for i in range(4)], *[Line(A[i], B[i], color=GREY_D) for i in range(4)])
-        return top, bot, edges
-
     def sc01_q23ask(self):
-        h = Q(23, "A cube with two faces at V")
-        top, bot, ed = self._cube()
-        lt = lbl("V", P2(-3.6, 1.55), REDc, 34)
-        lb = lbl("V", P2(-3.6, -1.65), REDc, 34)
-        l0 = lbl(r"\text{4 side walls: }0", P2(-3.9, -2.8), GREY_B)
-        ax = arr(P2(-6.4, -2.1), P2(-6.4, 1.6), WHITE, 3, 0.18)
-        zl = lbl("z", P2(-6.65, 1.4))
+        self.cam(72, -62, (-4.0, -0.4))
+        h = self.hud(ttl("A cube with two faces at V"))
+        s = 1.5
+        c = lambda i, j, k: s * np.array([i, j, k], dtype=float)
+
+        def face(pts, col, op):
+            f = Polygon(*pts, color=col, stroke_width=3).set_fill(col, op)
+            return f.set_shade_in_3d(True)
+
+        top = face([c(-1, -1, 1), c(1, -1, 1), c(1, 1, 1), c(-1, 1, 1)], REDc, 0.5)
+        bot = face([c(-1, -1, -1), c(1, -1, -1), c(1, 1, -1), c(-1, 1, -1)], REDc, 0.5)
+        walls = VGroup(*[face([c(*p, -1), c(*q, -1), c(*q, 1), c(*p, 1)], GREY_B, 0.07)
+                         for p, q in [((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))]])
+        lt = self.lab3("V", [0, 0, 2.05], REDc, 36)
+        lb = self.lab3("V", [0, 0, -2.05], REDc, 36)
+        l0 = self.hud(lbl(r"\text{4 side walls: }0", P2(-4.0, -3.35), GREY_B))
+        ax = arrow3(c(-1, -1, -1) + np.array([-0.55, 0, 0]), c(-1, -1, 1) + np.array([-0.55, 0, 0.5]), WHITE, 3)
+        zl = self.lab3("z", c(-1, -1, 1) + np.array([-0.85, 0, 0.5]))
         a1 = Tn("A cube of side a has the faces z = 0 and z = a at potential V. The other four faces are at zero.")
         a2 = Tn("(a) Find the potential inside.")
         a3 = Tn("(b) Evaluate it at the centre to three figures. How many terms were needed? Compare with the average of the wall potentials.")
         a4 = Tn("(c) Find the surface charge on the face z = a. How does it behave at the edges?")
         stack(a1, a2, a3, a4, buff=0.5)
-        self.nar("Question twenty three is a box with a simple looking boundary. A cube of side a has its bottom and top at potential V. The four side walls are grounded. Part a asks for the potential everywhere inside. Part b asks for the number at the centre, and how fast the series delivers it. Part c asks for the charge on the top face, and what happens at its edges.",
-                 [FadeIn(h), Create(ed), FadeIn(a1)],
-                 [FadeIn(top), FadeIn(bot), FadeIn(lt), FadeIn(lb), GrowArrow(ax), FadeIn(zl)],
+        self.hud(a1, a2, a3, a4)
+        self.nar("This question is a box with a simple looking boundary. A cube of side a has its bottom and top at potential V. The four side walls are grounded. Part a asks for the potential everywhere inside. Part b asks for the number at the centre, and how fast the series delivers it. Part c asks for the charge on the top face, and what happens at its edges.",
+                 [FadeIn(h), FadeIn(walls), FadeIn(a1)],
+                 [FadeIn(top), FadeIn(bot), FadeIn(lt), FadeIn(lb), Create(ax), FadeIn(zl)],
                  FadeIn(l0),
-                 FadeIn(a2),
+                 [FadeIn(a2)] + self.swing(3.0, 72, -40),
                  FadeIn(a3),
-                 FadeIn(a4))
+                 [FadeIn(a4)] + self.swing(3.0, 55, -55))
 
     def sc02_q23sep(self):
-        h = Q(23, "(a)  Separate and fit")
+        h = ttl("(a)  Separate and fit")
         x0, w = -6.2, 4.6
 
         def mode(n, col, y):
@@ -110,8 +115,8 @@ class Q05(PH):
                  [Create(m3), Create(m5), FadeIn(ml[1]), FadeIn(ml[2])])
 
     def sc03_q23centre(self):
-        h = Q(23, "(b)  The centre")
-        g, c2p = plot(-6.2, -1.9, 4.6, 3.6, (0.5, 4.5), (0.32, 0.35), xt=[(1, "1"), (2, "3"), (3, "4"), (4, "6")], yt=[(0.32, "0.32"), (1 / 3, r"1/3"), (0.35, "0.35")], xlab=r"\text{terms}", ylab=r"\Phi_c/V")
+        h = ttl("(b)  The centre")
+        g, c2p = plot(-6.2, -0.7, 4.6, 2.8, (0.5, 4.5), (0.32, 0.35), xt=[(1, "1"), (2, "3"), (3, "4"), (4, "6")], yt=[(0.32, "0.32"), (1 / 3, r"1/3"), (0.35, "0.35")], xlab=r"\text{terms}", ylab=r"\Phi_c/V")
         third = DashedLine(c2p(0.5, 1 / 3), c2p(4.5, 1 / 3), color=GLD, stroke_width=3)
         vals = [0.34755, 0.33250, 0.33296, 0.33339]
         dots = VGroup(*[Dot(c2p(i + 1, v), color=EC, radius=0.11) for i, v in enumerate(vals)])
@@ -124,19 +129,23 @@ class Q05(PH):
         e5 = Mq(r"3\,\Phi_c=V\ \Rightarrow\ \Phi_c=\frac V3=\frac{V+V+0+0+0+0}{6}", GRNc)
         stack(e1, e2, e3, e4, t1, e5, buff=0.45)
         bx = boxed(e5)
-        self.nar("At the centre each sine is plus or minus one. The first term already gives nearly point three four eight. The two mixed terms, counted separately, subtract one and a half percent. The third step, the three three term, barely moves it. So four terms give point three three three to three figures. There is also an exact answer with no series at all. Take this cube in its three orientations and add them. The sum has every face at V, so it equals V inside. By symmetry the three centres are equal, so each is V over three, the average of the six walls.",
+        om = self.omg("curious", (-6.28, -3.22))
+        q = self.ask("Any way without a series?", om, RIGHT)
+        self.nar("At the centre each sine is plus or minus one. The first term already gives nearly point three four eight. The two mixed terms, counted separately, subtract about point zero one five. The third step, the three three term, barely moves it. So four terms give point three three three to three figures. Can we get this number with no series at all? Yes, exactly. Take this cube in its three orientations and add them. The sum has every face at V, so it equals V inside. By symmetry the three centres are equal, so each is V over three, the average of the six walls.",
                  [FadeIn(h), FadeIn(g), FadeIn(e1)],
                  [FadeIn(dots[0]), FadeIn(vl[0]), FadeIn(e2)],
                  [FadeIn(dots[1]), FadeIn(vl[1])],
                  [FadeIn(dots[2]), FadeIn(vl[2]), FadeIn(e3)],
                  [FadeIn(dots[3]), FadeIn(vl[3]), Create(third), FadeIn(e4)],
-                 FadeIn(t1),
+                 [FadeIn(om), FadeIn(q)],
+                 [FadeOut(q), om.to_pose("happy"), FadeIn(t1)],
                  still(),
                  still(),
-                 [FadeIn(e5), Create(bx)])
+                 [FadeOut(om), FadeIn(e5), Create(bx)])
 
     def sc04_q23sigma(self):
-        h = Q(23, "(c)  Charge on the top face")
+        self.cam(68, -55, (-4.1, 0.25))
+        h = self.hud(ttl("(c)  Charge on the top face"))
         O, s = P2(-6.2, -2.3), 3.4
         f = lambda X, Y: cube_slice((X - O[0]) / s, (Y - O[1]) / s)
         sq = Square(s, color=GREY_B, stroke_width=4).move_to(O + P2(s / 2, s / 2))
@@ -148,21 +157,48 @@ class Q05(PH):
         t1 = Tn("Near an edge: two faces at 90 degrees, jump V.", GLD)
         e3 = Mq(r"\Phi\simeq\frac{2V}{\pi}\,\theta\quad\Rightarrow\quad\sigma\simeq\frac{2\epsilon_0V}{\pi s}", GRNc, 36)
         t2 = Tn("Total charge diverges logarithmically; a real gap cuts it off.")
-        chk = Mq(r"\text{series: }s\sigma/\epsilon_0V=0.63\ \text{at}\ s=0.02a\ \ (2/\pi=0.64)", GREY_B, 28)
+        chk = Mq(r"\text{series: }s\sigma/\epsilon_0V=0.64\ \text{at}\ s=0.02a\ \ (2/\pi=0.64)", GREY_B, 28)
         stack(e1, e2, t1, e3, t2, chk, buff=0.42)
         bx = boxed(e2)
         corner = O + P2(0, s)
         arc = Arc(radius=0.6, start_angle=-PI / 2, angle=PI / 2, color=GLD, stroke_width=4).shift(corner)
         th = lbl(r"\theta", corner + P2(0.55, -0.6), GLD)
-        self.nar("The normal at the top face points down into the cavity, so the density is epsilon nought times the z derivative. Differentiate the series, and each term picks up gamma times a hyperbolic tangent. On a slice through the middle, the equipotentials bunch up at the corners. That is where the top, at V, meets a grounded wall. Very close to an edge the geometry is just two planes at right angles, with a jump V. The potential grows linearly with the angle, so the field is two V over pi s. The density diverges as one over the distance. The total charge then diverges like a logarithm, which a real narrow gap would cut off.",
-                 [FadeIn(h), Create(sq), FadeIn(faces), FadeIn(e1)],
+        flat = VGroup(sq, faces, eq, sl, arc, th)
+        self.hud(e1, e2, t1, e3, t2, chk, bx, sq, faces, eq, sl, arc, th)
+        # the charge density on the top face, from the series with smoothing factors
+        grid = 0.03 + 0.94 * (1 - np.cos(PI * np.linspace(0, 1, 49))) / 2
+        n = np.arange(1, 601, 2)
+        S = np.sin(PI * np.multiply.outer(grid, n)) * np.sinc(n / 601) / n
+        G = PI * np.hypot(n[:, None], n[None, :])
+        sig = 16 / PI ** 2 * S @ (G * np.tanh(G / 2)) @ S.T
+        side = 2.7
+
+        def sheet(u, v):
+            x, y = (0.03 + 0.94 * (1 - np.cos(PI * t)) / 2 for t in (u, v))
+            i = min(47, int(np.searchsorted(grid, x, "right")) - 1)
+            j = min(47, int(np.searchsorted(grid, y, "right")) - 1)
+            a = (x - grid[i]) / (grid[i + 1] - grid[i])
+            b = (y - grid[j]) / (grid[j + 1] - grid[j])
+            val = (1 - a) * (1 - b) * sig[i, j] + a * (1 - b) * sig[i + 1, j] + (1 - a) * b * sig[i, j + 1] + a * b * sig[i + 1, j + 1]
+            return np.array([side * (x - 0.5), side * (y - 0.5), 0.07 * val - 0.55])
+
+        dens = surf(sheet, (0, 1), (0, 1), (18, 18), GLD, 0.55, 0.8, 0.9)
+        dens.important = True
+        base = pline([[side * i / 2, side * j / 2, -0.55] for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]], REDc, 4)
+        dl = self.hud(lbl(r"\sigma\ \text{on the top face, as height}", P2(-4.1, 2.35), GLD, 28))
+        om = self.omg("surprised", (-6.28, -3.22))
+        q = self.ask("Infinite charge, really?", om, RIGHT)
+        self.nar("The normal at the top face points down into the cavity, so the density is epsilon nought times the z derivative. Differentiate the series, and each term picks up gamma times a hyperbolic tangent. On a slice through the middle, the equipotentials bunch up at the corners. That is where the top, at V, meets a grounded wall. Very close to an edge the geometry is just two planes at right angles, with a jump V. The potential grows linearly with the angle, so the field is two V over pi s. The density diverges as one over the distance. Here it is over the whole face, rising steeply toward all four edges. Can a real box really carry that much charge? The total diverges only like a logarithm, and a real narrow gap cuts it off.",
+                 [FadeIn(h), FadeIn(sq), FadeIn(faces), FadeIn(e1)],
                  [FadeIn(e2), Create(bx)],
                  [cont(Create(eq), 3.0), FadeIn(sl)],
                  Indicate(faces[1], color=GLD),
                  [FadeIn(t1), Create(arc), FadeIn(th)],
                  FadeIn(e3),
                  FadeIn(chk),
-                 FadeIn(t2))
+                 [FadeOut(flat), FadeIn(base), FadeIn(dens), FadeIn(dl)],
+                 [FadeIn(om), FadeIn(q)] + self.swing(4.0, 76, -30),
+                 [FadeOut(q), om.to_pose("neutral"), FadeIn(t2)])
 
     # ------------------------------------------------------------ Q24
     def _spheres(self, O=P2(-3.9, -0.3), a=1.1, b=2.4):
@@ -175,23 +211,35 @@ class Q05(PH):
         return VGroup(ia, ib, oa, ob, eq), labs
 
     def sc05_q24ask(self):
-        h = Q(24, "Two cut spheres with swapped halves")
-        g, labs = self._spheres()
+        self.cam(74, -90, (-4.3, -0.3))
+        h = self.hud(ttl("Two cut spheres with swapped halves"))
+        a, b = 1.1, 2.35
+
+        def half(r, th0, th1, p0, p1, col, op):
+            return surf(lambda u, v: r * unit(u, v), (th0, th1), (p0, p1), (6, 12), col, op, 0.6, 0.6)
+
+        inner = VGroup(half(a, 0, PI / 2, 0, TAU, REDc, 0.65), half(a, PI / 2, PI, 0, TAU, GREY_B, 0.4))
+        outer = VGroup(half(b, 0, PI / 2, 0, PI, GREY_B, 0.22), half(b, PI / 2, PI, 0, PI, REDc, 0.3))
+        rims = VGroup(*[pline([r * unit(PI / 2, p) for p in np.linspace(0, TAU, 80)], GREY_B, 2) for r in (a, b)])
+        labs = VGroup(self.lab3("V", [0, 0, a + 0.35], REDc, 34), self.lab3("0", [0, -a, -0.75], GREY_B, 34),
+                      self.lab3("0", [0, 0, b + 0.3], GREY_B, 34), self.lab3("V", [0, 0, -b - 0.3], REDc, 34),
+                      self.lab3("a", [a - 0.2, 0, 0.28]), self.lab3("b", [b - 0.2, 0, 0.28]))
         a1 = Tn("Concentric spheres of radii a < b are cut by the same equatorial plane.")
         a2 = Tn("The upper half of the inner sphere and the lower half of the outer one are at V. The other halves are at zero.")
         a3 = Tn("Find the potential between them up to l = 4.")
         a4 = Tn("Check the limits b → ∞ and a → 0.", GLD)
         stack(a1, a2, a3, a4, buff=0.55)
-        self.nar("Question twenty four is about two concentric spheres. Both are cut at the equator into two insulated halves. The inner sphere has its top half at V, and the outer one its bottom half. The other halves are grounded. We need the potential in the space between, through the fourth Legendre order. Then we test the answer by removing one sphere or the other.",
-                 [FadeIn(h), Create(g), FadeIn(a1)],
-                 [FadeIn(labs)],
-                 FadeIn(a2),
+        self.hud(a1, a2, a3, a4)
+        self.nar("This question is about two concentric spheres. Both are cut at the equator into two insulated halves. The inner sphere has its top half at V, and the outer one its bottom half. The other halves are grounded. We need the potential in the space between, through the fourth Legendre order. Then we test the answer by removing one sphere or the other.",
+                 [FadeIn(h), FadeIn(inner), FadeIn(outer), FadeIn(a1)],
+                 [FadeIn(rims)] + self.swing(3.0, 68, -70),
+                 [FadeIn(labs), FadeIn(a2)],
                  FadeIn(a3),
-                 FadeIn(a4),
-                 still())
+                 [FadeIn(a4)] + self.swing(3.0, 60, -110),
+                 self.swing(3.0, 74, -90))
 
     def sc06_q24expand(self):
-        h = Q(24, "Expand the boundary data")
+        h = ttl("Expand the boundary data")
         g, c2p = plot(-6.2, -1.6, 4.6, 3.0, (-1, 1), (-0.25, 1.3), xt=[(-1, "-1"), (1, "1")], yt=[(0.5, "1/2"), (1, "1")], xlab=r"\cos\theta", ylab="f/V")
         cl = lambda l: (leg(l - 1, 0.0) - leg(l + 1, 0.0)) / 2
 
@@ -221,7 +269,7 @@ class Q05(PH):
                  still())
 
     def sc07_q24solve(self):
-        h = Q(24, "Solve order by order")
+        h = ttl("Solve order by order")
         e1 = Mq(r"l=0:\quad A_0+\frac{B_0}{a}=\frac V2,\quad A_0+\frac{B_0}{b}=\frac V2\ \Rightarrow\ A_0=\frac V2,\ B_0=0", w=13)
         e2 = Mq(r"l\ \text{odd}:\quad A_la^l+B_la^{-l-1}=Vc_l,\qquad A_lb^l+B_lb^{-l-1}=-Vc_l", w=13)
         e3 = Mq(r"\text{multiply by }a^{l+1},\,b^{l+1}\ \text{and subtract:}\quad A_l\big(b^{2l+1}-a^{2l+1}\big)=-Vc_l\big(b^{l+1}+a^{l+1}\big)", w=13)
@@ -241,7 +289,7 @@ class Q05(PH):
                  FadeIn(t))
 
     def sc08_q24check(self):
-        h = Q(24, "The picture and the two limits")
+        h = ttl("The picture and the two limits")
         O, a, b = P2(-3.9, -0.3), 1.2, 2.4
         g, labs = self._spheres(O, a, b)
 
@@ -274,31 +322,36 @@ class Q05(PH):
 
     # ------------------------------------------------------------ Q25
     def sc09_q25ask(self):
-        h = Q(25, "A charged conducting disc")
-        O = P2(-3.9, -0.7)
-        disc = Ellipse(width=4.2, height=1.1, color=RHO, stroke_width=4).set_fill(RHO, 0.3).move_to(O)
-        zax = arr(O + DOWN * 1.6, O + UP * 3.2, GREY_B, 3, 0.18)
-        Rl = lbl("R", O + P2(1.1, 0.0))
-        P = O + P2(2.0, 2.4)
-        rv = arr(O, P, EC, 3)
-        rl = lbl(r"(r,\theta)", P + P2(0.1, 0.35), EC)
-        vl = lbl("V", O + P2(-2.5, 0.0), RHO, 34)
+        self.cam(72, -75, (-4.1, -0.7))
+        h = self.hud(ttl("A charged conducting disc"))
+        R = 1.8
+        disc = surf(lambda s, p: np.array([s * np.cos(p), s * np.sin(p), 0.0]), (0.001, R), (0, TAU), (4, 24), RHO, 0.35)
+        dens = surf(lambda s, p: np.array([s * np.cos(p), s * np.sin(p), 0.36 / np.sqrt(1 - (s / R) ** 2)]),
+                    (0.001, 0.975 * R), (0, TAU), (9, 24), RHO, 0.22, 0.8, 0.8)
+        zax = arrow3([0, 0, -1.4], [0, 0, 3.1], GREY_B, 3)
+        Rl = VGroup(Line(ORIGIN, R * unit(PI / 2, -0.6), color=WHITE), self.lab3("R", 0.6 * R * unit(PI / 2, -0.6) + np.array([0, 0, -0.3])))
+        P = 3.0 * unit(42 * DEGREES, 0.25)
+        rv = arrow3(ORIGIN, P, EC, 4)
+        rl = self.lab3(r"(r,\theta)", P + np.array([0.15, 0, 0.35]), EC)
+        vl = self.lab3("V", [-R - 0.65, 0, 0], RHO, 34)
+        dl = self.hud(lbl(r"\text{density drawn as height (illustrative scale)}", P2(-4.1, -3.4), GREY_B, 26))
         a1 = Tn("A conducting disc of radius R is held at V. Use that its charge density is proportional to")
         a2 = Mq(r"\frac{1}{\sqrt{R^2-\rho^2}}")
         a3 = Tn("Show that for r > R")
         a4 = Mq(r"\Phi=\frac{2V}{\pi}\frac Rr\sum_{l=0}^\infty\frac{(-1)^l}{2l+1}\Big(\frac Rr\Big)^{2l}P_{2l}(\cos\theta)")
         a5 = Tn("Then find the potential for r < R, and the capacitance.")
         stack(a1, a2, a3, a4, a5, buff=0.36)
-        self.nar("Question twenty five is a thin conducting disc held at potential V. We are given the shape of its charge density, which piles up at the rim. We have to show that far from the disc the potential is a series in even Legendre polynomials. Then we find the potential inside the sphere of radius R as well. Finally we extract the capacitance.",
-                 [FadeIn(h), FadeIn(disc), GrowArrow(zax), FadeIn(Rl), FadeIn(vl), FadeIn(a1), FadeIn(a2)],
-                 Indicate(disc, scale_factor=1.04),
-                 [FadeIn(a3), FadeIn(a4), GrowArrow(rv), FadeIn(rl)],
-                 FadeIn(a5),
-                 still())
+        self.hud(a1, a2, a3, a4, a5)
+        self.nar("This question is a thin conducting disc held at potential V. We are given the shape of its charge density, which piles up at the rim. We have to show that far from the disc the potential is a series in even Legendre polynomials. Then we find the potential inside the sphere of radius R as well. Finally we extract the capacitance.",
+                 [FadeIn(h), FadeIn(disc), Create(zax), FadeIn(Rl), FadeIn(vl), FadeIn(a1), FadeIn(a2)],
+                 [FadeIn(dens), FadeIn(dl)] + self.swing(3.0, 64, -55),
+                 [FadeIn(a3), FadeIn(a4), Create(rv), FadeIn(rl)],
+                 [FadeIn(a5)] + self.swing(3.0, 80, -95),
+                 self.swing(3.0, 60, -75))
 
     def sc10_q25axis(self):
-        h = Q(25, "First, the axis fixes everything")
-        g, c2p = plot(-6.2, -1.9, 4.6, 3.3, (0, 0.999), (0, 4.0), xt=[(0.5, "0.5"), (0.999, "1")], yt=[(1, "1"), (3, "3")], xlab=r"\rho/R", ylab=r"\sigma/C")
+        h = ttl("First, the axis fixes everything")
+        g, c2p = plot(-6.2, -1.9, 4.6, 3.3, (0, 0.999), (0, 4.0), xt=[(0.5, "0.5"), (0.999, "1")], yt=[(1, "1"), (3, "3")], xlab=r"\rho/R", ylab=r"\sigma R/C")
         sg = curve(c2p, lambda u: 1 / np.sqrt(1 - u * u), 0, 0.999, RHO, 5, clip=(0, 4.0))
         lab = lbl(r"\sigma=\frac{C}{\sqrt{R^2-\rho^2}}\ \text{(both faces together)}", P2(-3.9, -2.8), RHO, 28)
         key = Tn("Key idea: an axially symmetric potential is fixed by its values on the axis.", GLD)
@@ -320,13 +373,23 @@ class Q05(PH):
                  [FadeIn(e5), Create(bx)])
 
     def sc11_q25out(self):
-        h = Q(25, "Extend off the axis")
-        O, s = P2(-3.9, -0.3), 1.6
-        f = lambda X, Y: oblate(np.abs(X - O[0]) / s, (Y - O[1]) / s + 1e-9)
-        eq = heat_lines(f, [0.3, 0.4, 0.55, 0.7, 0.85], (O[0] - 3.0, O[0] + 3.0), (O[1] - 2.9, O[1] + 2.9), cols=(BLUEc, REDc), n=200)
-        disc = Line(O + LEFT * s, O + RIGHT * s, color=RHO, stroke_width=10)
-        sph = DashedVMobject(Circle(radius=s, color=WHITE, stroke_width=2).move_to(O), num_dashes=36)
-        sl = lbl("r=R", O + P2(1.5, 1.45))
+        self.cam(76, -90, (-3.9, -0.3))
+        h = self.hud(ttl("Extend off the axis"))
+        s = 1.25
+        disc = surf(lambda r, p: np.array([r * np.cos(p), r * np.sin(p), 0.0]), (0.001, s), (0, TAU), (3, 20), RHO, 0.8)
+        # exact level surfaces: oblate spheroids with cosh(mu) = 1 / sin(pi v / 2), cut open toward the viewer
+        shells_ = []
+        for v, col in [(0.7, REDc), (0.55, PUR), (0.4, BLUEc)]:
+            ch = 1 / np.sin(PI * v / 2)
+            sh_ = 1 / np.tan(PI * v / 2)
+            shells_.append(surf(lambda u, p, ch=ch, sh_=sh_: s * np.array([ch * np.sin(u) * np.cos(p), ch * np.sin(u) * np.sin(p), sh_ * np.cos(u)]),
+                                (0, PI), (0, PI), (10, 12), col, 0.22, 0.6, 0.5))
+        f = lambda X, Y: oblate(np.abs(X) / s, Y / s + 1e-9)
+        eq = heat_lines(f, [0.4, 0.55, 0.7, 0.85], (-2.7, 2.7), (-2.4, 2.4), cols=(BLUEc, REDc), n=200)
+        eq.rotate(PI / 2, axis=RIGHT, about_point=ORIGIN)
+        sph = DashedVMobject(pline([s * unit(t, 0) for t in np.linspace(0, TAU, 80)], WHITE, 2), num_dashes=36)
+        zax = arrow3([0, 0, -2.2], [0, 0, 2.5], GREY_B, 2)
+        sl = self.lab3("r=R", [1.15, 0, 1.15])
         e1 = Mq(r"z>R:\quad\arctan\frac Rz=\sum_{l=0}^\infty\frac{(-1)^l}{2l+1}\Big(\frac Rz\Big)^{2l+1}")
         t1 = Mq(r"\text{decaying solution matching it:}", GLD, 28)
         e2 = Mq(r"z^{-2l-1}\ \to\ r^{-2l-1}P_{2l}(\cos\theta)\qquad(P_{2l}(1)=1)")
@@ -336,18 +399,19 @@ class Q05(PH):
         t3 = Mq(r"\theta=\tfrac\pi2:\ P_{2l+1}(0)=0\ \Rightarrow\ \Phi=V", GREY_B, 28)
         stack(e1, t1, e2, e3, t2, e4, t3, buff=0.3)
         b1, b2 = boxed(e3), boxed(e4)
-        self.nar("Outside radius R, expand the arctangent in powers of R over z. Each term is the axis value of a decaying solution of Laplace's equation. So we attach the matching Legendre polynomial, which equals one on the axis. That is the requested series, with even orders only, as the up and down symmetry demands. The picture shows the exact level surfaces, flattened near the disc and nearly spherical far away. Inside the sphere, rewrite the arctangent as pi over two minus the complementary one, and expand in z over R. Now odd polynomials appear, taken with the absolute value of cosine theta. On the disc every odd term vanishes, so the potential is V.",
-                 [FadeIn(h), FadeIn(e1), FadeIn(disc)],
+        self.hud(e1, t1, e2, e3, t2, e4, t3, b1, b2)
+        self.nar("Outside radius R, expand the arctangent in powers of R over z. Each term is the axis value of a decaying solution of Laplace's equation. So we attach the matching Legendre polynomial, which equals one on the axis. That is the requested series, with even orders only, as the up and down symmetry demands. The picture shows the exact level surfaces, cut open, flattened near the disc and rounder farther out. Inside the sphere, rewrite the arctangent as pi over two minus the complementary one, and expand in z over R. Now odd polynomials appear, taken with the absolute value of cosine theta. On the disc every odd term vanishes, so the potential is V.",
+                 [FadeIn(h), FadeIn(e1), FadeIn(disc), FadeIn(zax)],
                  FadeIn(t1),
                  FadeIn(e2),
                  [FadeIn(e3), Create(b1)],
-                 [cont(Create(eq), 3.0), Create(sph), FadeIn(sl)],
-                 [FadeIn(t2)],
+                 [*[FadeIn(m) for m in shells_], cont(Create(eq), 3.0), Create(sph), FadeIn(sl)] + self.swing(3.0, 68, -72),
+                 [FadeIn(t2)] + self.swing(3.0, 88, -90),
                  [FadeIn(e4), Create(b2)],
-                 FadeIn(t3))
+                 [FadeIn(t3)] + self.swing(3.0, 70, -105))
 
     def sc12_q25cap(self):
-        h = Q(25, "Capacitance and a check")
+        h = ttl("Capacitance and a check")
         g, c2p = plot(-6.2, -2.0, 4.6, 3.6, (0, 3), (0, 1.1), xt=[(1, "1"), (2, "2"), (3, "3")], yt=[(0.5, "0.5"), (1, "1")], xlab="r/R", ylab=r"\Phi/V")
         ex = curve(c2p, lambda r: 2 / PI * np.arctan(1 / max(r, 1e-6)), 0, 3, WHITE, 7)
         out_ = curve(c2p, lambda r: 2 / PI * sum((-1) ** l / (2 * l + 1) * r ** (-2 * l - 1) for l in range(12)), 1.02, 3, GLD, 3)
@@ -378,29 +442,34 @@ class Q05(PH):
         return O, R, up, lo
 
     def sc13_q26ask(self):
-        h = Q(26, "Holding two hemispheres together")
-        O, R, up, lo = self._shell()
-        up.set_color(GREY_B)
-        lo.set_color(GREY_B)
-        ef = VGroup(*[arr(O + P2(x, -2.9), O + P2(x, -1.9), EC, 4, 0.2) for x in (-2.4, -1.2, 0, 1.2, 2.4)])
-        el = lbl("E_0", O + P2(2.8, -2.4), EC)
-        al = VGroup(Line(O, O + R * P2(np.cos(0.6), np.sin(0.6)), color=GREY_D), lbl("a", O + P2(0.45, 0.6), GREY_B))
-        cut = DashedLine(O + LEFT * 2.3, O + RIGHT * 2.3, color=GLD)
+        self.cam(76, -70, (-4.1, -0.2))
+        h = self.hud(ttl("Holding two hemispheres together"))
+        R = 1.45
+
+        def half(th0, th1):
+            return surf(lambda u, v: R * unit(u, v), (th0, th1), (0, TAU), (7, 20), GREY_B, 0.45, 0.7, 0.7)
+
+        up, lo = half(0, PI / 2), half(PI / 2, PI)
+        ef = VGroup(*[arrow3([x, y, -2.8], [x, y, -1.85], EC, 4) for x, y in [(-1.9, 0), (-0.7, -1.2), (0.7, 1.2), (1.9, 0), (0.7, -1.2), (-0.7, 1.2)]])
+        el = self.lab3("E_0", [2.5, 0, -2.3], EC, 32)
+        al = VGroup(Line(ORIGIN, R * unit(0.95, -0.4), color=WHITE), self.lab3("a", 0.6 * R * unit(0.95, -0.4) + np.array([-0.2, 0, 0.15]), WHITE))
+        cut = DashedVMobject(pline([2.0 * unit(PI / 2, p) for p in np.linspace(0, TAU, 80)], GLD, 4), num_dashes=40)
         a1 = Tn("An insulated conducting shell of radius a sits in a uniform field E0.")
         a2 = Tn("It is cut into two hemispheres by a plane normal to the field.")
         a3 = Tn("Find the force needed to hold the halves together:")
         a4 = Tn("(a) when the shell is uncharged,")
         a5 = Tn("(b) when it carries total charge Q.")
         stack(a1, a2, a3, a4, a5, buff=0.5)
-        self.nar("Question twenty six is a mechanics question hidden in electrostatics. A conducting spherical shell sits in a uniform field. It is cut across the field into two hemispheres. How hard must we hold them so they do not fly apart? First with no net charge, and then with total charge Q.",
-                 [FadeIn(h), FadeIn(up), FadeIn(lo), FadeIn(al), FadeIn(a1), *[GrowArrow(v) for v in ef], FadeIn(el)],
-                 [Create(cut), FadeIn(a2)],
-                 FadeIn(a3),
+        self.hud(a1, a2, a3, a4, a5)
+        self.nar("This question is a mechanics problem hidden in electrostatics. A conducting spherical shell sits in a uniform field. It is cut across the field into two hemispheres. How hard must we hold them so they do not fly apart? First with no net charge, and then with total charge Q.",
+                 [FadeIn(h), FadeIn(up), FadeIn(lo), FadeIn(al), FadeIn(a1), FadeIn(ef), FadeIn(el)],
+                 [Create(cut), FadeIn(a2)] + self.swing(3.0, 68, -45),
+                 [FadeIn(a3), up.animate.shift(OUT * 0.55), lo.animate.shift(IN * 0.25), FadeOut(al)],
                  [FadeIn(a4), FadeIn(a5)],
-                 still())
+                 self.swing(4.0, 74, -95))
 
     def sc14_q26sigma(self):
-        h = Q(26, "The surface charge and the pull on it")
+        h = ttl("The surface charge and the pull on it")
         O, R, up, lo = self._shell()
         Qv = ValueTracker(0.0)
 
@@ -436,7 +505,7 @@ class Q05(PH):
                  [FadeIn(e4), FadeIn(t1)])
 
     def sc15_q26force(self):
-        h = Q(26, "Integrate over each half")
+        h = ttl("Integrate over each half")
         O, R, up, lo = self._shell(R=1.4)
         fu = arr(O + P2(0, R + 0.2), O + P2(0, R + 1.6), REDc, 9, 0.3)
         fl = arr(O + P2(0, -R - 0.2), O + P2(0, -R - 1.1), BLUEc, 9, 0.3)
@@ -464,8 +533,8 @@ class Q05(PH):
                  [Create(bx), FadeIn(t2)])
 
     def sc16_q26check(self):
-        h = Q(26, "Checks, and one hidden assumption")
-        O, R, up, lo = self._shell()
+        h = ttl("Checks, and one hidden assumption")
+        O, R, up, lo = self._shell(P2(-3.9, 0.45), 1.2)
         sup = VGroup(Line(O + P2(2.6, -2.2), O + P2(2.6, 0), color=GREY_B, stroke_width=6), Line(O + P2(2.6, 0), O + P2(R + 0.1, 0), color=GREY_B, stroke_width=6))
         sl = lbl(r"\text{support}", O + P2(2.0, -2.5), GREY_B, 26)
         e1 = Mq(r"E_0=0:\quad F=\frac{Q^2}{32\pi\epsilon_0a^2}=\frac{\sigma^2}{2\epsilon_0}\,\pi a^2")
@@ -475,13 +544,16 @@ class Q05(PH):
         t3 = Tn("If an outside support holds only one half, the joint carries the boxed value plus or minus QE0/2.", GLD, 22)
         stack(e1, t1, e2, t2, t3, top=2.5, buff=0.6)
         tk = takeaway("Takeaway: separate the force that moves the whole body from the force that splits it.")
-        self.nar("First check: with no field, the answer is the uniform pressure times the area of the cut disc. The units of the field term are those of a pressure times an area. There is one assumption hiding in part b. The charged sphere as a whole is pushed by the field, and someone or something takes that push. My boxed value assumes the two halves share it equally. If only one half is held from outside, the joint carries half of Q E nought more or less. So separate the force that moves the body from the force that splits it.",
+        om = self.omg("doubtful", (-6.28, -3.22))
+        q = self.ask("Who takes QE0?", om, RIGHT)
+        self.nar("First check: with no field, the answer is the uniform pressure times the area of the cut disc. The units of the field term are those of a pressure times an area. There is one assumption hiding in part b. Who takes the force on the whole shell? The charged sphere as a whole is pushed by the field, and someone or something takes that push. My boxed value assumes the two halves share it equally. If only one half is held from outside, the joint carries half of Q E nought more or less. So separate the force that moves the body from the force that splits it.",
                  [FadeIn(h), FadeIn(up), FadeIn(lo), FadeIn(e1), FadeIn(t1)],
                  FadeIn(e2),
                  still(),
-                 FadeIn(t2),
+                 [FadeIn(om), FadeIn(q)],
+                 [FadeOut(q), om.to_pose("neutral"), FadeIn(t2)],
                  still(),
-                 [FadeIn(sup), FadeIn(sl), FadeIn(t3)],
+                 [FadeOut(om), FadeIn(sup), FadeIn(sl), FadeIn(t3)],
                  FadeIn(tk))
 
     # ------------------------------------------------------------ Q27
@@ -491,25 +563,34 @@ class Q05(PH):
         return O, R, r, l
 
     def sc17_q27ask(self):
-        h = Q(27, "A cylinder in two halves")
-        O, R, r, l = self._cyl()
-        v1 = lbl("V_1", O + P2(R + 0.45, 0), REDc, 34)
-        v2 = lbl("V_2", O + P2(-R - 0.45, 0), BLUEc, 34)
-        ph = arr(O, O + R * P2(np.cos(0.8), np.sin(0.8)), GREY_B, 3)
-        al = lbl(r"b,\ \varphi", O + P2(1.0, 0.45), GREY_B)
+        self.cam(58, -72, (-3.9, -0.5))
+        h = self.hud(ttl("A cylinder in two halves"))
+        R, L = 1.6, 1.5
+
+        def half(p0, p1, col):
+            return surf(lambda p, z: np.array([R * np.cos(p), R * np.sin(p), z]), (p0, p1), (-L, L), (12, 5), col, 0.4, 0.7, 0.7)
+
+        r = half(-PI / 2 + 0.05, PI / 2 - 0.05, REDc)
+        l = half(PI / 2 + 0.05, 3 * PI / 2 - 0.05, BLUEc)
+        v1 = self.lab3("V_1", [R + 0.55, 0, 0], REDc, 36)
+        v2 = self.lab3("V_2", [-R - 0.55, 0, 0], BLUEc, 36)
+        q = R * unit(PI / 2, 0.8) + np.array([0, 0, L])
+        ph = arrow3([0, 0, L], q, WHITE, 3)
+        al = self.lab3(r"b,\ \varphi", np.array([0.75, 0.15, L + 0.35]), WHITE)
         a1 = Tn("Two half cylinders of radius b are held at V1 and V2, with V1 on the half where cos φ > 0.")
         a2 = Tn("Show that inside")
         a3 = Mq(r"\Phi=\frac{V_1+V_2}{2}+\frac{V_1-V_2}{\pi}\tan^{-1}\frac{2b\rho\cos\varphi}{b^2-\rho^2}")
         a4 = Tn("Find the surface charge on each half, and discuss what happens at the gaps.")
         stack(a1, a2, a3, a4, buff=0.55)
-        self.nar("Question twenty seven is a long cylinder split into two halves. The right half is held at V one and the left half at V two, with small gaps between them. We must show that a series sums into a single inverse tangent. Then we find the surface charge and look closely at the gaps.",
-                 [FadeIn(h), FadeIn(r), FadeIn(l), FadeIn(v1), FadeIn(v2), FadeIn(a1), GrowArrow(ph), FadeIn(al)],
+        self.hud(a1, a2, a3, a4)
+        self.nar("This question is a long cylinder split into two halves. The right half is held at V one and the left half at V two, with small gaps between them. We must show that a series sums into a single inverse tangent. Then we find the surface charge and look closely at the gaps.",
+                 [FadeIn(h), FadeIn(r), FadeIn(l), FadeIn(a1), Create(ph), FadeIn(al)],
+                 [FadeIn(v1), FadeIn(v2)] + self.swing(3.0, 40, -90),
                  [FadeIn(a2), FadeIn(a3)],
-                 still(),
-                 FadeIn(a4))
+                 [FadeIn(a4)] + self.swing(4.0, 68, -55))
 
     def sc18_q27series(self):
-        h = Q(27, "Separate in polar coordinates")
+        h = ttl("Separate in polar coordinates")
         g, c2p = plot(-6.2, -1.7, 4.6, 3.2, (-PI, PI), (-1.3, 1.3), xt=[], yt=[(-1, "-1"), (1, "1")], xlab=r"\varphi", ylab=r"\text{square wave}")
         # numbers beside the jumps, inside them, so no curve or gap line crosses them
         g.add(lbl(r"-\pi/2", c2p(-PI / 2, 0) + P2(0.42, -0.24), GREY_B, 24), lbl(r"\pi/2", c2p(PI / 2, 0) + P2(-0.36, -0.24), GREY_B, 24))
@@ -536,10 +617,26 @@ class Q05(PH):
                  [Transform(c, part(15)), FadeIn(e4), Create(bx)])
 
     def sc19_q27sum(self):
-        h = Q(27, "Sum the series")
-        O, R, r, l = self._cyl()
-        f = lambda X, Y: np.where((X - O[0]) ** 2 + (Y - O[1]) ** 2 < (0.985 * R) ** 2, 2 / PI * np.arctan(2 * R * (X - O[0]) / (R * R - (X - O[0]) ** 2 - (Y - O[1]) ** 2 + 1e-9)), np.nan)
-        eq = heat_lines(f, [-0.8, -0.6, -0.4, -0.2, 0.0001, 0.2, 0.4, 0.6, 0.8], (O[0] - R, O[0] + R), (O[1] - R, O[1] + R), n=200)
+        self.cam(68, -62, (-3.9, -0.4))
+        h = self.hud(ttl("Sum the series"))
+        R, H_ = 1.85, 1.25
+        val = lambda s, p: 2 / PI * np.arctan(2 * s * np.cos(p) / max(1 - s * s, 1e-9))
+
+        def rim(p0, p1, z, col):
+            return pline([R * unit(PI / 2, p) + np.array([0, 0, z]) for p in np.linspace(p0, p1, 50)], col, 7)
+
+        r = rim(-PI / 2 + 0.04, PI / 2 - 0.04, H_, REDc)
+        l = rim(PI / 2 + 0.04, 3 * PI / 2 - 0.04, -H_, BLUEc)
+        vl = VGroup(self.lab3("V_1", [R + 0.45, 0, H_], REDc, 32), self.lab3("V_2", [-R - 0.45, 0, -H_], BLUEc, 32))
+        sheet = surf(lambda s, p: np.array([R * s * np.cos(p), R * s * np.sin(p), H_ * val(s, p)]),
+                     (0.001, 0.985), (0, TAU), (12, 48), PUR, 0.45, 0.6, 0.6)
+        f = lambda X, Y: np.where(X ** 2 + Y ** 2 < (0.985 * R) ** 2, 2 / PI * np.arctan(2 * R * X / (R * R - X ** 2 - Y ** 2 + 1e-9)), np.nan)
+        lv = [-0.8, -0.6, -0.4, -0.2, 0.0001, 0.2, 0.4, 0.6, 0.8]
+        eq = VGroup()
+        for i, v in enumerate(lv):
+            g = heat_lines(f, [v], (-R, R), (-R, R), cols=[interpolate_color(ManimColor(BLUEc), ManimColor(REDc), i / 8)] * 2, n=200)
+            eq.add(g.shift(OUT * (H_ * v + 0.02)))
+        hl = self.hud(lbl(r"\text{height}=\text{potential}", P2(-3.9, 2.35), GREY_B, 28))
         e1 = Mq(r"w=\frac{\rho}{b}e^{i\varphi}:\qquad\sum_{n\ \rm odd}\frac{(-1)^{(n-1)/2}}{n}\Big(\frac\rho b\Big)^n\cos n\varphi={\rm Re}\,\arctan w")
         e2 = Mq(r"\arctan w+\arctan\bar w=\arctan\frac{w+\bar w}{1-|w|^2}")
         e3 = Mq(r"2\,{\rm Re}\arctan w=\arctan\frac{2x\cos\varphi}{1-x^2},\qquad x=\frac\rho b")
@@ -547,18 +644,19 @@ class Q05(PH):
         chk = Tn("Checks: the axis gives the mean; on the rim the arctangent tends to ±π/2, giving V1 or V2. The Poisson integral agrees numerically.", GLD, 21)
         stack(e1, e2, e3, e4, chk, buff=0.55)
         bx = boxed(e4)
-        self.nar("Recognise the alternating odd series as the arctangent of a complex number. Take w with modulus rho over b and angle phi, and keep the real part. A real part is half the sum with the conjugate. The addition formula for arctangents combines the two. The result is the closed form we wanted. The level curves all pass through the two gaps, which is where the data jump. On the axis we get the mean, and on the rim we recover V one or V two.",
-                 [FadeIn(h), FadeIn(r), FadeIn(l), FadeIn(e1)],
-                 still(),
+        self.hud(e1, e2, e3, e4, chk, bx)
+        self.nar("Recognise the alternating odd series as the arctangent of a complex number. Take w with modulus rho over b and angle phi, and keep the real part. A real part is half the sum with the conjugate. The addition formula for arctangents combines the two. The result is the closed form we wanted. Drawn as a height, its level curves all crowd into the two gaps, where the data jump. On the axis we get the mean, and on the rim we recover V one or V two.",
+                 [FadeIn(h), FadeIn(e1)],
+                 [FadeIn(r), FadeIn(l), FadeIn(vl)],
                  FadeIn(e2),
                  FadeIn(e3),
                  [FadeIn(e4), Create(bx)],
-                 cont(Create(eq), 3.5),
-                 FadeIn(chk))
+                 [FadeIn(sheet), FadeIn(hl), cont(Create(eq), 3.5)] + self.swing(3.5, 60, -72),
+                 [FadeIn(chk)] + self.swing(4.0, 74, -90))
 
     def sc20_q27sigma(self):
-        h = Q(27, "Surface charge and the gaps")
-        g, c2p = plot(-6.2, -1.9, 4.6, 3.6, (-PI, PI), (-4, 4), xt=[], yt=[(-2, "-2"), (2, "2")], xlab=r"\varphi", ylab=r"\sigma\,\frac{\pi b}{\epsilon_0\Delta V}")
+        h = ttl("Surface charge and the gaps")
+        g, c2p = plot(-6.2, -1.3, 4.6, 3.3, (-PI, PI), (-4, 4), xt=[], yt=[(-2, "-2"), (2, "2")], xlab=r"\varphi", ylab=r"\sigma\,\frac{\pi b}{\epsilon_0\Delta V}")
         # numbers beside the jumps, inside them, so no curve or gap line crosses them
         g.add(lbl(r"-\pi/2", c2p(-PI / 2, 0) + P2(0.42, -0.24), GREY_B, 24), lbl(r"\pi/2", c2p(PI / 2, 0) + P2(-0.36, -0.24), GREY_B, 24))
         parts = VGroup(*[curve(c2p, lambda p: 1 / np.cos(p), a, b, col, 4, n=200, clip=(-4, 4)) for a, b, col in [(-PI, -PI / 2 - 0.05, BLUEc), (-PI / 2 + 0.05, PI / 2 - 0.05, REDc), (PI / 2 + 0.05, PI, BLUEc)]])
@@ -572,7 +670,9 @@ class Q05(PH):
         stack(t0, e1, e2, e3, t1, t2, buff=0.45)
         bx = boxed(e3)
         tk = takeaway("Takeaway: a jump in boundary potential always means charge piling up like one over distance.")
-        self.nar("On the inner surface the normal from the metal points to the axis, so sigma is epsilon nought times the radial derivative. Differentiate the complex arctangent at the rim. The real part collapses to one over two cosine phi. That gives a remarkably simple density. It is positive on the higher half and negative on the lower one. It grows without limit at the two gaps. Integrate across one half and the charge diverges logarithmically. A jump in potential always forces charge to pile up like one over distance.",
+        om = self.omg("surprised", (-6.28, -3.22))
+        q = self.ask("Infinite charge?!", om, RIGHT)
+        self.nar("On the inner surface the normal from the metal points to the axis, so sigma is epsilon nought times the radial derivative. Differentiate the complex arctangent at the rim. The real part collapses to one over two cosine phi. That gives a remarkably simple density. It is positive on the higher half and negative on the lower one. It grows without limit at the two gaps. Integrate across one half and the charge diverges logarithmically. Is an infinite charge a problem? It only says that a gap of zero width is impossible; a real gap keeps it finite. A jump in potential always forces charge to pile up like one over distance.",
                  [FadeIn(h), FadeIn(t0), FadeIn(e1)],
                  FadeIn(e2),
                  still(),
@@ -580,30 +680,36 @@ class Q05(PH):
                  [Create(parts), FadeIn(t1)],
                  Create(gaps),
                  FadeIn(t2),
-                 FadeIn(tk))
+                 [FadeIn(om), FadeIn(q)],
+                 [FadeOut(q), om.to_pose("neutral")],
+                 [FadeOut(om), FadeIn(tk)])
 
     # ------------------------------------------------------------ Q28
     def sc21_q28ask(self):
-        h = Q(28, "The disc in a plane, by Bessel functions")
-        y, s, cx = -2.0, 1.4, -3.9
-        pl = VGroup(Line(P2(cx - 3, y), P2(cx - s, y), color=GREY_B, stroke_width=8), Line(P2(cx + s, y), P2(cx + 3, y), color=GREY_B, stroke_width=8), Line(P2(cx - s + 0.08, y), P2(cx + s - 0.08, y), color=REDc, stroke_width=10))
-        ax = DashedLine(P2(cx, y), P2(cx, 2.6), color=GREY_D)
-        lab = VGroup(lbl("V", P2(cx, y - 0.45), REDc), lbl("0", P2(cx + 2.3, y - 0.45), GREY_B))
+        self.cam(72, -70, (-3.9, -1.0))
+        h = self.hud(ttl("The disc in a plane, by Bessel functions"))
+        s = 1.3
+        ring = surf(lambda r, p: np.array([r * np.cos(p), r * np.sin(p), 0.0]), (s + 0.07, 2.8), (0, TAU), (3, 24), GREY_B, 0.35)
+        disc = surf(lambda r, p: np.array([r * np.cos(p), r * np.sin(p), 0.0]), (0.001, s), (0, TAU), (3, 24), REDc, 0.7)
+        ax = DashedLine(ORIGIN, [0, 0, 3.0], color=WHITE)
+        zl = self.lab3("z", [0, 0, 3.3])
+        lab = VGroup(self.lab3("V", [0.5, -0.4, 0.4], REDc, 36), self.lab3("0", [2.2, 0, 0.35], GREY_B, 36))
         a1 = Tn("An infinite grounded plane has a circular hole of radius a, filled by an insulated disc held at V.")
         a2 = Tn("Write the potential above the plane as a Bessel function integral.")
         a3 = Tn("Show that on the axis")
         a4 = Mq(r"\Phi=V\Big(1-\frac{z}{\sqrt{a^2+z^2}}\Big)")
-        a5 = Tn("Compare with question 18 and explain.", GLD)
+        a5 = Tn("Compare with the Green function result and explain.", GLD)
         stack(a1, a2, a3, a4, a5, buff=0.45)
-        self.nar("Question twenty eight should feel familiar. A grounded plane has a circular hole, filled with an insulated disc held at V. This time we must write the potential with Bessel functions. Then we evaluate it on the axis. Finally we compare with question eighteen, which we solved with a Green function.",
-                 [FadeIn(h), FadeIn(pl), FadeIn(lab), FadeIn(a1)],
-                 FadeIn(a2),
-                 [Create(ax), FadeIn(a3), FadeIn(a4)],
-                 FadeIn(a5),
-                 still())
+        self.hud(a1, a2, a3, a4, a5)
+        self.nar("This question should feel familiar. A grounded plane has a circular hole, filled with an insulated disc held at V. This time we must write the potential with Bessel functions. Then we evaluate it on the axis. Finally we compare with the answer found earlier with a Green function.",
+                 [FadeIn(h), FadeIn(ring), FadeIn(disc), FadeIn(lab), FadeIn(a1)],
+                 [FadeIn(a2)] + self.swing(3.0, 60, -45),
+                 [Create(ax), FadeIn(zl), FadeIn(a3), FadeIn(a4)],
+                 [FadeIn(a5)] + self.swing(3.0, 80, -90),
+                 self.swing(3.0, 66, -70))
 
     def sc22_q28hankel(self):
-        h = Q(28, "Build the solution from Bessel modes")
+        h = ttl("Build the solution from Bessel modes")
         g, c2p = plot(-6.2, -0.7, 4.6, 2.6, (0, 10), (-0.5, 1.05), xt=[(5, "5"), (10, "10")], yt=[(1, "1")], xlab=r"x", ylab="")
 
         def bj(n, x):
@@ -633,7 +739,7 @@ class Q05(PH):
                  [FadeIn(e5), Create(bx)])
 
     def sc23_q28axis(self):
-        h = Q(28, "On the axis, and the comparison")
+        h = ttl("On the axis, and the comparison")
         cx, y, s = -3.9, -2.3, 1.3
         O = P2(cx, y)
         f = lambda X, Y: disc_phi((X - cx) / s, (Y - y) / s)
@@ -643,18 +749,21 @@ class Q05(PH):
         e1 = Mq(r"\rho=0:\ J_0=1,\qquad\Phi=Va\int_0^\infty e^{-kz}J_1(ka)\,dk")
         e2 = Mq(r"\int_0^\infty e^{-kz}J_1(ka)\,dk=\frac1a\Big(1-\frac{z}{\sqrt{a^2+z^2}}\Big)")
         e3 = Mq(r"\Phi(0,z)=V\Big(1-\frac{z}{\sqrt{a^2+z^2}}\Big)", GRNc, 36)
-        t1 = Tn("Same region, same boundary values, decay at infinity: by uniqueness this is the potential of question 18.", GLD)
-        e4 = Mq(r"Va\int_0^\infty e^{-kz}J_1J_0\,dk=\frac{Vz}{2\pi}\int_0^a\!\!\int_0^{2\pi}\frac{\rho'\,d\rho'\,d\phi'}{R^3}", WHITE)
+        t1 = Tn("Same region, same boundary values, decay at infinity: by uniqueness this is the potential found with the Green function.", GLD)
+        e4 = Mq(r"Va\int_0^\infty e^{-kz}J_1J_0\,dk=\frac{Vz}{2\pi}\int_0^a\!\!\int_0^{2\pi}\frac{\rho'\,d\rho'\,d\phi'}{R^3}", WHITE, 27)
         chk = Tn("Numerical check, on and off the axis: they agree.", GREY_B, 22)
-        stack(e1, e2, e3, t1, e4, chk, buff=0.45)
+        stack(e1, e2, e3, t1, e4, chk, top=2.95, bottom=-3.3, buff=0.3)
         bx = boxed(e3)
         tk = takeaway("Takeaway: different methods must give one answer, because the solution is unique.")
-        self.nar("On the axis J nought equals one. The remaining Laplace transform of J one is a standard integral. It gives exactly the formula we expected. It is the same as in question eighteen, and that is no accident. Both solve Laplace's equation in the same half space, with the same values on the plane, vanishing far away. Uniqueness says there is only one such function. So the Bessel integral and the Green function integral are equal at every point, not just on the axis. A numerical comparison confirms it.",
+        om = self.omg("curious")
+        q = self.ask("Just luck?", om)
+        self.nar("On the axis J nought equals one. The remaining Laplace transform of J one is a standard integral. It gives exactly the formula we expected. It is the same as the Green function result for this disc. Is that just luck? Not at all, since both solve Laplace's equation in the same half space, with the same values on the plane, vanishing far away. Uniqueness says there is only one such function. So the Bessel integral and the Green function integral are equal at every point, not just on the axis. A numerical comparison confirms it.",
                  [FadeIn(h), FadeIn(e1), FadeIn(pl)],
                  FadeIn(e2),
                  [FadeIn(e3), Create(bx)],
                  still(),
-                 FadeIn(t1),
+                 [FadeIn(om), FadeIn(q)],
+                 [FadeOut(q), FadeOut(om), FadeIn(t1)],
                  [cont(Create(eq), 3.0), FadeIn(cap)],
                  FadeIn(e4),
                  [FadeIn(chk), FadeIn(tk)])
