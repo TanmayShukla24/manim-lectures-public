@@ -773,13 +773,13 @@ class J04(ThreeD, ThreeDScene, PH):
         vm = lab(self, "-V", V3(0, -a * 0.55, -H_ + 0.35), BLUEc)
         t = self.fix(note("height = potential, in a plane through the axis", -3.9, -3.45, GREY_B, 20, 7.0))
         self.nar("Only odd powers of cosine theta appear, as the antisymmetry between the hemispheres requires. If we expand in a squared over x squared instead of alpha squared, the series takes a neater form. The angle factors are not random: they are the Legendre polynomials of order one and three. So the potential is an expansion in odd Legendre polynomials, which a later topic will derive systematically. It converges quickly far away: on the axis, at five radii, the second term is only about two percent. There it agrees with the expansion of the exact formula. Here is the full exterior solution in a plane through the axis, drawn with height equal to potential. It climbs to plus V on one side of the ring and drops to minus V on the other.",
-                 [FadeIn(h), FadeIn(top), FadeIn(caps), FadeIn(t)],
+                 [FadeIn(h), FadeIn(top), FadeIn(caps), FadeIn(t)] + self.go(5.0, 62, -50),
                  FadeIn(e1),
                  FadeIn(e2),
                  still(),
                  FadeIn(e3),
                  [FadeIn(e4), FadeIn(e5)],
-                 self.go(4.0, 64, -58),
+                 self.go(4.0, 66, -70),
                  [FadeIn(vp), FadeIn(vm)] + self.go(4.0, 72, -20))
 
     def sc25_recap(self):
