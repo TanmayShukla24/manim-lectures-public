@@ -1,4 +1,7 @@
 """J00: course map for PHY552 (topics from the course handout, chapters from Jackson 3rd ed)."""
+from up3d_E import *
+from omega import Omega, bubble
+from three_d import ThreeD
 from jhelp_a import *
 
 
@@ -11,7 +14,7 @@ def topic(num, name, ch, col, y, fs=22):
     return VGroup(a, b, c)
 
 
-class J00(PH):
+class J00(Up3D, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
         self.title_card("J00", "Course map")
 
@@ -37,12 +40,12 @@ class J00(PH):
 
     def sc02_first(self):
         h = sec("Topics 1 to 4", "Laws, boundaries, Green functions, images")
-        rows = VGroup(topic("1", "Basic laws: Maxwell's equations, potentials", "Intro, Ch. 6", EC, 2.1),
-                      topic("2", "Boundary value problems: Dirichlet, Neumann", "Ch. 1", PHI, 0.8),
-                      topic("3", "Formal solution with the Green function", "Ch. 1", PHI, -0.5),
-                      topic("4", "Method of images, Green function from images", "Ch. 2", PHI, -1.8))
+        rows = VGroup(topic("1", "Basic laws: Maxwell's equations, potentials", "Electrodynamics", EC, 2.1),
+                      topic("2", "Boundary value problems: Dirichlet, Neumann", "Electrostatics", PHI, 0.8),
+                      topic("3", "Formal solution with the Green function", "Electrostatics", PHI, -0.5),
+                      topic("4", "Method of images, Green function from images", "Boundary methods", PHI, -1.8))
         t = N("videos J01 to J04", (0, -3.1), GLD, 24, 8)
-        self.nar("The handout lists eighteen topics. The first is the basic laws, Maxwell's equations with the scalar and vector potentials. It draws on the Introduction and Chapter six. The second is boundary value problems, with Dirichlet and Neumann conditions, from Chapter one. The third is the formal solution of the Poisson equation with a Green function, also from Chapter one. The fourth is the method of images, and building Green functions from images, in Chapter two. These are the first four videos.",
+        self.nar("The handout lists eighteen topics. The first is the basic laws, Maxwell's equations with the scalar and vector potentials. It starts from the basic electrodynamics of fields. The second is boundary value problems, with Dirichlet and Neumann conditions, in electrostatics. The third is the formal solution of the Poisson equation with a Green function, also in electrostatics. The fourth is the method of images, and building Green functions from images. These are the first four videos.",
                  [FadeIn(h)],
                  FadeIn(rows[0]),
                  ApplyMethod(rows[0].set_opacity, 0.7),
@@ -53,13 +56,13 @@ class J00(PH):
 
     def sc03_second(self):
         h = sec("Topics 5 to 9", "Laplace, multipoles, matter, magnetism")
-        rows = VGroup(topic("5", "Laplace equation as a boundary value problem", "Ch. 2 and 3", PHI, 2.3),
-                      topic("6", "Electric multipole expansion", "Ch. 4", GF, 1.2),
-                      topic("7", "Electric polarization", "Ch. 4", GF, 0.1),
-                      topic("8", "Boundary value problems in magnetostatics", "Ch. 5", BC, -1.0),
-                      topic("9", "Multipole magnetic moments", "Ch. 5", BC, -2.1))
+        rows = VGroup(topic("5", "Laplace equation as a boundary value problem", "Boundary methods", PHI, 2.3),
+                      topic("6", "Electric multipole expansion", "Multipoles, media", GF, 1.2),
+                      topic("7", "Electric polarization", "Multipoles, media", GF, 0.1),
+                      topic("8", "Boundary value problems in magnetostatics", "Magnetostatics", BC, -1.0),
+                      topic("9", "Multipole magnetic moments", "Magnetostatics", BC, -2.1))
         t = N("J05 comes in two parts, then J06 to J09", (0, -3.2), GLD, 24, 10)
-        self.nar("The fifth topic is the Laplace equation as a boundary value problem, with its applications, from Chapters two and three. It is long, so it has two videos. Sixth comes the electric multipole expansion, and seventh electric polarisation, both from Chapter four. Eighth are boundary value problems in magnetostatics, and ninth the magnetic multipole moments, both in Chapter five. These nine topics are what the series covers now.",
+        self.nar("The fifth topic is the Laplace equation as a boundary value problem, with its applications. It is long, so it has two videos. Sixth comes the electric multipole expansion, and seventh electric polarisation. Eighth are boundary value problems in magnetostatics, and ninth the magnetic multipole moments. These nine topics are what the series covers now.",
                  [FadeIn(h), FadeIn(rows[0])],
                  FadeIn(t),
                  [FadeIn(rows[1]), FadeIn(rows[2])],
@@ -68,15 +71,15 @@ class J00(PH):
 
     def sc04_later(self):
         h = sec("Topics 10 to 18", "Later in the course")
-        data = [("10", "Generalised Ampere's law in material media", "Ch. 5, 6"),
-                ("11", "Energy and momentum: Poynting theorem", "Ch. 6"),
-                ("12", "Waves in vacuum and dielectric media", "Ch. 7"),
-                ("13", "Polarization", "Ch. 7"),
-                ("14", "Stokes parameters, Fresnel equations", "Ch. 7"),
-                ("15", "Waves in conducting media", "Ch. 7, 8"),
-                ("16", "Multipole radiation and antennas", "Ch. 9"),
-                ("17", "Long wavelength scattering", "Ch. 10"),
-                ("18", "Waveguides and resonant cavities", "Ch. 8")]
+        data = [("10", "Generalised Ampere's law in material media", "Magnetism, fields"),
+                ("11", "Energy and momentum: Poynting theorem", "Conservation laws"),
+                ("12", "Waves in vacuum and dielectric media", "Waves"),
+                ("13", "Polarization", "Waves"),
+                ("14", "Stokes parameters, Fresnel equations", "Waves"),
+                ("15", "Waves in conducting media", "Waves, guides"),
+                ("16", "Multipole radiation and antennas", "Radiation"),
+                ("17", "Long wavelength scattering", "Scattering"),
+                ("18", "Waveguides and resonant cavities", "Guided waves")]
         rows = VGroup(*[topic(n, a, c, GREY_B, 2.45 - 0.66 * i, 21) for i, (n, a, c) in enumerate(data)])
         self.nar("The remaining topics come later. Tenth is Ampere's law in material media, and eleventh energy and momentum conservation through the Poynting theorem. Then come waves in vacuum and dielectrics, polarisation, and the Stokes parameters with the Fresnel equations. Fifteenth are waves in conductors. Sixteenth is radiation by electric dipoles and quadrupoles, magnetic dipoles and antennas. Seventeenth is long wavelength scattering, and last an introduction to waveguides and cavities. The handout notes that the order in class may differ from this list.",
                  [FadeIn(h), FadeIn(rows[0]), FadeIn(rows[1])],
@@ -100,11 +103,15 @@ class J00(PH):
             return arr(P[a].get_right(), P[b].get_left(), GREY_B, 3, 0.16) if d[0] > 0 else arr(P[a].get_left(), P[b].get_right(), GREY_B, 3, 0.16)
         t = N("next: the basic laws", (0, -3.1), GLD, 26, 8)
         mag = CurvedArrow(P["Maxwell"].get_left() + LEFT * 0.05, P["magnetostatics"].get_left() + LEFT * 0.05, angle=0.9, color=GREY_B, tip_length=0.16)
-        self.nar("Here is the thread through the first nine topics. Maxwell's equations are the starting point. With static charges they reduce to electrostatics. There the main question is the boundary value problem. Green functions solve it formally, and images and separation of variables solve it in practice. Far from the charges we use multipoles, and these lead into the fields of matter. With steady currents the same equations give magnetostatics.",
+        om = Omega("curious").scale(0.42).move_to(P2(5.4, 0.6))
+        bub = bubble("Why start with Maxwell?", om, side=LEFT, font_size=22)
+        self.pin(om, bub)
+        self.nar("Here is the thread through the first nine topics. Maxwell's equations are the starting point. With static charges they reduce to electrostatics. Every later topic is a special case or a use of them. There the main question is the boundary value problem. Green functions solve it formally, and images and separation of variables solve it in practice. Far from the charges we use multipoles, and these lead into the fields of matter. With steady currents the same equations give magnetostatics.",
                  [FadeIn(h)],
                  FadeIn(P["Maxwell"]),
                  [FadeIn(P["electrostatics"]), Create(link("Maxwell", "electrostatics"))],
-                 [FadeIn(P["boundary problems"]), Create(link("electrostatics", "boundary problems"))],
+                 [FadeIn(om), FadeIn(bub)],
+                 [FadeOut(om), FadeOut(bub), FadeIn(P["boundary problems"]), Create(link("electrostatics", "boundary problems"))],
                  [FadeIn(P["Green function"]), Create(link("boundary problems", "Green function")), FadeIn(P["images, Laplace"]), Create(link("Green function", "images, Laplace"))],
                  [FadeIn(P["multipoles, matter"]), Create(link("images, Laplace", "multipoles, matter"))],
                  [FadeIn(P["magnetostatics"]), Create(mag), FadeIn(t)])
@@ -113,11 +120,11 @@ class J00(PH):
         h = sec("Before you start", "What helps, and how to watch")
         ps = VGroup(pill("vector calculus: divergence, curl, the integral theorems", EC, 9.8, 0.8, 22),
                     pill("electricity and magnetism at the PHY113 level", PHI, 9.8, 0.8, 22),
-                    pill("section numbers on screen match Jackson, 3rd edition", GF, 9.8, 0.8, 22),
-                    pill("equation numbers in brackets are Jackson's too", GLD, 9.8, 0.8, 22),
+                    pill("scene titles name the idea: find it in Jackson", GF, 9.8, 0.8, 22),
+                    pill("draw each picture yourself before it appears", GLD, 9.8, 0.8, 22),
                     pill("pause at each derivation and try the next line yourself", PUR, 9.8, 0.8, 22)).arrange(DOWN, buff=0.35).move_to(P2(0, -0.3))
         ps = with_icons(ps, ["swap", "charge", "eqs", "one", "wave"])
-        self.nar("A few things will help. You should be comfortable with divergence, curl, and the theorems of Gauss and Stokes. The handout asks you to revise electricity and magnetism at the level of PHY113. Each scene title carries a Jackson section number, so you can read the same pages alongside. Equation numbers in brackets are also from the book. Where a derivation appears, try to guess the next line before it is shown. The videos are meant to sit beside the lectures and the book, not to replace them.",
+        self.nar("A few things will help. You should be comfortable with divergence, curl, and the theorems of Gauss and Stokes. The handout asks you to revise electricity and magnetism at the level of PHY113. Each scene title names its idea, so you can find the same topic in Jackson and read alongside. Draw the pictures yourself as you go. Where a derivation appears, try to guess the next line before it is shown. The videos are meant to sit beside the lectures and the book, not to replace them.",
                  FadeIn(h),
                  FadeIn(ps[0]),
                  FadeIn(ps[1]),
