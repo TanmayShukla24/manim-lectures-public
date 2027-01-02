@@ -1,6 +1,8 @@
 """Q01: Topic 1 practice questions 1 to 10, Maxwell's equations and the potentials."""
 import math
 from qhelp_d import *
+from up3d_D import *
+from three_d import ThreeD
 
 
 def cloud(c, a0, n=260, seed=3, col=EC):
@@ -36,28 +38,43 @@ def resistor(a, b, c=WHITE, n=6):
     return VMobject(color=c, stroke_width=4).set_points_as_corners(pts)
 
 
-class Q01(PH):
+def cloud3d(a0, n=300, seed=3):
+    """points with radial density r^2 exp(-2r/a0) and random directions"""
+    rng = np.random.RandomState(seed)
+    r = rng.gamma(3.0, a0 / 2.0, n)
+    u = rng.normal(size=(n, 3))
+    u /= np.linalg.norm(u, axis=1)[:, None]
+    return cloud3([x * v for x, v in zip(r, u) if x < 2.4], EC, 6, 0.75)
+
+
+def ball3(col, r=0.16, at=(0, 0, 0)):
+    return Dot3D(V(*at), radius=r, color=col, resolution=(6, 10))
+
+
+class Q01(Up3D, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
         self.title_card("Q01", "Practice problems: Maxwell's equations and the potentials")
 
     # ================================================================ Q1
     def sc01a_s(self):
-        h = head("Q1", "The charge inside a hydrogen atom")
-        nuc = dot((-3.8, -0.1), REDc, 0.12)
-        cl = cloud((-3.8, -0.1), 0.62)
+        self.look(70, -60, at=(-3.8, -0.4))
+        h = self.fix(ttl("The charge inside a hydrogen atom"))
+        nuc = ball3(REDc, 0.13)
+        cl = key(cloud3d(0.62))
         st = col([("Given: the time averaged potential of a neutral hydrogen atom.", WHITE),
                   r"\Phi=\frac{q}{4\pi\epsilon_0}\,\frac{e^{-\alpha r}}{r}\left(1+\frac{\alpha r}{2}\right)",
                   r"\alpha=2/a_0",
                   ("Find: all the charge, smeared out and point-like. Show the total is zero.", GLD)], top=2.4, fs=36, gap=0.55)
+        self.flat(*st)
         self.nar("Here is a potential, measured as a time average around a hydrogen atom. It contains a decaying exponential and a length, the Bohr radius a zero. We must find the charge distribution that produces it. That includes any continuous cloud and any point charge. We also check that the atom is neutral, and say what each piece means.",
                  [FadeIn(h), FadeIn(nuc), FadeIn(st[0])],
                  [FadeIn(st[1]), FadeIn(st[2])],
                  FadeIn(st[3]),
-                 FadeIn(cl),
-                 still())
+                 [FadeIn(cl)] + self.go(2.0, 70, -45),
+                 self.go(4.0, 60, 10))
 
     def sc01b_s(self):
-        h = head("Q1", "Key idea: Poisson's equation backwards")
+        h = ttl("Key idea: Poisson's equation backwards")
         ax = Ax((-6.4, -2.8), 5.0, 4.4, 0, 5, 0, 6)
         fr = ax.frame()
         c1 = ax.curve(lambda r: np.exp(-r) * (1 / r + 0.5), PHI, 0.17, 5)
@@ -80,11 +97,12 @@ class Q01(PH):
                  FadeIn(eq[4]))
 
     def sc01c_s(self):
-        h = head("Q1", "The two pieces of charge")
-        cl = cloud((-4.0, -0.3), 0.62)
-        nuc = q((-4.0, -0.3), 1, 0.2)
-        ball = Circle(radius=0.35, color=GF, stroke_width=3).move_to(P2(-4.0, -0.3))
-        lc = N("cloud: negative", (-4.0, -3.2), EC, 22, 4)
+        self.look(70, -70, at=(-4.0, -0.4))
+        h = self.fix(ttl("The two pieces of charge"))
+        cl = key(cloud3d(0.62))
+        nuc = ball3(REDc, 0.2)
+        ball = sphere3(0.5, GF, 0.15, (8, 14), sop=0.7)
+        lc = N("cloud: negative", (-4.0, -3.3), EC, 22, 4)
         ln = N("point charge +q", (-4.0, 2.4), REDc, 22, 4)
         eq = col([r"\rho_{\rm cloud}=-\epsilon_0\nabla^2\Phi=-\frac{q\,\alpha^3}{8\pi}\,e^{-\alpha r}",
                   r"r\to0:\quad\Phi\to\frac{q}{4\pi\epsilon_0 r}+\text{finite}",
@@ -92,17 +110,18 @@ class Q01(PH):
                   r"\rho(\mathbf{x})=q\,\delta(\mathbf{x})-\frac{q\,\alpha^3}{8\pi}\,e^{-\alpha r}",
                   r"\int\rho_{\rm cloud}\,d^3x=-\frac{q\alpha^3}{8\pi}\cdot 4\pi\cdot\frac{2}{\alpha^3}=-q"], top=2.7, fs=32, gap=0.4)
         b = box(eq[3])
+        self.flat(lc, ln, b, *eq)
         self.nar("So away from the origin the density is a negative exponential cloud. But the formula for the Laplacian missed the origin. Very close to it, the potential behaves like q over four pi epsilon zero r. The Laplacian of one over r is a delta function, so there is a point charge plus q. Adding both, this is the complete charge density. Now integrate the cloud over all space. The integral of r squared times the exponential is two over alpha cubed, so the cloud holds exactly minus q.",
                  [FadeIn(h), FadeIn(cl), FadeIn(lc), FadeIn(eq[0])],
-                 [Create(ball), FadeIn(eq[1])],
+                 [FadeIn(ball), FadeIn(eq[1])],
                  FadeIn(eq[2]),
                  [FadeIn(nuc), FadeIn(ln)],
                  [FadeIn(eq[3]), Create(b), FadeOut(ball)],
-                 still(),
+                 self.go(4.0, 55, 0),
                  FadeIn(eq[4]))
 
     def sc01d_s(self):
-        h = head("Q1", "Check with Gauss, and what it means")
+        h = ttl("Check with Gauss, and what it means")
         ax = Ax((-6.4, -2.4), 5.4, 3.8, 0, 5, 0, 1.15)
         a = 2.0
         fr = ax.frame()
@@ -130,72 +149,83 @@ class Q01(PH):
 
     # ================================================================ Q2
     def sc02a_s(self):
-        h = head("Q2", "What if a magnetic monopole existed?")
-        c = (-4.0, -0.3)
-        core = dot(c, BC, 0.16)
-        ar = radial(c, 0.35, 1.9, 14, BC)
-        sph = Circle(radius=1.4, color=GREY_B, stroke_width=3).move_to(P2(*c))
+        self.look(70, -55, at=(-3.9, -0.4))
+        h = self.fix(ttl("What if a magnetic monopole existed?"))
+        core = ball3(BC, 0.18)
+        ar = key(radial3(0.35, 1.9, 22, BC))
+        sph = sphere3(1.4, GREY_B, 0.07)
         st = col([r"\mathbf{B}=g\,\frac{\hat{\mathbf{r}}}{r^2}",
                   ("(a) zero divergence away from the origin, yet flux through every sphere", WHITE),
                   ("(b) no single smooth vector potential on a sphere can give this field", WHITE),
                   ("(c) find potentials that work patch by patch, and the gauge function joining them", WHITE)], top=2.4, fs=40, gap=0.6)
+        self.flat(*st)
+        om, say = self.ask("A lone magnetic pole?", "curious", at=(5.9, -3.1))
         self.nar("Suppose there were a magnetic charge at the origin, with a radial field falling as one over r squared. First we show that its divergence vanishes away from the origin, although it sends flux through every sphere. Second, we prove that no single smooth vector potential on a sphere can produce it. Third, we construct potentials that do work, one for each patch, and join them by a gauge transformation.",
-                 [FadeIn(h), FadeIn(core), Create(ar), FadeIn(st[0])],
-                 [Create(sph), FadeIn(st[1])],
-                 FadeIn(st[2]),
-                 FadeIn(st[3]))
+                 [FadeIn(h), FadeIn(core), Create(ar), FadeIn(st[0]), FadeIn(om), FadeIn(say)],
+                 [FadeIn(sph), FadeIn(st[1])] + self.go(3.0, 65, -20),
+                 [FadeIn(st[2]), FadeOut(om), FadeOut(say)],
+                 [FadeIn(st[3])] + self.go(3.0, 75, 10))
 
     def sc02b_s(self):
-        h = head("Q2", "(a) and (b): flux versus Stokes")
-        c = (-4.0, -0.3)
-        core = dot(c, BC, 0.12)
-        ar = radial(c, 1.7, 2.3, 12, BC)
-        top = Arc(radius=1.55, start_angle=0, angle=PI, color=EC, stroke_width=6).shift(P2(*c))
-        bot = Arc(radius=1.55, start_angle=PI, angle=PI, color=GF, stroke_width=6).shift(P2(*c))
-        rim = Ellipse(width=3.1, height=0.7, color=GLD, stroke_width=4).move_to(P2(*c))
-        rim2 = Ellipse(width=3.1, height=0.7, color=GLD, stroke_width=4).move_to(P2(c[0], c[1] - 0.25))
-        a1 = vec((-4.55, -0.4), (-3.45, -0.4), EC, 6)
-        a2 = vec((-3.45, -0.9), (-4.55, -0.9), GF, 6)
+        self.look(74, -65, at=(-3.9, -0.4))
+        h = self.fix(ttl("(a) and (b): flux versus Stokes"))
+        core = ball3(BC, 0.14)
+        ar = radial3(1.75, 2.35, 14, BC)
+        R = 1.55
+        top = key(sphere3(R, EC, 0.28, (6, 20), th=(0.001, PI / 2), sop=0.6))
+        bot = key(sphere3(R, GF, 0.28, (6, 20), th=(PI / 2, PI - 0.001), sop=0.6))
+        rim = ring3((0, 0, 0), R, col=GLD, w=6)
+        rim2 = ring3((0, 0, -0.35), R, col=GLD, w=6)
+
+        def going(z, sign, colr):
+            g = VGroup()
+            for a in np.linspace(0, TAU, 5, endpoint=False):
+                p, t = V(R * np.cos(a), R * np.sin(a), z), sign * V(-np.sin(a), np.cos(a), 0)
+                g.add(arrow3(p - 0.4 * t, p + 0.4 * t, colr, 6, 0.24))
+            return g
+        a1, a2 = going(0.35, 1, EC), going(-0.35, -1, GF)
         eq = col([r"\nabla\cdot\mathbf{B}=\frac{1}{r^2}\frac{d}{dr}\!\left(r^2\frac{g}{r^2}\right)=0\quad(r\neq0)",
                   r"\oint\mathbf{B}\cdot d\mathbf{a}=\frac{g}{r^2}\,4\pi r^2=4\pi g",
                   r"\nabla\cdot\mathbf{B}=4\pi g\,\delta(\mathbf{x})",
                   r"\mathbf{B}=\nabla\times\mathbf{A}\ \text{on all of } S:",
                   r"\oint_S\mathbf{B}\cdot d\mathbf{a}=\oint_{C}\mathbf{A}\cdot d\mathbf{l}-\oint_{C}\mathbf{A}\cdot d\mathbf{l}=0",
                   r"0\neq 4\pi g\quad\text{contradiction}"], top=2.75, fs=32, gap=0.36)
+        bx = box(eq[5], REDc)
+        self.flat(bx, *eq)
         self.nar("For a purely radial field, the divergence is the derivative of r squared times the field, divided by r squared. Here that product is the constant g, so the divergence is zero everywhere except the origin. Yet the flux through any sphere is four pi g. The only way out is a delta function source at the origin. Now suppose a single smooth potential A covered the whole sphere. Cut the sphere into two caps that share one rim. By Stokes' theorem each cap's flux is a line integral around the rim, taken in opposite directions. They cancel, so the total flux would be zero. That contradicts four pi g, so no such potential exists.",
                  [FadeIn(h), FadeIn(core), FadeIn(eq[0])],
                  still(),
                  [Create(ar), FadeIn(eq[1])],
                  FadeIn(eq[2]),
-                 [FadeIn(eq[3]), Create(top), Create(bot)],
-                 [Create(rim), ApplyMethod(top.shift, UP * 0.25), ApplyMethod(bot.shift, DOWN * 0.25)],
-                 [ApplyMethod(rim.shift, UP * 0.25), FadeIn(rim2), Create(a1), Create(a2)],
+                 [FadeIn(eq[3]), FadeIn(top), FadeIn(bot)],
+                 [Create(rim), ApplyMethod(top.shift, V(0, 0, 0.35)), ApplyMethod(bot.shift, V(0, 0, -0.35))] + self.go(2.0, 68, -45),
+                 [ApplyMethod(rim.shift, V(0, 0, 0.35)), FadeIn(rim2), Create(a1), Create(a2)],
                  FadeIn(eq[4]),
-                 [FadeIn(eq[5]), Create(box(eq[5], REDc))])
+                 [FadeIn(eq[5]), Create(bx)])
 
     def sc02c_s(self):
-        h = head("Q2", "(c) A potential that works, and where it breaks")
-        c = P2(-4.1, -0.2)
+        self.look(75, -60, at=(-4.3, -0.2))
+        h = self.fix(ttl("(c) A potential that works, and where it breaks"))
         R = 1.7
-        sph = Circle(radius=R, color=GREY_B, stroke_width=3).move_to(c)
-        axis = DashedLine(c + UP * 2.6, c + DOWN * 2.6, color=GREY_D)
-        core = Dot(c, radius=0.11, color=BC)
-        string = Line(c, c + DOWN * 2.6, color=REDc, stroke_width=8)
-        sl = N("singular line", (-2.6, -2.9), REDc, 22, 3)
+        sph = sphere3(R, GREY_B, 0.04)
+        axis = DashedLine(V(0, 0, 2.4), V(0, 0, -2.5), color=GREY_B)
+        core = ball3(BC, 0.12)
+        string = line3((0, 0, 0), (0, 0, -2.5), REDc, 9)
+        sl = N("red: singular line", (-2.8, -3.2), REDc, 22, 4)
         th = ValueTracker(0.45)
 
         def ring():
             t = th.get_value()
-            w = 2 * R * np.sin(t)
-            return Ellipse(width=max(w, 0.06), height=max(0.22 * w, 0.02), color=GLD, stroke_width=5).move_to(c + UP * R * np.cos(t))
+            return ring3((0, 0, R * np.cos(t)), max(R * np.sin(t), 0.03), col=GLD, w=7)
+
+        def upper():
+            return sphere3(R, GLD, 0.3, (6, 18), th=(0.001, th.get_value()), sop=0.35)
 
         def bar():
-            t = th.get_value()
-            f = (1 - np.cos(t)) / 2
-            g = VGroup(Line(P2(-1.25, -1.9), P2(-1.25, -1.9 + 3.6 * f + 0.01), color=GLD, stroke_width=16))
-            return g
+            f = (1 - np.cos(th.get_value())) / 2
+            return VGroup(Line(P2(-1.25, -1.9), P2(-1.25, -1.9 + 3.6 * f + 0.01), color=GLD, stroke_width=16))
 
-        rg, br = always_redraw(ring), always_redraw(bar)
+        cp, rg, br = key(always_redraw(upper)), always_redraw(ring), always_redraw(bar)
         bl = E(r"4\pi g", (-1.25, 2.05), 28)
         bb = E(r"\oint\mathbf{A}\cdot d\mathbf{l}", (-1.2, -2.45), 26)
         eq = col([r"A_\phi^{N}=\frac{g\,(1-\cos\theta)}{r\sin\theta}",
@@ -204,28 +234,30 @@ class Q01(PH):
                   r"\theta\to0:\ A_\phi^N\approx\frac{g\,\theta}{2r}\to0",
                   r"\theta\to\pi:\ A_\phi^N\approx\frac{2g}{r\sin\theta}\to\infty",
                   r"\oint\mathbf{A}^N\cdot d\mathbf{l}=2\pi g\,(1-\cos\theta)"], x=3.4, top=2.75, w=6.6, fs=32, gap=0.34)
+        self.flat(sl, br, bl, bb, *eq)
         self.nar("Take this azimuthal potential. Its curl has a radial part, and it gives exactly g over r squared. The theta component of the curl vanishes, because r times A does not depend on r. Near the north pole the potential goes smoothly to zero. Near the south pole it blows up, so the whole negative z axis is singular. To see why, follow a circle at polar angle theta. The line integral of A around it equals the flux through the cap above it. As the circle slides down, the flux grows. At the south pole the circle shrinks to nothing, yet its integral is four pi g. That is only possible because A is infinite there.",
-                 [FadeIn(h), Create(sph), Create(axis), FadeIn(core), FadeIn(eq[0])],
+                 [FadeIn(h), FadeIn(sph), Create(axis), FadeIn(core), FadeIn(eq[0])],
                  FadeIn(eq[1]),
                  FadeIn(eq[2]),
                  FadeIn(eq[3]),
                  [FadeIn(eq[4]), Create(string), FadeIn(sl)],
-                 [FadeIn(rg), FadeIn(br), FadeIn(bl), FadeIn(bb)],
+                 [FadeIn(rg), FadeIn(cp), FadeIn(br), FadeIn(bl), FadeIn(bb)],
                  FadeIn(eq[5]),
                  cont(ApplyMethod(th.set_value, 2.3), 4.0),
                  cont(ApplyMethod(th.set_value, 3.135), 3.5),
-                 still())
+                 self.go(3.0, 110, -40))
+        for m in (cp, rg, br):
+            m.clear_updaters()
 
     def sc02d_s(self):
-        h = head("Q2", "(c) Two patches and the gauge function")
-        c = P2(-4.1, -0.3)
-        R = 1.8
-        sph = Circle(radius=R, color=GREY_B, stroke_width=2).move_to(c)
-        nc = Arc(radius=R, start_angle=PI / 2 - 2.1, angle=4.2, color=EC, stroke_width=8).shift(c)
-        sc = Arc(radius=R + 0.2, start_angle=3 * PI / 2 - 2.1, angle=4.2, color=GF, stroke_width=8).shift(c)
-        ln = N("north patch: $A^N$", (-4.1, 2.25), EC, 22, 4)
-        ls = N("south patch: $A^S$", (-4.1, -2.75), GF, 22, 4)
-        lo = N("overlap", (-4.1, -0.3), GLD, 22, 3)
+        self.look(76, -60, at=(-4.1, -0.3))
+        h = self.fix(ttl("(c) Two patches and the gauge function"))
+        sph = sphere3(1.55, GREY_B, 0.04, sop=0.25)
+        nc = key(sphere3(1.75, EC, 0.28, (8, 18), th=(0.001, 2 * PI / 3), sop=0.6))
+        sc = key(sphere3(1.95, GF, 0.2, (8, 18), th=(PI / 3, PI - 0.001), sop=0.6))
+        ln = N("north patch: $A^N$", (-4.1, 2.35), EC, 22, 4)
+        ls = N("south patch: $A^S$", (-4.1, -3.0), GF, 22, 4)
+        lo = N("apart: both include the equator", (-4.1, -3.55), GLD, 22, 5.4)
         eq = col([r"A_\phi^{S}=-\frac{g\,(1+\cos\theta)}{r\sin\theta}",
                   ("Same curl, and regular at the south pole.", WHITE),
                   r"A_\phi^N-A_\phi^S=\frac{2g}{r\sin\theta}",
@@ -233,13 +265,15 @@ class Q01(PH):
                   r"\chi(\phi+2\pi)-\chi(\phi)=4\pi g",
                   ("Check: the jump in the gauge function equals the total flux.", WHITE),
                   ("Takeaway: a field with net flux needs potentials defined in patches.", GF)], top=2.75, fs=32, gap=0.34)
+        bx = box(eq[3])
+        self.flat(ln, ls, lo, bx, *eq)
         self.nar("A second potential has a plus sign inside the bracket and an overall minus sign. It has the same curl and is perfectly regular at the south pole. So cover the northern part with the first potential and the southern part with the second. Where both are valid, their difference is this. It is the gradient of two g times the azimuthal angle. That gauge function is not single valued. Going once around the axis, it jumps by four pi g, which is precisely the total flux. So a field with net flux cannot come from one global potential.",
-                 [FadeIn(h), Create(sph), FadeIn(eq[0])],
+                 [FadeIn(h), FadeIn(sph), FadeIn(eq[0])],
                  [FadeIn(eq[1])],
-                 [Create(nc), Create(sc), FadeIn(ln), FadeIn(ls)],
-                 [FadeIn(eq[2]), FadeIn(lo)],
+                 [FadeIn(nc), FadeIn(sc), FadeIn(ln), FadeIn(ls)],
+                 [FadeIn(eq[2]), FadeIn(lo), ApplyMethod(nc.shift, V(0, 0, 0.55)), ApplyMethod(sc.shift, V(0, 0, -0.55))] + self.go(3.0, 82, -60),
                  FadeIn(eq[3]),
-                 [FadeIn(eq[4]), Create(box(eq[3]))],
+                 [FadeIn(eq[4]), Create(bx)] + self.go(3.0, 55, -20),
                  FadeIn(eq[5]),
                  FadeIn(eq[6]))
 
@@ -267,7 +301,7 @@ class Q01(PH):
         return sol, xs, w, r1, r2, nodes, rl, m1, m2, l1, l2, cur
 
     def sc03a_s(self):
-        h = head("Q3", "Voltmeters around a changing flux")
+        h = ttl("Voltmeters around a changing flux")
         sol, xs, w, r1, r2, nodes, rl, m1, m2, l1, l2, cur = self.circuit()
         st = col([r"V=-\int_A^B\mathbf{E}\cdot d\mathbf{l}\quad\text{along the meter's own leads}",
                   ("(a) resistors around a solenoid with flux alpha t: both readings", WHITE),
@@ -283,7 +317,7 @@ class Q01(PH):
                  FadeIn(st[4]))
 
     def sc03b_s(self):
-        h = head("Q3", "(a) Same two points, two readings")
+        h = ttl("(a) Same two points, two readings")
         sol, xs, w, r1, r2, nodes, rl, m1, m2, l1, l2, cur = self.circuit()
         dots, mv = flow(Circle(radius=0.88).shift(P2(-3.9, -0.3)), 5, run=4)
         eq = col([r"\oint\mathbf{E}\cdot d\mathbf{l}=-\frac{d\Phi_B}{dt},\qquad|\mathcal{E}|=\alpha",
@@ -295,12 +329,13 @@ class Q01(PH):
                   ("A voltage is path dependent when the flux changes.", GF)], x=3.4, top=2.75, w=6.6, fs=32, gap=0.34)
         lp = Polygon(P2(-6.4, -1.9), P2(-5.35, -1.9), P2(-5.35, 1.3), P2(-6.4, 1.3), stroke_width=0).set_fill(GF, 0.22)
         big = Polygon(P2(-6.4, -1.9), P2(-1.4, -1.9), P2(-1.4, 1.3), P2(-6.4, 1.3), stroke_width=0).set_fill(GLD, 0.14)
+        om, say = self.ask("Same points, two readings?", "surprised", at=(5.9, -3.0), size=0.45)
         self.nar("The flux grows into the page, so the induced electric field circulates counterclockwise, with total emf alpha. The only current path is through the two resistors, so the current is alpha over their sum. Meter one and resistor one form a loop with no flux through it. So the meter reads the same as the drop across R one, counted from B to A, which is positive. For meter two, the current in R two runs from A to B, so its reading is negative. Both meters touch points A and B, yet they differ by alpha. The difference is the loop made by the two sets of leads, which does enclose the flux.",
                  [FadeIn(h), FadeIn(sol), FadeIn(xs), Create(w), FadeIn(r1), FadeIn(r2), FadeIn(nodes), FadeIn(rl), FadeIn(eq[0])],
                  [Create(cur), FadeIn(eq[1]), mv],
-                 [FadeIn(m1), Create(l1), FadeIn(lp), FadeIn(eq[2])],
+                 [FadeIn(m1), Create(l1), FadeIn(lp), FadeIn(eq[2]), FadeIn(om), FadeIn(say)],
                  FadeIn(eq[3]),
-                 [FadeOut(lp), FadeIn(m2), Create(l2), FadeIn(eq[4])],
+                 [FadeOut(lp), FadeIn(m2), Create(l2), FadeIn(eq[4]), FadeOut(om), FadeOut(say)],
                  FadeIn(eq[5]),
                  [FadeIn(big), FadeIn(eq[6]), Create(box(eq[5]))])
 
@@ -315,7 +350,7 @@ class Q01(PH):
         return c, R, field, ring, P, Q, pq
 
     def sc03c_s(self):
-        h = head("Q3", "(b) Leads along the chord")
+        h = ttl("(b) Leads along the chord")
         c, R, field, ring, P, Q, pq = self.ring_pic()
         chord = Line(P2(*P), P2(*Q), color=GF, stroke_width=5)
         m = meter((c[0], P[1]), "V")
@@ -348,7 +383,7 @@ class Q01(PH):
                  FadeIn(eq[4]))
 
     def sc03d_s(self):
-        h = head("Q3", "(c) Leads outside the field region")
+        h = ttl("(c) Leads outside the field region")
         c, R, field, ring, P, Q, pq = self.ring_pic()
         top = c[1] + R + 0.55
         s = VMobject(color=GF, stroke_width=5).set_points_as_corners([P2(*P), P2(P[0], top), P2(Q[0], top), P2(*Q)])
@@ -365,7 +400,7 @@ class Q01(PH):
                   r"|V_{\rm long}|=I\,\frac{3R}{4}=\frac{3\pi\alpha r^2}{4}\quad\text{(opposite sign)}",
                   r"|V_{\rm short}|+|V_{\rm long}|=\pi r^2\alpha=\mathcal{E}",
                   ("Takeaway: the reading belongs to the loop of the leads, not to the two points.", GF)], x=3.4, top=2.8, w=6.6, fs=32, gap=0.28)
-        self.nar("Move the leads outside the field, running beside the short arc. The loop made by the leads and that arc encloses no changing flux. So the meter reads exactly the resistive drop along the short arc, a quarter of the emf. Now take the leads around beside the long arc instead. Again no flux lies between leads and arc. The reading is now three quarters of the emf, and it has the opposite sign, because current runs the other way along this arc. The two readings differ by the full emf. That is the flux trapped between the two routes of the leads.",
+        self.nar("Move the leads outside the field, running beside the short arc. The loop made by the leads and that arc encloses no changing flux. So the meter reads exactly the resistive drop along the short arc, a quarter of the emf. Now take the leads around beside the long arc instead. Again no flux lies between leads and arc. The reading is now three quarters of the emf, and it has the opposite sign, because current runs the other way along this arc. The two readings differ by the full emf. That difference is the rate of change of the flux trapped between the two routes of the leads.",
                  [FadeIn(h), FadeIn(field), Create(ring), FadeIn(pq), Create(s), FadeIn(m)],
                  [Create(sa), FadeIn(eq[0])],
                  FadeIn(eq[1]),
@@ -376,33 +411,43 @@ class Q01(PH):
                  FadeIn(eq[5]))
 
     def sc03e_s(self):
-        h = head("Q3", "(d) The first displacement current correction")
-        ax = Ax((-6.4, -2.6), 4.8, 4.2, 0, 1, 0.8, 1.45)
-        fr = VGroup(arr(ax.P(0, 0.8), ax.P(1.06, 0.8), GREY_B, 2.5, 0.13), arr(ax.P(0, 0.8), ax.P(0, 1.46), GREY_B, 2.5, 0.13))
-        flat = ax.hline(1.0, GREY_B)
+        self.look(72, -60, at=(-4.0, -1.1))
+        h = self.fix(ttl("(d) The first displacement current correction"))
+        a = 1.9
         ka = ValueTracker(0.05)
-        cur = always_redraw(lambda: ax.curve(lambda x: 1 + ka.get_value() ** 2 / 4 * (1 - x * x), BC))
-        lb = E(r"B_z/(\mu_0 nI)", (-5.2, 2.1), 26)
-        lr = E(r"\rho/a", (-1.5, -2.95), 26)
-        lk = N("illustrative: ka grows to 1.2", (-4.0, -3.45), GLD, 22, 6)
+
+        def bump():
+            k = ka.get_value()
+            return surf(lambda r, p: (r * np.cos(p), r * np.sin(p), 4.0 * k * k / 4 * (1 - (r / a) ** 2) + 0.002),
+                        (0.001, a), (0, TAU), BC, 0.4, (8, 24), 0.7, 0.6)
+        cur = key(always_redraw(bump))
+        base = VGroup(ring3((0, 0, 0), a, col=GREY_B, w=5), ring3((0, 0, 1.7), a, col=GREY_B, w=2, op=0.6),
+                      line3((a, 0, 0), (a, 0, 1.7), GREY_B, 2), line3((-a, 0, 0), (-a, 0, 1.7), GREY_B, 2),
+                      arrow3((0, 0, 0), (0, 0, 2.5), GREY_B, 2.5))
+        lb = N("height: B_z/(μ₀nI) − 1, magnified", (-4.1, 2.2), BC, 22, 6)
+        lr = N("flat base: uniform field; rim: solenoid wall", (-4.1, -3.0), GREY_B, 20, 6)
+        lk = N("illustrative: ka grows to 1.2", (-4.1, -3.55), GLD, 22, 6)
         eq = col([r"B_0=\mu_0 nI_0\sin\omega t",
                   r"E_\phi=-\frac{\rho}{2}\,\frac{dB_0}{dt}=-\frac{\mu_0nI_0\,\omega\rho}{2}\cos\omega t",
                   r"-\frac{\partial B_z}{\partial\rho}=\frac{1}{c^2}\frac{\partial E_\phi}{\partial t}=\frac{\mu_0nI_0\,\omega^2\rho}{2c^2}\sin\omega t",
                   r"B_z(a)=\mu_0nI\quad(\text{outside field taken as }0)",
                   r"B_z=\mu_0nI_0\sin\omega t\left[1+\frac{\omega^2(a^2-\rho^2)}{4c^2}\right]",
                   r"\text{quasistatic only if}\ \ \omega a/c\ll1"], x=3.4, top=2.75, w=6.6, fs=31, gap=0.34)
+        bx = box(eq[4])
+        self.flat(lb, lr, lk, bx, *eq)
         self.nar("The solenoid now has radius a and carries a sinusoidal current. To lowest order the field inside is uniform, mu zero n times the current. Its time variation induces a circular electric field. That changing electric field acts as a displacement current, which changes B across the radius. We fix the constant using the stated assumption that the field just outside is zero. The result is a small parabolic bump, largest on the axis. Raising the frequency raises the bump. The quasistatic answer holds only when omega a over c is much smaller than one.",
-                 [FadeIn(h), Create(fr), Create(flat), FadeIn(lb), FadeIn(lr), FadeIn(eq[0])],
+                 [FadeIn(h), Create(base), FadeIn(lb), FadeIn(lr), FadeIn(eq[0])],
                  FadeIn(eq[1]),
                  FadeIn(eq[2]),
                  [FadeIn(cur), FadeIn(eq[3])],
-                 [FadeIn(eq[4]), Create(box(eq[4]))],
+                 [FadeIn(eq[4]), Create(bx)],
                  [cont(ApplyMethod(ka.set_value, 1.2), 3.5), FadeIn(lk)],
-                 still(),
+                 self.go(4.0, 78, -20),
                  FadeIn(eq[5]))
+        cur.clear_updaters()
 
     def sc03f_s(self):
-        h = head("Q3", "A caution about the outside field")
+        h = ttl("A caution about the outside field")
         eq = col([("A truly infinite solenoid in open space sends out a cylindrical wave.", WHITE),
                   r"B_{\rm in}=A\,J_0(k\rho),\qquad A=\mu_0nI\,\frac{i\pi ka}{2}\,H_1^{(1)}(ka)",
                   r"\frac{A}{\mu_0nI}\simeq1+\frac{(ka)^2}{4}\left[1-2\gamma-2\ln\frac{ka}{2}+i\pi\right]",
@@ -417,50 +462,56 @@ class Q01(PH):
                  FadeIn(eq[4]))
 
     # ================================================================ Q4
-    def cap(self, fields=True):
-        x0 = -3.9
-        top = Line(P2(x0 - 2.4, 0.7), P2(x0 + 2.4, 0.7), color=GREY_B, stroke_width=9)
-        bot = Line(P2(x0 - 2.4, -1.3), P2(x0 + 2.4, -1.3), color=GREY_B, stroke_width=9)
-        w1 = Line(P2(x0, 2.5), P2(x0, 0.75), color=WHITE, stroke_width=4)
-        w2 = Line(P2(x0, -1.35), P2(x0, -3.0), color=WHITE, stroke_width=4)
-        i1 = vec((x0 + 0.3, 2.3), (x0 + 0.3, 1.4), GLD, 4)
-        il = E(r"I_0\cos\omega t", (x0 + 1.4, 1.9), 26, 2.5, GLD)
-        base = VGroup(top, bot, w1, w2, i1, il)
+    def cap(self):
+        a, z = 2.0, 0.8
+        top = key(disc3(a, z, GREY_B, 0.22, (3, 24)))
+        bot = key(disc3(a, -z, GREY_B, 0.35, (3, 24)))
+        w1 = line3((0, 0, z), (0, 0, 2.2), WHITE, 5)
+        w2 = line3((0, 0, -z), (0, 0, -2.2), WHITE, 5)
+        i1 = arrow3((0.35, 0, 2.15), (0.35, 0, 1.15), GLD, 5)
+        il = self.fix(E(r"I_0\cos\omega t", (-2.4, 1.9), 26, 2.5, GLD))
+        base = VGroup(bot, w2, top, w1, i1)
+        spots = [(r * np.cos(t), r * np.sin(t), r) for r, n in ((0.75, 5), (1.55, 9)) for t in np.linspace(0, TAU, n, endpoint=False)]
 
         def evec(bend):
-            return VGroup(*[vec((x0 + u, -0.3 + 0.72 * (1 - bend * (u / 2.4) ** 2)), (x0 + u, -0.3 - 0.72 * (1 - bend * (u / 2.4) ** 2)), EC, 4, 0.14)
-                            for u in (-2.1, -1.4, -0.75, 0.75, 1.4, 2.1)])
-
-        def bsym():
             g = VGroup()
-            for u in (-1.75, -1.05, -0.35, 0.35, 1.05, 1.75):
-                r = 0.06 + 0.09 * abs(u) / 1.75
-                if u < 0:
-                    g.add(cross((x0 + u, -0.3), r + 0.02))
-                else:
-                    g.add(VGroup(Circle(radius=r + 0.02, color=BC, stroke_width=2.5), Dot(radius=0.035, color=BC)).move_to(P2(x0 + u, -0.3)))
-            return g
-        return base, evec, bsym
+            for x, y, r in spots:
+                half = 0.72 * (1 - bend * (r / a) ** 2)
+                g.add(arrow3((x, y, half), (x, y, -half), EC, 4, 0.17))
+            return key(g)
+
+        def bsym():  # B circles clockwise seen from above, stronger further out
+            g = VGroup()
+            for r, n in ((0.7, 3), (1.35, 5)):
+                g.add(ring3((0, 0, 0), r, col=BC, w=2 + 2.5 * r))
+                for t in np.linspace(0, TAU, n, endpoint=False) + 0.4:
+                    p, d = V(r * np.cos(t), r * np.sin(t), 0), V(np.sin(t), -np.cos(t), 0)
+                    g.add(head3(p + 0.15 * d, d, BC, 0.3))
+            return key(g)
+        return base, il, evec, bsym
 
     def sc04a_s(self):
-        h = head("Q4", "A circular capacitor at finite frequency")
-        base, evec, bsym = self.cap()
-        dims = VGroup(vec((-3.9, -1.75), (-1.5, -1.75), GREY_B, 2, 0.12), E(r"a", (-2.7, -2.1), 28),
-                      E(r"d\ll a", (-5.6, -2.1), 28))
+        self.look(70, -70, at=(-3.9, -0.4))
+        h = self.fix(ttl("A circular capacitor at finite frequency"))
+        base, il, evec, bsym = self.cap()
+        dims = arrow3((0, 0, -0.8), (2.0 * np.cos(-0.5), 2.0 * np.sin(-0.5), -0.8), WHITE, 4)
+        lab = N("radius a, gap d much smaller than a", (-3.9, -3.3), GREY_B, 22, 6)
         st = col([("A round parallel plate capacitor is fed along its axis. Ignore fringing.", WHITE),
                   ("(a) the fields in the gap to second order in the frequency", WHITE),
                   ("(b) the electric and magnetic field energies", WHITE),
                   ("(c) the equivalent series L and C, the resonance, and the exact value", WHITE)], x=3.4, top=2.4, w=6.6, gap=0.6)
+        self.flat(lab, *st)
         self.nar("A capacitor made of two circular plates, with a gap much smaller than the radius, is driven by an alternating current. At low frequency it is just a capacitor. We find the fields to second order in the frequency. Then we integrate the energy densities. Finally we read off an effective inductance and capacitance, and compare the predicted resonance with the exact answer.",
-                 [FadeIn(h), FadeIn(base), FadeIn(dims), FadeIn(st[0])],
-                 FadeIn(evec(0.0)),
+                 [FadeIn(h), FadeIn(base), FadeIn(il), FadeIn(dims), FadeIn(lab), FadeIn(st[0])],
+                 [FadeIn(evec(0.0))] + self.go(3.0, 80, -70),
                  FadeIn(st[1]),
-                 FadeIn(st[2]),
+                 [FadeIn(st[2])] + self.go(3.0, 65, -30),
                  FadeIn(st[3]))
 
     def sc04b_s(self):
-        h = head("Q4", "(a) Iterate Maxwell's equations")
-        base, evec, bsym = self.cap()
+        self.look(70, -70, at=(-3.9, -0.4))
+        h = self.fix(ttl("(a) Iterate Maxwell's equations"))
+        base, il, evec, bsym = self.cap()
         e0, e1 = evec(0.0), evec(0.45)
         bs = bsym()
         note = N("field bending exaggerated", (-3.9, -3.45), GLD, 22, 5)
@@ -472,19 +523,21 @@ class Q01(PH):
                   r"E=\frac{Q}{\pi\epsilon_0a^2}\left[1+\frac{k^2}{8}\left(a^2-2\rho^2\right)\right]",
                   r"B_\phi=\frac{\mu_0I\rho}{2\pi a^2}\left[1+\frac{k^2}{8}\left(a^2-\rho^2\right)\right]",
                   r"\text{check: }B_\phi(a)=\frac{\mu_0 I}{2\pi a}"], x=3.4, top=2.9, w=6.6, fs=27, gap=0.19)
+        bx5, bx6 = box(eq[5]), box(eq[6])
+        self.flat(note, bx5, bx6, *eq)
         self.nar("We build the fields by going back and forth between two Maxwell equations. Start with the static field of a charge Q on the plate, uniform across the gap. A changing electric field acts as a current, so Ampere's law gives a circular magnetic field that grows with radius. That changing magnetic field induces, through Faraday's law, a correction to the electric field. It falls off as rho squared. The constant is fixed by total charge: the field integrated over the plate must still give Q. Here is the electric field to second order. One more pass through Ampere's law gives the magnetic field. At the rim it equals the field of a straight wire carrying I, exactly as Ampere's law demands.",
-                 [FadeIn(h), FadeIn(base), FadeIn(eq[0])],
+                 [FadeIn(h), FadeIn(base), FadeIn(il), FadeIn(eq[0])],
                  [FadeIn(e0), FadeIn(eq[1])],
-                 [FadeIn(bs), FadeIn(eq[2])],
-                 [Transform(e0, e1), FadeIn(note), FadeIn(eq[3])],
-                 still(),
+                 [FadeIn(bs), FadeIn(eq[2])] + self.go(3.0, 50, -70),
+                 [Transform(e0, e1), FadeIn(note), FadeIn(eq[3])] + self.go(2.0, 82, -70),
+                 self.go(4.0, 68, -25),
                  FadeIn(eq[4]),
-                 [FadeIn(eq[5]), Create(box(eq[5]))],
-                 [FadeIn(eq[6]), Create(box(eq[6]))],
+                 [FadeIn(eq[5]), Create(bx5)],
+                 [FadeIn(eq[6]), Create(bx6)],
                  FadeIn(eq[7]))
 
     def sc04c_s(self):
-        h = head("Q4", "(b) Field energies")
+        h = ttl("(b) Field energies")
         ax = Ax((-6.3, -2.4), 4.8, 4.0, 0, 1, -1.2, 1.2)
         fr = VGroup(arr(ax.P(0, 0), ax.P(1.08, 0), GREY_B, 2.5, 0.13), arr(ax.P(0, -1.2), ax.P(0, 1.3), GREY_B, 2.5, 0.13))
         f = ax.curve(lambda x: 1 - 2 * x * x, EC)
@@ -506,7 +559,7 @@ class Q01(PH):
                  [FadeIn(eq[4]), Create(box(eq[4], BC)), FadeIn(eq[5])])
 
     def sc04d_s(self):
-        h = head("Q4", "(c) Circuit elements and resonance")
+        h = ttl("(c) Circuit elements and resonance")
 
         def J(n, x):
             return sum((-1) ** m / (math.factorial(m) * math.factorial(m + n)) * (x / 2) ** (2 * m + n) for m in range(20))
@@ -540,7 +593,7 @@ class Q01(PH):
 
     # ================================================================ Q5
     def sc05a_s(self):
-        h = head("Q5", "Charge inside a conducting medium")
+        h = ttl("Charge inside a conducting medium")
         c = (-3.9, -0.4)
         med = Circle(radius=2.3, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.25).move_to(P2(*c))
         bl = Circle(radius=0.7, stroke_width=0).set_fill(GLD, 0.8).move_to(P2(*c))
@@ -558,7 +611,7 @@ class Q01(PH):
                  FadeIn(st[3]))
 
     def sc05b_s(self):
-        h = head("Q5", "(a) Exponential decay")
+        h = ttl("(a) Exponential decay")
         ax = Ax((-6.3, -2.4), 5.0, 4.0, 0, 4, 0, 1.1)
         fr = ax.frame()
         cv = ax.curve(lambda t: np.exp(-t), GLD)
@@ -584,25 +637,26 @@ class Q01(PH):
                  FadeIn(eq[6]))
 
     def sc05c_s(self):
-        h = head("Q5", "(b) and (c): no magnetic field, and where it all goes")
-        c = np.array([-3.9, -0.4])
+        self.look(72, -60, at=(-3.9, -0.5))
+        h = self.fix(ttl("(b) and (c): no magnetic field, and where it all goes"))
         t = ValueTracker(0.0)
-        med = Circle(radius=2.3, color=GREY_B, stroke_width=3).set_fill(GREY_D, 0.2).move_to(P2(*c))
-        bl = always_redraw(lambda: Circle(radius=0.8, stroke_width=0).set_fill(GLD, 0.06 + 0.84 * np.exp(-t.get_value())).move_to(P2(*c)))
-        sf = always_redraw(lambda: Circle(radius=2.3, color=GLD, stroke_width=0.1 + 12 * (1 - np.exp(-t.get_value()))).move_to(P2(*c)))
+        R = 2.1
+        med = sphere3(R, GREY_B, 0.03, sop=0.3)
+        bl = key(always_redraw(lambda: sphere3(0.75, GLD, 0.05 + 0.7 * np.exp(-t.get_value()), (6, 12), sop=0.4)))
+        sf = always_redraw(lambda: sphere3(R, GLD, 0.01 + 0.25 * (1 - np.exp(-t.get_value())), (8, 16), sop=0.7 * (1 - np.exp(-t.get_value()))))
 
         def arrows():
             f = np.exp(-t.get_value())
             g = VGroup()
-            for a in np.linspace(0, TAU, 8, endpoint=False):
-                u = np.array([np.cos(a), np.sin(a)])
-                g.add(arr(P2(*(c + 0.9 * u)), P2(*(c + (0.95 + 0.95 * f) * u)), RHO, 5, 0.15))
-                if f > 0.05:
-                    v = np.array([np.cos(a + PI / 8), np.sin(a + PI / 8)])
-                    g.add(arr(P2(*(c + (0.95 + 0.95 * f) * v)), P2(*(c + 0.9 * v)), PUR, 4, 0.15))
+            for i, u in enumerate(fib(16)):
+                far = 0.9 + 0.12 + 0.9 * f
+                if i % 2 == 0:
+                    g.add(arrow3(0.85 * u, far * u, RHO, 5, 0.17))
+                else:
+                    g.add(arrow3(far * u, 0.85 * u, PUR, 5, 0.17))
             return g
-        ar = always_redraw(arrows)
-        lg = VGroup(N("conduction J", (-5.3, 2.4), RHO, 22, 3), N("displacement ε ∂E/∂t", (-2.6, 2.4), PUR, 22, 3.6))
+        ar = key(always_redraw(arrows))
+        lg = VGroup(N("conduction J", (-5.4, 2.4), RHO, 22, 3), N("displacement ε ∂E/∂t", (-2.6, 2.4), PUR, 22, 3.6))
         eq = col([r"\text{spherical symmetry: }\mathbf{B}=B_r(r)\,\hat{\mathbf{r}}",
                   r"\nabla\cdot\mathbf{B}=0\Rightarrow B_r=C/r^2,\ \text{regular}\Rightarrow\mathbf{B}=0",
                   r"0=\mu_0\left(\mathbf{J}+\epsilon\,\partial_t\mathbf{E}\right):\quad\epsilon\,\partial_t\mathbf{E}=-\sigma\mathbf{E}",
@@ -610,15 +664,20 @@ class Q01(PH):
                   r"\text{heat}=\int_0^\infty\!\sigma E_0^2\,e^{-2t/\tau}dt=\frac{\epsilon E_0^2}{2}",
                   ("All the lost field energy, per unit volume, becomes Joule heat.", WHITE),
                   ("Takeaway: currents need not make magnetic fields.", GF)], x=3.4, top=2.75, w=6.6, fs=31, gap=0.34)
+        b2, b4 = box(eq[2]), box(eq[4])
+        self.flat(lg, b2, b4, *eq)
+        om, say = self.ask("Current, but no B?", "doubtful", at=(5.9, -3.0))
         self.nar("The picture is spherically symmetric, so a magnetic field could only point radially. No divergence and regularity at the centre then force it to vanish. In the Ampere Maxwell equation the left side is zero. So the conduction current is cancelled, point by point, by the displacement current. As time passes the blob fades and the charge appears on the outer surface. The field outside the medium never changes, because the total charge is the same. The field inside dies, and its energy is dissipated. Integrating the Joule heating over all time gives exactly the initial energy density.",
-                 [FadeIn(h), FadeIn(med), FadeIn(bl), FadeIn(ar), FadeIn(eq[0])],
-                 FadeIn(eq[1]),
+                 [FadeIn(h), FadeIn(med), FadeIn(bl), FadeIn(ar), FadeIn(eq[0]), FadeIn(om), FadeIn(say)],
+                 [FadeIn(eq[1])] + self.go(2.0, 72, -40),
                  FadeIn(eq[2]),
-                 [FadeIn(lg), Create(box(eq[2]))],
+                 [FadeIn(lg), Create(b2), FadeOut(om), FadeOut(say)],
                  [FadeIn(sf), cont(ApplyMethod(t.set_value, 1.2), 3.5), FadeIn(eq[3])],
                  cont(ApplyMethod(t.set_value, 3.5), 3.0),
-                 FadeIn(eq[4]),
-                 [FadeIn(eq[5]), Create(box(eq[4])), FadeIn(eq[6])])
+                 [FadeIn(eq[4])] + self.go(3.0, 65, -10),
+                 [FadeIn(eq[5]), Create(b4), FadeIn(eq[6])])
+        for m in (bl, sf, ar):
+            m.clear_updaters()
 
     # ================================================================ Q6
     def wave(self, t):
@@ -641,23 +700,52 @@ class Q01(PH):
         return axE, axB, fr, ce, cb, lab
 
     def sc06a_s(self):
-        h = head("Q6", "Potentials that switch on")
+        self.look(68, -65, at=(-3.8, -0.4))
+        h = self.fix(ttl("Potentials that switch on"))
         t = ValueTracker(0.01)
-        axE, axB, fr, ce, cb, lab = self.wave(t)
+        sx = 0.85
+
+        def plane(x, colr, op, half=1.25):
+            m = VMobject(color=colr, stroke_width=3)
+            m.set_points_as_corners([V(x, -half, -half), V(x, half, -half), V(x, half, half), V(x, -half, half), V(x, -half, -half)])
+            return m.set_fill(colr, op)
+
+        def waves():
+            T = t.get_value()
+            g = VGroup(plane(-T * sx, EC, 0.08), plane(T * sx, EC, 0.08))
+            for s in (-1, 1):
+                for x in (0.4, 1.1, 1.8, 2.5):
+                    amp = max(T - x, 0.0) * 0.55
+                    seen = amp > 0.06
+                    amp = max(amp, 0.07)
+                    p = V(s * x * sx, 0, 0)
+                    pair = VGroup(arrow3(p, p + V(0, 0, -amp), EC, 5, 0.18), arrow3(p, p + V(0, s * amp, 0), BC, 5, 0.18))
+                    if not seen:
+                        pair.set_opacity(0)
+                    g.add(pair)
+            return g
+        sheet = key(plane(0, GLD, 0.3))
+        kar = arrow3((0, -1.0, -0.8), (0, -1.0, 0.9), GLD, 7, 0.25)
+        axis = arrow3((-2.9, 0, 0), (3.0, 0, 0), GREY_B, 2.5)
+        wv = key(always_redraw(waves))
+        lab = VGroup(N("E (blue), B (red)", (-3.8, -2.8), WHITE, 22, 5),
+                     N("gold: current sheet at x = 0; blue squares: fronts", (-3.8, -3.35), GLD, 20, 6))
         st = col([r"\Phi=0,\quad\mathbf{A}=\frac{\mu_0k}{4c}\,(ct-|x|)^2\,\hat{\mathbf{z}}\ \ (|x|<ct)",
                   r"\mathbf{A}=0\quad\text{otherwise}",
                   ("(a) fields, all of Maxwell's equations, and the source", WHITE),
                   ("(b) field energy in a box at two times", WHITE),
                   ("(c) Poynting flux into the box", WHITE),
                   ("(d) power delivered by the source", WHITE)], x=3.4, top=2.6, w=6.6, fs=32, gap=0.45)
+        self.flat(lab, *st)
         self.nar("Here the scalar potential is zero, and the vector potential is a parabola that switches on behind a front. The front moves outward from the plane x equals zero at the speed of light. We find the fields and check all of Maxwell's equations, including the jumps. Then we follow the energy: into a box, and out of the source.",
-                 [FadeIn(h), FadeIn(st[0]), FadeIn(st[1]), Create(fr), FadeIn(lab)],
-                 [FadeIn(ce), FadeIn(cb), cont(ApplyMethod(t.set_value, 3.0), 4.0)],
-                 [FadeIn(st[2])],
-                 [FadeIn(st[3]), FadeIn(st[4]), FadeIn(st[5])])
+                 [FadeIn(h), FadeIn(st[0]), FadeIn(st[1]), Create(axis), FadeIn(sheet), Create(kar), FadeIn(lab)],
+                 [FadeIn(wv), cont(ApplyMethod(t.set_value, 3.0), 4.0)],
+                 [FadeIn(st[2])] + self.go(3.0, 75, -40),
+                 [FadeIn(st[3]), FadeIn(st[4]), FadeIn(st[5])] + self.go(2.0, 65, -75))
+        wv.clear_updaters()
 
     def sc06b_s(self):
-        h = head("Q6", "(a) Fields, Maxwell, and the source")
+        h = ttl("(a) Fields, Maxwell, and the source")
         t = ValueTracker(1.5)
         axE, axB, fr, ce, cb, lab = self.wave(t)
         eq = col([r"\mathbf{E}=-\partial_t\mathbf{A}=-\frac{\mu_0k}{2}(ct-|x|)\,\hat{\mathbf{z}}",
@@ -679,7 +767,7 @@ class Q01(PH):
                  FadeIn(eq[7]))
 
     def sc06c_s(self):
-        h = head("Q6", "(b) and (c): energy in a box and the flux in")
+        h = ttl("(b) and (c): energy in a box and the flux in")
         x0 = -6.3
         sheet = Line(P2(x0, -2.6), P2(x0, 1.9), color=GLD, stroke_width=8)
         bx = Rectangle(width=1.8, height=2.6, color=WHITE, stroke_width=3).move_to(P2(-3.0, -0.4))
@@ -714,7 +802,7 @@ class Q01(PH):
                  [FadeIn(eq[5]), Create(box(eq[5], GF))])
 
     def sc06d_s(self):
-        h = head("Q6", "(d) What the source pays")
+        h = ttl("(d) What the source pays")
         sheet = Line(P2(-3.9, -2.4), P2(-3.9, 1.6), color=GLD, stroke_width=10)
         k = vec((-3.55, -1.0), (-3.55, 0.4), GLD, 6)
         kl = E(r"K=kt", (-2.9, 0.5), 28, 2, GLD)
@@ -753,23 +841,35 @@ class Q01(PH):
         return always_redraw(draw)
 
     def sc07a_s(self):
-        h = head("Q7", "A charge that is being filled")
+        self.look(70, -55, at=(-3.9, -0.4))
+        h = self.fix(ttl("A charge that is being filled"))
         t = ValueTracker(0.0)
-        pc = self.pcharge(t)
-        lj = N("current J flows in radially", (-3.9, -3.2), RHO, 22, 5)
+
+        def draw():
+            s, d = np.sin(t.get_value()), np.cos(t.get_value())
+            g = VGroup(ball3(REDc, 0.14 + 0.2 * (1 + s) / 2))
+            for u in fib(14):
+                L = max(1.3 * abs(d), 0.06)
+                p0, p1 = (2.1 * u, (2.1 - L) * u) if d >= 0 else (0.55 * u, (0.55 + L) * u)
+                g.add(arrow3(p0, p1, RHO, 5, 0.18))
+            return g
+        pc = key(always_redraw(draw))
+        lj = N("current J flows radially", (-3.9, -3.3), RHO, 22, 5)
         st = col([r"\rho=q(t)\,\delta^3(\mathbf{r}),\qquad\mathbf{J}=-\frac{\dot q}{4\pi r^2}\,\hat{\mathbf{r}}",
                   ("(a) continuity, the Coulomb gauge potentials, the fields, all of Maxwell", WHITE),
                   ("(b) a gauge in which the scalar potential vanishes", WHITE),
                   ("(c) potentials with no scalar part for a constant charge, and their transform", WHITE)], x=3.4, top=2.4, w=6.6, fs=34, gap=0.6)
+        self.flat(lj, *st)
         self.nar("A point charge at the origin changes with time, fed by a current flowing in radially from all directions. We check charge continuity and find the potentials in the Coulomb gauge. Then we find a gauge with no scalar potential. Finally, for a constant charge, we meet potentials that look strange but describe something very familiar.",
                  [FadeIn(h), FadeIn(pc), FadeIn(lj), FadeIn(st[0])],
-                 cont(ApplyMethod(t.set_value, 3 * PI), 4.0),
+                 [cont(ApplyMethod(t.set_value, 3 * PI), 4.0)] + self.go(4.0, 65, -25),
                  [FadeIn(st[1]), cont(ApplyMethod(t.set_value, 4 * PI), 3.0)],
                  FadeIn(st[2]),
                  FadeIn(st[3]))
+        pc.clear_updaters()
 
     def sc07b_s(self):
-        h = head("Q7", "(a) Coulomb gauge")
+        h = ttl("(a) Coulomb gauge")
         t = ValueTracker(0.0)
         pc = self.pcharge(t)
         eq = col([r"\nabla\cdot\mathbf{J}=-\dot q\,\delta^3(\mathbf{r})=-\partial_t\rho\quad\checkmark",
@@ -792,7 +892,7 @@ class Q01(PH):
                  FadeIn(eq[7]))
 
     def sc07c_s(self):
-        h = head("Q7", "(b) and (c): same fields, different potentials")
+        h = ttl("(b) and (c): same fields, different potentials")
         a = pill("Φ = q/4πε₀r,   A = 0", PHI, 5.2, 1.0, 26).move_to(P2(-3.9, 1.3))
         b = pill("Φ = 0,   A radial, growing with t", PUR, 5.2, 1.0, 24).move_to(P2(-3.9, -1.6))
         ar1 = CurvedArrow(P2(-5.6, 0.7), P2(-5.6, -1.0), angle=1.2, color=GLD)
@@ -819,7 +919,7 @@ class Q01(PH):
 
     # ================================================================ Q8
     def sc08a_s(self):
-        h = head("Q8", "The Lorenz gauge")
+        h = ttl("The Lorenz gauge")
         phi = pill("Φ equation", PHI, 2.8, 0.9).move_to(P2(-5.3, 0.9))
         aa = pill("A equation", PUR, 2.8, 0.9).move_to(P2(-2.3, 0.9))
         ln = Line(P2(-4.3, 0.4), P2(-3.3, -0.9), color=GLD, stroke_width=5)
@@ -836,7 +936,7 @@ class Q01(PH):
                  FadeIn(st[3]))
 
     def sc08b_s(self):
-        h = head("Q8", "(a) Symmetric form and decoupling")
+        h = ttl("(a) Symmetric form and decoupling")
         phi = pill("Φ,  source ρ", PHI, 3.0, 0.9).move_to(P2(-5.3, 0.9))
         aa = pill("A,  source J", PUR, 3.0, 0.9).move_to(P2(-2.1, 0.9))
         L = pill("L", GLD, 1.0, 0.9).move_to(P2(-3.7, -1.2))
@@ -858,7 +958,7 @@ class Q01(PH):
                  [FadeIn(eq[5]), FadeOut(l1), FadeOut(l2), FadeOut(L), FadeIn(z)])
 
     def sc08c_s(self):
-        h = head("Q8", "(b) Which gauges are always available?")
+        h = ttl("(b) Which gauges are always available?")
         a = pill("Lorenz: always", GF, 4.6, 0.9, 26).move_to(P2(-3.9, 1.4))
         b = pill("Φ = 0: always", GF, 4.6, 0.9, 26).move_to(P2(-3.9, -0.1))
         c = pill("A = 0: only if B = 0", REDc, 4.6, 0.9, 26).move_to(P2(-3.9, -1.6))
@@ -878,7 +978,7 @@ class Q01(PH):
                  [FadeIn(c), Create(box(eq[5], REDc))])
 
     def sc08d_s(self):
-        h = head("Q8", "(c) Retarded potentials obey the condition")
+        h = ttl("(c) Retarded potentials obey the condition")
         src = Ellipse(width=1.9, height=1.3, color=GLD, stroke_width=3).set_fill(GLD, 0.2).move_to(P2(-5.0, -0.9))
         xs = dot((-4.9, -0.8), GLD, 0.09)
         ob = dot((-1.9, 1.3), WHITE, 0.11)
@@ -908,25 +1008,20 @@ class Q01(PH):
                  [FadeIn(eq[5]), Create(box(eq[5], GF)), FadeIn(eq[6])])
 
     # ================================================================ Q9
-    def loops(self, c=(-3.9, -0.4)):
-        """field lines of the dipole pattern r = C sin^2(angle from the x axis)"""
+    def loops(self):
+        """field lines r = C sin^2(theta) of the dipole pattern, theta measured from the x axis, in several planes"""
         g = VGroup()
-        for C in (1.0, 1.7, 2.6):
-            for s in (1, -1):
-                pts = []
-                for th in np.linspace(0.25, PI - 0.25, 120):
-                    r = C * np.sin(th) ** 2
-                    pts.append(P2(c[0] + r * np.cos(th), c[1] + s * r * np.sin(th)))
-                m = VMobject(color=PUR, stroke_width=3).set_points_as_corners(pts)
-                g.add(m)
-                mid = 60
-                d = pts[mid + 2] - pts[mid - 2]
-                d = d / np.linalg.norm(d)
-                g.add(arr(pts[mid] - d * 0.22, pts[mid] + d * 0.22, PUR, 5, 0.2))
+        for C, n in ((1.0, 4), (1.7, 6), (2.5, 6)):
+            for az in np.linspace(0, TAU, n, endpoint=False) + 0.3:
+                e = V(0, np.cos(az), np.sin(az))
+                pts = [C * np.sin(th) ** 2 * (np.cos(th) * V(1, 0, 0) + np.sin(th) * e) for th in np.linspace(0.25, PI - 0.25, 50)]
+                g.add(path3(pts, PUR, 2.5, 0.9))
+                d = pts[27] - pts[23]
+                g.add(head3(pts[25] + 0.1 * d / np.linalg.norm(d), d, PUR, 0.22))
         return g
 
     def sc09a_s(self):
-        h = head("Q9", "The Coulomb gauge and causality")
+        h = ttl("The Coulomb gauge and causality")
         src = vec((-4.25, -0.4), (-3.55, -0.4), RHO, 8, 0.22)
         sl = N("a little current J", (-3.9, -0.95), RHO, 22, 3)
         st = col([r"\nabla\cdot\mathbf{A}=0",
@@ -941,9 +1036,10 @@ class Q01(PH):
                  FadeIn(st[3]))
 
     def sc09b_s(self):
-        h = head("Q9", "Splitting the current")
-        src = vec((-4.25, -0.4), (-3.55, -0.4), RHO, 8, 0.22)
-        lp = self.loops()
+        self.look(72, -75, at=(-3.9, -0.5))
+        h = self.fix(ttl("Splitting the current"))
+        src = key(arrow3((-0.4, 0, 0), (0.4, 0, 0), RHO, 8, 0.25))
+        lp = key(self.loops())
         lj = N("transverse current $\\mathbf{J}_t$ outside the source", (-3.9, -3.5), PUR, 20, 6)
         eq = col([r"\nabla^2\Phi=-\rho/\epsilon_0",
                   r"\Box\mathbf{A}=-\mu_0\mathbf{J}+\mu_0\epsilon_0\,\nabla\partial_t\Phi",
@@ -952,18 +1048,20 @@ class Q01(PH):
                   r"\Box\mathbf{A}=-\mu_0\mathbf{J}_t",
                   r"\text{outside: }\mathbf{J}=0,\ \ \mathbf{J}_t=-\mathbf{J}_l=-\epsilon_0\nabla\partial_t\Phi",
                   r"\mathbf{J}_t=\frac{3(\dot{\mathbf{p}}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\dot{\mathbf{p}}}{4\pi r^3}"], x=3.4, top=2.8, w=6.6, fs=31, gap=0.28)
+        bx4 = box(eq[4])
+        self.flat(lj, bx4, *eq)
         self.nar("Gauss's law gives Poisson's equation for Phi with no time delay. The equation for A has the current, plus a term from the changing Phi. Split the current into a part with no curl and a part with no divergence. Charge conservation fixes the curl free part, and it equals the extra term exactly. So only the transverse part is left as a source. Now look outside the region that carries current. The total J vanishes there, so the transverse part must cancel the longitudinal part. For a changing dipole moment it has the shape of a dipole field, falling off as one over r cubed.",
                  [FadeIn(h), Create(src), FadeIn(eq[0])],
                  FadeIn(eq[1]),
                  FadeIn(eq[2]),
                  FadeIn(eq[3]),
-                 [FadeIn(eq[4]), Create(box(eq[4]))],
+                 [FadeIn(eq[4]), Create(bx4)],
                  [FadeIn(eq[5])],
-                 still(),
-                 [FadeIn(eq[6]), Create(lp), FadeIn(lj)])
+                 [Create(lp), FadeIn(lj)],
+                 [FadeIn(eq[6])] + self.go(4.0, 65, -35))
 
     def sc09c_s(self):
-        h = head("Q9", "Why E is still causal")
+        h = ttl("Why E is still causal")
         c = P2(-3.9, -0.4)
         src = dot((-3.9, -0.4), RHO, 0.14)
         rad = ValueTracker(0.2)
@@ -980,10 +1078,11 @@ class Q01(PH):
                   r"\mathbf{E}=-\nabla\Phi-\partial_t\mathbf{A}",
                   r"r>ct:\quad\Delta\mathbf{E}=0\ \Rightarrow\ -\partial_t\mathbf{A}=+\nabla(\Delta\Phi)",
                   ("Takeaway: a potential may be instantaneous, the fields are not.", GF)], x=3.4, top=2.6, w=6.6, fs=31, gap=0.45)
+        om, say = self.ask("Is causality broken?", "surprised", at=(-6.2, -3.3), side=RIGHT, size=0.4)
         self.nar("To see what the electric field does, eliminate the potentials entirely. Take the curl of Faraday's law and use Ampere's law. The result is a wave equation for E whose sources are just the charge and current where they are. So a change at the source reaches a distant point only after the light travel time. But Phi changes there immediately. The missing piece is supplied by the vector potential, driven by the transverse current that fills all space. Outside the light sphere the two changes are equal and opposite. Instantaneous potentials are allowed, because only fields are measured.",
-                 [FadeIn(h), FadeIn(src), FadeIn(eq[0])],
+                 [FadeIn(h), FadeIn(src), FadeIn(eq[0]), FadeIn(om), FadeIn(say)],
                  still(),
-                 FadeIn(eq[1]),
+                 [FadeIn(eq[1]), FadeOut(om), FadeOut(say)],
                  [FadeIn(cone), cont(ApplyMethod(rad.set_value, 2.2), 3.0), FadeIn(eq[2]), FadeIn(ob)],
                  [Create(e1), FadeIn(l1), FadeIn(eq[3])],
                  [Create(e2), FadeIn(l2)],
@@ -992,7 +1091,7 @@ class Q01(PH):
 
     # ================================================================ Q10
     def sc10a_s(self):
-        h = head("Q10", "Fields of a moving point charge")
+        h = ttl("Fields of a moving point charge")
         path = VMobject(color=GREY_B, stroke_width=3).set_points_smoothly([P2(-6.4, -2.0), P2(-5.0, -0.4), P2(-3.6, -1.2), P2(-2.2, 0.2), P2(-1.2, -0.3)])
         ch = q((-6.4, -2.0), 1, 0.2)
         ob = dot((-2.6, 2.0), WHITE, 0.12)
@@ -1007,7 +1106,7 @@ class Q01(PH):
                  FadeIn(st[2]))
 
     def sc10b_s(self):
-        h = head("Q10", "(a) The factor one over kappa")
+        h = ttl("(a) The factor one over kappa")
         c_, v_, L_ = 1.0, 0.5, 1.2
         t = ValueTracker(0.0)
         y = -0.3
@@ -1035,19 +1134,20 @@ class Q01(PH):
                   r"\det\left(1-\frac{\mathbf{v}\,\mathbf{n}^T}{c}\right)=1-\frac{\mathbf{v}\cdot\mathbf{n}}{c}=\kappa",
                   r"\int\delta(\mathbf{y})\,d^3x'=\int\delta(\mathbf{y})\,\frac{d^3y}{\kappa}=\frac1\kappa",
                   ("A charge moving toward us looks longer to the front that collects its signal.", GF)], x=3.5, top=2.7, w=6.4, fs=31, gap=0.5)
+        om, say = self.ask("Why not simply one?", "thinking", at=(-6.2, -3.3), side=RIGHT, size=0.4)
         self.nar("Picture a small spread out charge as a rod moving toward the observer. The signal that reaches the observer at one instant is collected by a front moving toward them at speed c. The front enters the rod at the back and must chase the front end, which is running away. So it spends longer inside, and counts more charge than the rod really holds. The stretch factor is one over one minus v over c. In three dimensions, change variables to y, the argument of the delta function. The Jacobian matrix is the identity minus an outer product. Its determinant is exactly kappa. So the integral is one over kappa, evaluated at the retarded time.",
-                 [FadeIn(h), Create(track), FadeIn(ob), FadeIn(lo), FadeIn(rod)],
+                 [FadeIn(h), Create(track), FadeIn(ob), FadeIn(lo), FadeIn(rod), FadeIn(om), FadeIn(say)],
                  [FadeIn(front), FadeIn(lf), FadeIn(sw)],
                  cont(ApplyMethod(t.set_value, t_in + 0.9), 3.0),
                  cont(ApplyMethod(t.set_value, t_out + 0.3), 4.0),
-                 FadeIn(ls),
+                 [FadeIn(ls), FadeOut(om), FadeOut(say)],
                  FadeIn(eq[0]),
                  FadeIn(eq[1]),
                  FadeIn(eq[2]),
                  [FadeIn(eq[3]), Create(box(eq[3])), FadeIn(eq[4])])
 
     def sc10c_s(self):
-        h = head("Q10", "(b) Jefimenko to Heaviside")
+        h = ttl("(b) Jefimenko to Heaviside")
         w, A, om = 1.0, 1.2, 0.6
         obs = np.array([-1.3, 1.9])
         cen = np.array([-4.8, -1.0])
@@ -1085,7 +1185,7 @@ class Q01(PH):
                  cont(ApplyMethod(t.set_value, 8.0), 4.5))
 
     def sc10d_s(self):
-        h = head("Q10", "(b) From Heaviside to Feynman")
+        h = ttl("(b) From Heaviside to Feynman")
         pa = pill("1. retarded Coulomb field", GLD, 5.8, 0.85, 20).move_to(P2(-3.8, 1.5))
         pb = pill("2. its rate of change times delay", EC, 5.8, 0.85, 20).move_to(P2(-3.8, 0.0))
         pc = pill("3. second derivative of the direction", GF, 5.8, 0.85, 20).move_to(P2(-3.8, -1.5))
@@ -1109,7 +1209,7 @@ class Q01(PH):
                  FadeIn(lr))
 
     def sc10e_s(self):
-        h = head("Q10", "Check and takeaway")
+        h = ttl("Check and takeaway")
         c = (-3.9, -0.4)
         ch = q(c, 1, 0.25)
         ar = radial(c, 0.45, 2.2, 12, EC)
