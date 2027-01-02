@@ -1,5 +1,7 @@
 """Q06: practice problems Q29 to Q33, electric multipole expansion"""
+from up3d_C import *
 from qhelp_F import *
+from three_d import ThreeD
 
 
 def rho29(x, z):
@@ -37,58 +39,66 @@ def zaxis(cx, cy, h=2.7):
     return VGroup(arr(P2(cx, cy - h), P2(cx, cy + h), GREY_B, 2, 0.14), N("z", cx + 0.25, cy + h - 0.1))
 
 
-class Q06(PH):
+class Q06(Up3D, ThreeD, ThreeDScene, PH):
     def sc00_title(self):
         self.title_card("Q06", "Practice problems: electric multipoles")
 
     # ---------------- Q29 ----------------
     def sc29a_state(self):
-        h = head("Q29", "Moments of a smooth charge cloud")
-        img = cloud(-3.6, -0.3)
-        ax = zaxis(-3.6, -0.3)
-        eq = E(r"\rho=\frac{1}{64\pi}\,r^2e^{-r}\sin^2\theta", 3.2, 2.0, 36, RHO)
-        t1 = N("1. every nonzero multipole moment", 3.2, 0.5, WHITE, 24)
-        t2 = N("2. the exact potential everywhere", 3.2, -0.3, WHITE, 24)
-        t3 = E(r"3.\quad 4\pi\epsilon_0\Phi\simeq\frac14-\frac{r^2}{120}P_2(\cos\theta)", 3.2, -1.5, 30)
-        note = N("lengths in units of a0", -3.6, -3.4, GREY_B, 20)
-        self.nar("Here is a charge cloud that fills all of space. Its density is r squared, times e to the minus r, times sine squared theta, over sixty four pi. In this picture brightness is density, drawn in a plane that contains the z axis. First we want every multipole moment that is not zero. Then the potential at every point, inside the cloud as well as outside. Finally we show that near the origin it is one quarter, minus r squared over one hundred and twenty times P two.",
-                 [FadeIn(h), Create(ax)],
+        self.look(90, -90, at=(-3.6, -0.3))
+        h = self.fix(H("Moments of a smooth charge cloud"))
+        rng = np.random.default_rng(11)
+        pts = []
+        while len(pts) < 900:
+            r = rng.gamma(5.0, 1.0)
+            ct = rng.uniform(-1, 1)
+            if r > 11 or rng.uniform() > 1 - ct * ct:
+                continue
+            st, ph = np.sqrt(1 - ct * ct), rng.uniform(0, TAU)
+            pts.append(0.25 * r * V(st * np.cos(ph), st * np.sin(ph), ct))
+        cl = key(cloud3(pts, RHO, 3.5, 0.75))
+        ax = VGroup(line3((0, 0, -2.6), (0, 0, 2.5), GREY_B, 3), head3((0, 0, 2.75), (0, 0, 1), GREY_B))
+        zl = self.face(Text("z", font_size=26, color=GREY_B).move_to(V(0.3, 0, 2.6)))
+        eq = self.fix(E(r"\rho=\frac{1}{64\pi}\,r^2e^{-r}\sin^2\theta", 3.2, 2.0, 36, RHO))
+        t1 = self.fix(N("1. every nonzero multipole moment", 3.2, 0.5, WHITE, 24))
+        t2 = self.fix(N("2. the exact potential everywhere", 3.2, -0.3, WHITE, 24))
+        t3 = self.fix(E(r"3.\quad 4\pi\epsilon_0\Phi\simeq\frac14-\frac{r^2}{120}P_2(\cos\theta)", 3.2, -1.5, 30))
+        note = self.fix(N("dots sample the charge; lengths in units of a0", -3.6, -3.5, GREY_B, 20, w=9))
+        self.nar("Here is a charge cloud that fills all of space. Its density is r squared, times e to the minus r, times sine squared theta, over sixty four pi. In this picture each dot is a sample of the charge, so crowded dots mean high density. First we want every multipole moment that is not zero. Then the potential at every point, inside the cloud as well as outside. Finally we show that near the origin it is one quarter, minus r squared over one hundred and twenty times P two.",
+                 [FadeIn(h), Create(ax), FadeIn(zl)],
                  FadeIn(eq),
-                 [FadeIn(img), FadeIn(note)],
-                 FadeIn(t1),
-                 FadeIn(t2),
-                 FadeIn(t3))
+                 [FadeIn(cl), FadeIn(note)],
+                 [FadeIn(t1)] + self.go(4.0, 30, -90),
+                 [FadeIn(t2)] + self.go(3.0, 65, -60),
+                 [FadeIn(t3)] + self.go(4.0, 80, -30))
 
     def sc29b_idea(self):
-        h = head("Q29", "Key idea: split the angle")
-        c1, c2, c3 = (-4.4, 0.4), (-0.0, 0.4), (4.4, 0.4)
-
-        def polar(c, f, col, s=1.5):
-            return curve(lambda t: (c[0] + s * f(t) * np.sin(t), c[1] + s * f(t) * np.cos(t)), 0, TAU, col, 240)
-
-        s2 = polar(c1, lambda t: np.sin(t) ** 2, RHO)
-        p0 = polar(c2, lambda t: 2 / 3, EC, 1.5)
-        pos = VGroup(polar(c3, lambda t: -2 / 3 * P2l(np.cos(t)), BC, 1.5))
-        l1 = N("sine squared", c1[0], -1.3, RHO, 22, 3)
-        l2 = N("l = 0: a ball", c2[0], -1.3, EC, 22, 3)
-        l3 = N("l = 2: its correction", c3[0], -1.3, BC, 22, 4)
-        eqs = VGroup(E(r"\sin^2\theta", c1[0], 2.3, 34, RHO), E("=", -2.2, 2.3, 34),
-                     E(r"\tfrac23 P_0", c2[0], 2.3, 34, EC), E("-", 2.2, 2.3, 34),
-                     E(r"\tfrac23 P_2(\cos\theta)", c3[0], 2.3, 34, BC))
-        a1 = E(r"\int_{-1}^{1}P_l\,P_{l'}\,dx=0\quad(l\neq l')", -3.3, -2.3, 30)
-        a2 = E(r"\text{no }\phi\text{ dependence}\;\Rightarrow\; m=0", 3.4, -2.3, 30)
-        fin = take("so only l = 0 and l = 2, with m = 0, can survive")
-        self.nar("The whole problem rests on one rewriting of the angle. Sine squared theta is this figure eight turned on its side. It equals two thirds of P zero, which is a round ball. Minus two thirds of P two, which squeezes the poles and fills the equator. Legendre polynomials of different order are orthogonal, so no other l can appear. There is no dependence on the azimuth, so only m equals zero survives. So the cloud has a monopole, a quadrupole, and nothing else.",
+        self.look(88, -90, at=(0.0, 0.4))
+        h = self.fix(H("Key idea: split the angle"))
+        s = 1.55
+        s2 = key(ang_surf((-4.4, 0, 0), lambda t: np.sin(t) ** 2, s, RHO, BLUEc, 0.6, (14, 20)))
+        p0 = key(ang_surf((0, 0, 0), lambda t: 2 / 3, s, EC, BLUEc, 0.5, (10, 20)))
+        pos = key(ang_surf((4.4, 0, 0), lambda t: -2 / 3 * P2l(np.cos(t)), s, REDc, BLUEc, 0.65, (16, 20)))
+        l1 = self.fix(N("sine squared", -4.4, -1.3, RHO, 22, 3))
+        l2 = self.fix(N("l = 0: a ball", 0, -1.3, EC, 22, 3))
+        l3 = self.fix(N("l = 2: red adds, blue removes", 4.4, -1.3, GREY_A, 20, 5))
+        eqs = [self.fix(m) for m in (E(r"\sin^2\theta", -4.4, 2.3, 34, RHO), E("=", -2.2, 2.3, 34),
+                                     E(r"\tfrac23 P_0", 0, 2.3, 34, EC), E("-", 2.2, 2.3, 34),
+                                     E(r"\tfrac23 P_2(\cos\theta)", 4.4, 2.3, 34, BC))]
+        a1 = self.fix(E(r"\int_{-1}^{1}P_l\,P_{l'}\,dx=0\quad(l\neq l')", -3.3, -2.3, 30))
+        a2 = self.fix(E(r"\text{no }\phi\text{ dependence}\;\Rightarrow\; m=0", 3.4, -2.3, 30))
+        fin = self.fix(take("so only l = 0 and l = 2, with m = 0, can survive"))
+        self.nar("The whole problem rests on one rewriting of the angle. Sine squared theta, drawn as a radius in every direction, is this doughnut around the z axis. It equals two thirds of P zero, which is a round ball. Minus two thirds of P two, which squeezes the poles and fills the equator. Legendre polynomials of different order are orthogonal, so no other l can appear. There is no dependence on the azimuth, so only m equals zero survives. So the cloud has a monopole, a quadrupole, and nothing else.",
                  FadeIn(h),
-                 [FadeIn(eqs[0]), Create(s2), FadeIn(l1)],
-                 [FadeIn(eqs[1]), FadeIn(eqs[2]), Create(p0), FadeIn(l2)],
-                 [FadeIn(eqs[3]), FadeIn(eqs[4]), Create(pos), FadeIn(l3)],
-                 FadeIn(a1),
-                 FadeIn(a2),
+                 [FadeIn(eqs[0]), FadeIn(s2), FadeIn(l1)] + self.go(2.0, 68, -90),
+                 [FadeIn(eqs[1]), FadeIn(eqs[2]), FadeIn(p0), FadeIn(l2)],
+                 [FadeIn(eqs[3]), FadeIn(eqs[4]), FadeIn(pos), FadeIn(l3)],
+                 [FadeIn(a1)] + self.go(3.0, 55, -90),
+                 [FadeIn(a2)] + self.go(3.0, 78, -90),
                  FadeIn(fin))
 
     def sc29c_moments(self):
-        h = head("Q29", "The two moments")
+        h = H("The two moments")
         x = -2.9
         e1 = E(r"q=\int\rho\,d^3x=\frac{2\pi}{64\pi}\int_0^\infty r^4e^{-r}dr\int_0^\pi\sin^3\theta\,d\theta", x, 2.3, 30, w=7.6)
         e2 = E(r"q=\frac{1}{32}\cdot 24\cdot\frac43=1", x, 1.2, 32)
@@ -119,30 +129,45 @@ class Q06(PH):
                  [FadeIn(e5), Create(bx)])
 
     def sc29d_exact(self):
-        h = head("Q29", "Exact potential: inner and outer shells")
-        c = (-4.2, -0.2)
-        rings = VGroup(*[circ(c[0], c[1], r, RHO, 9, 0).set_stroke(opacity=0.12 + 0.5 * r * r * np.exp(-r * 2.0) * 2) for r in np.arange(0.25, 2.6, 0.25)])
+        self.look(68, -90, at=(-4.2, -0.1))
+        h = self.fix(H("Exact potential: inner and outer shells"))
+
+        def half(r, col, op, sw, sop, res):
+            s = surf(lambda t, p: (r * np.sin(t) * np.cos(p), r * np.sin(t) * np.sin(p), r * np.cos(t)),
+                     (0.001, PI - 0.001), (0, PI), col, op, res, sw)
+            s.set_stroke(opacity=sop)
+            return s
+
+        shells = VGroup(*[half(r, RHO, 0.05 + 0.5 * r * r * np.exp(-2 * r), 0.8, 0.25 + 2.0 * r * r * np.exp(-2 * r), (7, 9))
+                          for r in (0.4, 0.8, 1.2, 1.6, 2.0, 2.4)])
         R = ValueTracker(1.3)
-        obs = always_redraw(lambda: VGroup(circ(c[0], c[1], R.get_value(), WHITE, 3),
-                                          dot(c[0] + R.get_value() * np.cos(0.7), c[1] + R.get_value() * np.sin(0.7), WHITE, 0.11),
-                                          arr(P2(*c), P2(c[0] + R.get_value() * np.cos(0.7), c[1] + R.get_value() * np.sin(0.7)), WHITE, 2.5, 0.14)))
-        t_in = N("inner shells: act from the centre", -4.2, -3.05, EC, 20, 7)
-        t_out = N("outer shells: act from their radius", -4.2, -3.55, GF, 20, 7)
-        e1 = E(r"\rho=\rho_0(r)\,\big[P_0-P_2\big],\quad\rho_0=\frac{r^2e^{-r}}{96\pi}", 3.0, 2.3, 30, RHO, 7.2)
-        e2 = E(r"\frac{1}{|\mathbf{x}-\mathbf{x}'|}=\sum_l\frac{r_<^{\,l}}{r_>^{\,l+1}}P_l(\cos\gamma)", 3.0, 0.9, 30, w=7.2)
-        e3 = E(r"4\pi\epsilon_0\Phi_l=\frac{4\pi}{2l+1}\left[\frac{1}{r^{l+1}}\int_0^r s^{l+2}\rho_l\,ds+r^l\int_r^\infty s^{1-l}\rho_l\,ds\right]", 3.0, -0.8, 30, w=7.4)
-        e4 = E(r"\Phi=\Phi_0(r)+\Phi_2(r)\,P_2(\cos\theta),\qquad\rho_2=-\rho_0", 3.0, -2.6, 30, GLD, 7.0)
+
+        def obs_():
+            r = R.get_value()
+            u = V(np.cos(0.7), 0, np.sin(0.7))
+            ring = path3([(r * np.cos(a), 0, r * np.sin(a)) for a in np.linspace(0, TAU, 49)], WHITE, 4)
+            back = path3([(r * np.cos(a), r * np.sin(a), 0) for a in np.linspace(0, PI, 25)], WHITE, 3)
+            return VGroup(ring, back, line3((0, 0, 0), r * u, WHITE, 3), Dot3D(r * u, radius=0.1, color=WHITE))
+
+        obs = always_redraw(obs_)
+        t_in = self.fix(N("inner shells: act from the centre", -4.2, -3.05, EC, 20, 7))
+        t_out = self.fix(N("outer shells: act from their radius", -4.2, -3.55, GF, 20, 7))
+        e1 = self.fix(E(r"\rho=\rho_0(r)\,\big[P_0-P_2\big],\quad\rho_0=\frac{r^2e^{-r}}{96\pi}", 3.0, 2.3, 30, RHO, 7.2))
+        e2 = self.fix(E(r"\frac{1}{|\mathbf{x}-\mathbf{x}'|}=\sum_l\frac{r_<^{\,l}}{r_>^{\,l+1}}P_l(\cos\gamma)", 3.0, 0.9, 30, w=7.2))
+        e3 = self.fix(E(r"4\pi\epsilon_0\Phi_l=\frac{4\pi}{2l+1}\left[\frac{1}{r^{l+1}}\int_0^r s^{l+2}\rho_l\,ds+r^l\int_r^\infty s^{1-l}\rho_l\,ds\right]", 3.0, -0.8, 30, w=7.4))
+        e4 = self.fix(E(r"\Phi=\Phi_0(r)+\Phi_2(r)\,P_2(\cos\theta),\qquad\rho_2=-\rho_0", 3.0, -2.6, 30, GLD, 7.0))
+        om, bub = self.narrator("curious", "No edge: where is outside?")
         self.nar("Outside an ordinary bounded source the moments would be enough, but this cloud has no edge. So pick an observation radius r, and split the cloud into shells. The density has the same radial factor in both angular pieces. The inverse distance expands in Legendre polynomials, with the smaller radius upstairs and the larger downstairs. Shells inside r contribute like a moment seen from outside. Shells beyond r contribute a term that grows like r to the l. Only two values of l are needed, and the second radial function is just minus the first.",
-                 [FadeIn(h), FadeIn(rings)],
+                 [FadeIn(h), FadeIn(shells), FadeIn(om), FadeIn(bub)],
                  [FadeIn(obs), cont(ApplyMethod(R.set_value, 2.0), 3.0)],
-                 FadeIn(e1),
-                 FadeIn(e2),
-                 [FadeIn(e3), FadeIn(t_in), cont(ApplyMethod(R.set_value, 2.5), 2.5)],
+                 [FadeOut(om), FadeOut(bub), FadeIn(e1)],
+                 [FadeIn(e2)] + self.go(3.0, 55, -75),
+                 [FadeIn(e3), FadeIn(t_in), cont(ApplyMethod(R.set_value, 2.4), 2.5)],
                  [FadeIn(t_out), cont(ApplyMethod(R.set_value, 0.8), 3.0)],
-                 FadeIn(e4))
+                 [FadeIn(e4)] + self.go(3.0, 70, -105))
 
     def sc29e_result(self):
-        h = head("Q29", "Do the integrals")
+        h = H("Do the integrals")
         e1 = E(r"4\pi\epsilon_0\Phi_0=\frac{1}{24}\left[\frac1r\int_0^r s^4e^{-s}ds+\int_r^\infty s^3e^{-s}ds\right]", -3.2, 2.4, 28, w=6.8)
         e2 = E(r"4\pi\epsilon_0\Phi_2=-\frac{1}{120}\left[\frac{1}{r^3}\int_0^r s^6e^{-s}ds+r^2\int_r^\infty s\,e^{-s}ds\right]", -3.2, 1.0, 28, w=6.8)
         f0 = E(r"4\pi\epsilon_0\Phi_0=\frac1r-e^{-r}\left(\frac1r+\frac34+\frac r4+\frac{r^2}{24}\right)", -3.2, -0.6, 30, EC, 6.8)
@@ -167,43 +192,50 @@ class Q06(PH):
                  [Create(d0), Create(d2), FadeIn(ld)])
 
     def sc29f_near(self):
-        h = head("Q29", "Near the origin")
-        c = (-3.8, -0.2)
+        self.look(0, -90, at=(-3.8, -0.2))
+        h = self.fix(H("Near the origin"))
 
         def phi(Xg, Yg):
-            x, z = (Xg - c[0]) / 0.5, (Yg - c[1]) / 0.5
+            x, z = Xg / 0.5, Yg / 0.5
             r = np.hypot(x, z) + 1e-6
             ct = z / r
             return np.where(r < 0.6, 0.25 - r * r / 120 * P2l(ct),
                             A0(r) + (-6 / r ** 3 + np.exp(-r) * (6 / r ** 3 + 6 / r ** 2 + 3 / r + 1 + r / 4 + r * r / 24)) * P2l(ct))
 
-        def inner(Xg, Yg):
-            x, z = Xg - c[0], Yg - c[1]
+        def inner(x, z):
             return (x * x - 2 * z * z) / 2.0
 
-        cont_far = contours(phi, [0.14, 0.16, 0.18, 0.2, 0.215, 0.23, 0.24, 0.247], (c[0] - 2.7, c[0] + 2.7), (c[1] - 2.4, c[1] + 2.4))
-        near = contours(inner, [-2.4, -1.4, -0.6, -0.15, 0.15, 0.6, 1.4, 2.4], (c[0] - 2.4, c[0] + 2.4), (c[1] - 2.4, c[1] + 2.4), GF)
-        t1 = N("equipotentials of the exact potential", -3.8, -2.95, PHI, 20, 6)
-        t2 = N("zoom on the centre: a saddle", -3.8, -2.95, GF, 20, 6)
-        e1 = E(r"\Phi_0\to\frac{1}{4\pi\epsilon_0}\left(\frac14+O(r^4)\right)", 3.3, 2.2, 32, EC)
-        e2 = E(r"\Phi_2\to\frac{1}{4\pi\epsilon_0}\left(-\frac{r^2}{120}\right)", 3.3, 0.9, 32, BC)
-        e3 = E(r"\Phi\simeq\frac{1}{4\pi\epsilon_0}\left[\frac14-\frac{r^2}{120}P_2(\cos\theta)\right]", 3.3, -0.6, 34)
-        bx = box(e3)
-        ck = E(r"\nabla^2\!\left(r^2P_2\right)=0\;\text{ and }\;\rho(0)=0", 3.3, -2.0, 30)
-        tk = take("far away you read off moments; near the centre you read off the field gradient")
-        self.nar("Now look close to the centre. The curves are equipotentials computed from the exact result. Expanding the exponential, the monopole part becomes one quarter with no r squared term. The quadrupole part starts as minus r squared over one hundred and twenty. Adding them gives the required expression. Near the centre the equipotentials form a saddle, the mark of an r squared P two term. As a check, that term solves Laplace's equation, which it must, because the density vanishes at the origin. Remember that moments describe the outside, while the same shell integrals give the field gradient inside.",
-                 FadeIn(h),
-                 [Create(cont_far), FadeIn(t1)],
+        far = key(contours(phi, [0.14, 0.16, 0.18, 0.2, 0.215, 0.23, 0.24, 0.247], (-2.6, 2.6), (-2.4, 2.4)))
+        k, a = 0.42, 1.7
+        sheet = key(surf(lambda x, z: (x, z, k * inner(x, z)), (-a, a), (-a, a), PHI, 0.4, (12, 12), 0.8, 0.5))
+        lev = contours(inner, [-2.4, -1.4, -0.6, -0.15, 0.15, 0.6, 1.2], (-a, a), (-a, a), GF, 3)
+        for m in lev:
+            p = m.get_start()
+            m.shift(OUT * k * inner(p[0], p[1]))
+        axl = VGroup(line3((-2.1, 0, 0), (2.1, 0, 0), GREY_B, 2), line3((0, -2.1, 0), (0, 2.1, 0), GREY_B, 2))
+        xl = self.face(Text("x", font_size=24, color=GREY_B).move_to(V(2.35, 0, 0)))
+        zl = self.face(Text("z", font_size=24, color=GREY_B).move_to(V(0, 2.35, 0)))
+        t1 = self.fix(N("equipotentials of the exact potential", -3.8, -3.05, PHI, 20, 6))
+        t2 = self.fix(N("height: potential near centre (magnified)", -3.8, -3.35, GF, 20, 9))
+        e1 = self.fix(E(r"\Phi_0\to\frac{1}{4\pi\epsilon_0}\left(\frac14+O(r^4)\right)", 3.3, 2.2, 32, EC))
+        e2 = self.fix(E(r"\Phi_2\to\frac{1}{4\pi\epsilon_0}\left(-\frac{r^2}{120}\right)", 3.3, 0.9, 32, BC))
+        e3 = self.fix(E(r"\Phi\simeq\frac{1}{4\pi\epsilon_0}\left[\frac14-\frac{r^2}{120}P_2(\cos\theta)\right]", 3.3, -0.6, 34))
+        bx = self.fix(box(e3))
+        ck = self.fix(E(r"\nabla^2\!\left(r^2P_2\right)=0\;\text{ and }\;\rho(0)=0", 3.3, -2.0, 30))
+        tk = self.fix(take("far away you read off moments; near the centre you read off the field gradient", -3.7))
+        self.nar("Now look close to the centre. The curves are equipotentials computed from the exact result. Expanding the exponential, the monopole part becomes one quarter with no r squared term. The quadrupole part starts as minus r squared over one hundred and twenty. Adding them gives the required expression. Near the centre the potential has the shape of a saddle, the mark of an r squared P two term. As a check, that term solves Laplace's equation, which it must, because the density vanishes at the origin. Remember that moments describe the outside, while the same shell integrals give the field gradient inside.",
+                 [FadeIn(h), FadeIn(axl), FadeIn(xl), FadeIn(zl)],
+                 [Create(far), FadeIn(t1)],
                  FadeIn(e1),
                  FadeIn(e2),
                  [FadeIn(e3), Create(bx)],
-                 [FadeOut(cont_far), FadeOut(t1), FadeIn(near), FadeIn(t2)],
-                 FadeIn(ck),
-                 FadeIn(tk))
+                 [FadeOut(far), FadeOut(t1), FadeIn(sheet), FadeIn(lev), FadeIn(t2)] + self.go(4.0, 66, -55),
+                 [FadeIn(ck)] + self.go(4.0, 72, -125),
+                 [FadeIn(tk), FadeOut(t2)] + self.go(3.0, 60, -95))
 
     # ---------------- Q30 ----------------
     def sc30a_state(self):
-        h = head("Q30", "The point dipole and its hidden spike")
+        h = H("The point dipole and its hidden spike")
         c = (-3.8, -0.2)
 
         def F(p):
@@ -228,7 +260,7 @@ class Q06(PH):
                  FadeIn(t3))
 
     def sc30b_delta(self):
-        h = head("Q30", "(a) The derivative of a delta function")
+        h = H("(a) The derivative of a delta function")
         g = Graph(-6.6, -0.4, 5.6, 2.0, (-3, 3), (-4, 4))
         ax = g.axes()
         eps = ValueTracker(0.9)
@@ -256,39 +288,48 @@ class Q06(PH):
                  [FadeIn(e4), Create(bx2)])
 
     def sc30c_average(self):
-        h = head("Q30", "(b) Average over a ball: swap the roles")
-        c = (-3.8, -0.1)
-        ball = circ(c[0], c[1], 2.2, GREY_B, 3)
-        s = (c[0] + 0.8, c[1] + 0.7)
-        src = q(s[0], s[1], 1, 0.18)
-        ls = N("q at s", s[0] + 0.1, s[1] + 0.45, REDc, 22)
+        self.look(74, -90, at=(-3.8, -0.1))
+        h = self.fix(H("(b) Average over a ball: swap the roles"))
+        R = 2.2
+
+        def shell(col, op, sop):
+            s = surf(lambda t, p: (R * np.sin(t) * np.cos(p), R * np.sin(t) * np.sin(p), R * np.cos(t)),
+                     (0.001, PI - 0.001), (0, TAU), col, op, (10, 18), 0.8)
+            return s.set_stroke(opacity=sop)
+
+        ball = shell(GREY_B, 0.05, 0.35)
+        s = V(0.8, -0.3, 0.7)
+        src = key(Dot3D(s, radius=0.17, color=REDc))
+        ls = self.face(Text("q at s", font_size=22, color=REDc).move_to(s + V(0.15, 0, 0.45)))
         fields = VGroup()
-        for x in np.linspace(-1.6, 1.6, 5):
-            for y in np.linspace(-1.6, 1.6, 5):
-                d = np.array([c[0] + x - s[0], c[1] + y - s[1]])
+        for u in fib(46):
+            for rr in (1.0, 1.8):
+                p = rr * u
+                d = p - s
                 r = np.linalg.norm(d)
-                if x * x + y * y > 4.0 or r < 0.45:
+                if r < 0.6 or (rr == 1.0 and u[0] > 0.2):
                     continue
-                u = d / r * min(0.55, 0.35 / r ** 0.6)
-                fields.add(vec((c[0] + x - u[0] / 2, c[1] + y - u[1] / 2), (c[0] + x + u[0] / 2, c[1] + y + u[1] / 2), EC, 2.5, 0.1))
-        fill = circ(c[0], c[1], 2.2, RHO, 0, 0.18)
-        avg = vec(s, (c[0], c[1]), GF, 6, 0.2)
-        e1 = E(r"\bar{\mathbf{E}}=\frac1V\int_{\rm ball}\frac{q}{4\pi\epsilon_0}\frac{\mathbf{x}-\mathbf{s}}{|\mathbf{x}-\mathbf{s}|^3}\,d^3x", 3.3, 2.3, 30)
-        e2 = E(r"=-\frac1V\left[\frac{1}{4\pi\epsilon_0}\int_{\rm ball} q\,\frac{\mathbf{s}-\mathbf{x}}{|\mathbf{s}-\mathbf{x}|^3}\,d^3x\right]", 3.3, 0.9, 30)
-        e3 = E(r"\left[\ \ \right]=\text{field at }\mathbf{s}\text{ of uniform density }q=\frac{q\,\mathbf{s}}{3\epsilon_0}", 3.3, -0.4, 28)
-        e4 = E(r"\bar{\mathbf{E}}=-\frac{q\,\mathbf{s}}{3\epsilon_0V}=-\frac{q\,\mathbf{s}}{4\pi\epsilon_0R^3}", 3.3, -1.9, 34, EC)
-        cap = N("inside: Gauss's law for a uniform ball", -3.8, -3.0, RHO, 20, 6)
+                v = d / r * min(0.55, 0.38 / r ** 0.6)
+                fields.add(arrow3(p - v / 2, p + v / 2, EC, 2.5, 0.12))
+        fill = shell(RHO, 0.14, 0.4)
+        avg = key(arrow3(s, (0, 0, 0), GF, 7, 0.24))
+        mid = Dot3D(V(0, 0, 0), radius=0.08, color=WHITE)
+        e1 = self.fix(E(r"\bar{\mathbf{E}}=\frac1V\int_{\rm ball}\frac{q}{4\pi\epsilon_0}\frac{\mathbf{x}-\mathbf{s}}{|\mathbf{x}-\mathbf{s}|^3}\,d^3x", 3.3, 2.3, 30))
+        e2 = self.fix(E(r"=-\frac1V\left[\frac{1}{4\pi\epsilon_0}\int_{\rm ball} q\,\frac{\mathbf{s}-\mathbf{x}}{|\mathbf{s}-\mathbf{x}|^3}\,d^3x\right]", 3.3, 0.9, 30))
+        e3 = self.fix(E(r"\left[\ \ \right]=\text{field at }\mathbf{s}\text{ of uniform density }q=\frac{q\,\mathbf{s}}{3\epsilon_0}", 3.3, -0.4, 28))
+        e4 = self.fix(E(r"\bar{\mathbf{E}}=-\frac{q\,\mathbf{s}}{3\epsilon_0V}=-\frac{q\,\mathbf{s}}{4\pi\epsilon_0R^3}", 3.3, -1.9, 34, EC))
+        cap = self.fix(N("inside: Gauss's law for a uniform ball", -3.8, -3.1, RHO, 20, 6))
         self.nar("Take one charge q at position s inside the ball. Its field points in all directions and is very strong nearby, yet we want the average over the whole ball. Write that average as an integral over the field points. Now reverse the sign of the separation vector. The bracket is the field at s produced by a ball filled with uniform charge density q. Gauss's law gives that at once, q s over three epsilon zero. So the average field is minus q s over four pi epsilon zero R cubed, pointing from the charge toward the centre.",
-                 [FadeIn(h), Create(ball), FadeIn(src), FadeIn(ls)],
-                 FadeIn(fields),
-                 FadeIn(e1),
+                 [FadeIn(h), FadeIn(ball), FadeIn(src), FadeIn(ls), FadeIn(mid)],
+                 [FadeIn(fields)] + self.go(4.0, 68, -55),
+                 [FadeIn(e1)] + self.go(4.0, 75, -110),
                  FadeIn(e2),
-                 [FadeOut(fields), FadeIn(fill), FadeIn(e3), FadeIn(cap)],
+                 [FadeOut(fields), FadeIn(fill), FadeIn(e3), FadeIn(cap)] + self.go(2.0, 76, -90),
                  e3.animate.set_color(RHO),
-                 [FadeIn(e4), Create(avg)])
+                 [FadeIn(e4), FadeIn(avg)])
 
     def sc30d_super(self):
-        h = head("Q30", "(b) Add the charges up")
+        h = H("(b) Add the charges up")
         c1, c2 = (-4.4, 0.0), (2.6, 0.0)
         b1 = circ(c1[0], c1[1], 1.8, GREY_B)
         cs = [(-0.6, 0.6, 1), (0.7, 0.2, -1), (-0.2, -0.8, 1), (0.4, 0.9, -1)]
@@ -316,32 +357,38 @@ class Q06(PH):
                  Create(bx2))
 
     def sc30e_clash(self):
-        h = head("Q30", "(c) The integral that gives zero")
-        c = (-3.9, -0.2)
-        sph = circ(c[0], c[1], 1.5, GREY_B)
+        self.look(90, -90, at=(-3.9, -0.2))
+        h = self.fix(H("(c) The integral that gives zero"))
+        Rs = 1.5
+        sph = surf(lambda t, p: (Rs * np.sin(t) * np.cos(p), Rs * np.sin(t) * np.sin(p), Rs * np.cos(t)),
+                   (0.001, PI - 0.001), (0, TAU), GREY_B, 0.07, (10, 18), 0.8, 0.35)
         arrs = VGroup()
-        for a in np.linspace(0, TAU, 16, endpoint=False):
-            n = np.array([np.sin(a), np.cos(a)])
-            v = 3 * n[1] * n - np.array([0, 1])
-            b = np.array(c) + 1.5 * n
-            arrs.add(vec(tuple(b - v * 0.22), tuple(b + v * 0.22), EC, 3, 0.12))
-        pz = vec((c[0], c[1] - 0.45), (c[0], c[1] + 0.45), WHITE, 5)
-        cap = N("dipole field on one shell", -3.9, -3.1, EC, 20)
-        e1 = E(r"\mathbf{E}_{\rm dip}=\frac{3(\mathbf{p}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{p}}{4\pi\epsilon_0r^3}", 3.1, 2.3, 32)
-        e2 = E(r"\oint\hat r_i\hat r_j\,d\Omega=\frac{4\pi}{3}\delta_{ij}", 3.1, 0.9, 30)
-        e3 = E(r"\oint\big[3(\mathbf{p}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{p}\big]d\Omega=4\pi\mathbf{p}-4\pi\mathbf{p}=0", 3.1, -0.4, 30)
-        e4 = E(r"\text{but (b) requires}\quad\int_{\rm ball}\mathbf{E}\,d^3x=V\bar{\mathbf{E}}=-\frac{\mathbf{p}}{3\epsilon_0}", 3.1, -2.2, 30, BC)
+        for th, cnt in ((0.12, 1), (PI / 4, 8), (PI / 2, 10), (3 * PI / 4, 8), (PI - 0.12, 1)):
+            for ph in np.linspace(0, TAU, cnt, endpoint=False):
+                n = V(np.sin(th) * np.cos(ph), np.sin(th) * np.sin(ph), np.cos(th))
+                v = 3 * n[2] * n - V(0, 0, 1)
+                b = Rs * n
+                arrs.add(arrow3(b - v * 0.2, b + v * 0.2, EC, 3, 0.13))
+        key(arrs)
+        pz = arrow3((0, 0, -0.45), (0, 0, 0.5), WHITE, 6, 0.22)
+        cap = self.fix(N("dipole field on one shell", -3.9, -3.0, EC, 20))
+        e1 = self.fix(E(r"\mathbf{E}_{\rm dip}=\frac{3(\mathbf{p}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{p}}{4\pi\epsilon_0r^3}", 3.1, 2.5, 32))
+        e2 = self.fix(E(r"\oint\hat r_i\hat r_j\,d\Omega=\frac{4\pi}{3}\delta_{ij}", 3.1, 1.45, 30))
+        e3 = self.fix(E(r"\oint\big[3(\mathbf{p}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{p}\big]d\Omega=4\pi\mathbf{p}-4\pi\mathbf{p}=0", 3.1, 0.5, 30))
+        e4 = self.fix(E(r"\text{but (b) requires}\quad\int_{\rm ball}\mathbf{E}\,d^3x=V\bar{\mathbf{E}}=-\frac{\mathbf{p}}{3\epsilon_0}", 3.1, -0.45, 30, BC))
+        bx = self.fix(box(e4, BC))
+        om, bub = self.narrator("doubtful", "So which one is wrong?", size=0.45)
         self.nar("Now integrate the ideal dipole field over the ball, doing the angles first. On any one sphere the arrows point along p near the poles and against p around the equator. The average of the product of two unit vector components is one third of the identity. So the two terms cancel exactly, shell by shell. Adding zeros over all radii should give zero. But part b says the integral must be minus p over three epsilon zero. Both cannot be right.",
-                 [FadeIn(h), FadeIn(e1), Create(sph), FadeIn(pz)],
-                 [Create(arrs), FadeIn(cap)],
-                 FadeIn(e2),
-                 FadeIn(e3),
-                 sph.animate.scale(0.45),
-                 FadeIn(e4),
-                 box(e4, BC).animate.set_stroke(width=4))
+                 [FadeIn(h), FadeIn(e1), FadeIn(sph), FadeIn(pz)],
+                 [FadeIn(arrs), FadeIn(cap)] + self.go(4.0, 68, -60),
+                 [FadeIn(e2)] + self.go(4.0, 40, -90),
+                 [FadeIn(e3)] + self.go(3.0, 75, -110),
+                 VGroup(sph, arrs).animate.scale(0.55, about_point=ORIGIN),
+                 [FadeIn(e4), Create(bx)],
+                 [FadeIn(om), FadeIn(bub)])
 
     def sc30f_fix(self):
-        h = head("Q30", "(c) The missing delta function")
+        h = H("(c) The missing delta function")
         c = (-3.9, -0.2)
         a = ValueTracker(1.7)
         scale = lambda r: 1.7 / r
@@ -374,59 +421,65 @@ class Q06(PH):
 
     # ---------------- Q31 ----------------
     def sc31a_state(self):
-        h = head("Q31", "A nucleus in a field gradient")
-        c = (-3.8, -0.1)
-        nuc = Ellipse(width=1.5, height=2.3, color=RHO, stroke_width=4).set_fill(RHO, 0.25).move_to(P2(*c))
+        self.look(90, -90, at=(-3.8, -0.1))
+        h = self.fix(H("A nucleus in a field gradient"))
+        nuc = key(spheroid((0, 0, 0), 0.75, 1.15, RHO, 0.35))
         arrs = VGroup()
-        for x in (-2.0, -1.0, 0.0, 1.0, 2.0):
-            for z in (-2.0, -1.0, 0.0, 1.0, 2.0):
-                if abs(x) <= 1.0 and abs(z) <= 1.0:
-                    continue
-                v = np.array([-x / 2, z]) * 0.22
-                if np.linalg.norm(v) < 0.05:
-                    continue
-                arrs.add(vec((c[0] + x - v[0] / 2, c[1] + z - v[1] / 2), (c[0] + x + v[0] / 2, c[1] + z + v[1] / 2), EC, 3, 0.11))
-        ax = N("symmetry axis z", -3.8, -3.1, GREY_B, 20)
-        t1 = N("(a) show that the quadrupole energy is", 3.3, 2.1, WHITE, 24)
-        e1 = E(r"W=-\frac{e}{4}\,Q\left(\frac{\partial E_z}{\partial z}\right)_0", 3.3, 1.0, 36, GLD)
-        t2 = N("(b) model the nucleus as a uniform spheroid and find its shape", 3.3, -0.5, WHITE, 24)
-        e2 = E(r"{}^{153}{\rm Eu}:\ Z=63,\ Q=2.5\times10^{-28}\,{\rm m}^2,\ R=7\times10^{-15}\,{\rm m}", 3.3, -1.7, 28)
+        for ph in (0, PI / 2, PI, 3 * PI / 2):
+            u = V(np.cos(ph), np.sin(ph), 0)
+            for s in (0.6, 1.4, 2.1):
+                for z in (-2.0, -1.0, 0.0, 1.0, 2.0):
+                    if s < 1.0 and abs(z) <= 1.0:
+                        continue
+                    v = (-s / 2 * u + V(0, 0, z)) * 0.24
+                    p = s * u + V(0, 0, z)
+                    arrs.add(arrow3(p - v / 2, p + v / 2, EC, 2.5, 0.11))
+        zax = line3((0, 0, -2.4), (0, 0, 2.4), GREY_B, 2, 0.8)
+        ax = self.fix(N("symmetry axis z", -3.8, -3.2, GREY_B, 20))
+        t1 = self.fix(N("(a) show that the quadrupole energy is", 3.3, 2.1, WHITE, 24))
+        e1 = self.fix(E(r"W=-\frac{e}{4}\,Q\left(\frac{\partial E_z}{\partial z}\right)_0", 3.3, 1.0, 36, GLD))
+        t2 = self.fix(N("(b) model the nucleus as a uniform spheroid and find its shape", 3.3, -0.5, WHITE, 24))
+        e2 = self.fix(E(r"{}^{153}{\rm Eu}:\ Z=63,\ Q=2.5\times10^{-28}\,{\rm m}^2,\ R=7\times10^{-15}\,{\rm m}", 3.3, -1.7, 28))
         self.nar("A nucleus sits in an electric field produced by the charges around it, and that field varies across the nucleus. The field has symmetry about the z axis, the same axis as the nucleus. First we show that the energy is minus e over four, times the quadrupole moment, times the gradient of E z. Then we treat europium one hundred and fifty three as a uniformly charged spheroid. From its measured quadrupole moment we find how far it is from a sphere.",
-                 [FadeIn(h), FadeIn(nuc), Create(arrs), FadeIn(ax)],
-                 nuc.animate.set_fill(RHO, 0.45),
-                 [FadeIn(t1), FadeIn(e1)],
-                 [FadeIn(t2), FadeIn(e2)],
+                 [FadeIn(h), FadeIn(nuc), FadeIn(arrs), FadeIn(zax), FadeIn(ax)],
+                 self.go(4.0, 62, -60),
+                 [FadeIn(t1), FadeIn(e1)] + self.go(4.0, 35, -90),
+                 [FadeIn(t2), FadeIn(e2)] + self.go(4.0, 78, -110),
                  e2.animate.set_color(RHO))
 
     def sc31b_grad(self):
-        h = head("Q31", "(a) What symmetry says about the field")
-        g = Graph(-6.4, -1.9, 5.2, 4.0, (-2.6, 2.6), (-2, 2))
-        c = (-3.8, 0.1)
-        lines = VGroup()
-        for x0 in (-2.0, -1.2, -0.5, 0.5, 1.2, 2.0):
-            for sgn in (1, -1):
-                z0 = 0.25
-                xs = np.linspace(x0, x0 / np.sqrt(1.9 / z0), 40)
-                pts = [(c[0] + x, c[1] + sgn * z0 * (x0 / x) ** 2) for x in xs]
-                lines.add(path(pts, EC, 2.5))
-        axz = vec((c[0], c[1] - 2.3), (c[0], c[1] + 2.4), GREY_B, 2, 0.14)
-        lz = N("z", c[0] + 0.25, c[1] + 2.2)
-        cap = N("field lines of a pure gradient: x z² = constant", -3.8, -3.0, EC, 20, 6)
-        e0 = E(r"W=q\Phi(0)-\mathbf{p}\cdot\mathbf{E}(0)-\frac16\sum_{ij}Q_{ij}\frac{\partial E_j}{\partial x_i}(0)", 3.2, 2.3, 30, w=6.8)
-        e1 = E(r"\nabla\cdot\mathbf{E}=0\quad(\text{outside sources only})", 3.2, 0.9, 30)
-        e2 = E(r"\frac{\partial E_x}{\partial x}=\frac{\partial E_y}{\partial y}=-\frac12\frac{\partial E_z}{\partial z}", 3.2, -0.4, 32, EC)
-        e3 = E(r"Q_{33}=eQ,\qquad Q_{11}=Q_{22}=-\frac{eQ}{2}", 3.2, -1.9, 32, RHO)
+        self.look(90, -90, at=(-3.8, 0.0))
+        h = self.fix(H("(a) What symmetry says about the field"))
+        lines, heads = VGroup(), VGroup()
+        for ph in np.linspace(0, TAU, 8, endpoint=False):
+            u = V(np.cos(ph), np.sin(ph), 0)
+            for s0 in (0.6, 1.3, 2.0):
+                for sgn in (1, -1):
+                    z0 = 0.25
+                    ss = np.linspace(s0, s0 / np.sqrt(2.0 / z0), 24)
+                    pts = [s * u + V(0, 0, sgn * z0 * (s0 / s) ** 2) for s in ss]
+                    lines.add(path3(pts, EC, 2.2, 0.85))
+                    if s0 == 2.0:
+                        heads.add(head3(pts[14], pts[14] - pts[13], EC, 0.17))
+        key(lines)
+        axz = VGroup(line3((0, 0, -2.3), (0, 0, 2.3), GREY_B, 3), head3((0, 0, 2.5), (0, 0, 1), GREY_B))
+        lz = self.face(Text("z", font_size=24, color=GREY_B).move_to(V(0.3, 0, 2.45)))
+        cap = self.fix(N("field lines of a pure gradient: x² z = constant", -3.8, -3.1, EC, 20, 10))
+        e0 = self.fix(E(r"W=q\Phi(0)-\mathbf{p}\cdot\mathbf{E}(0)-\frac16\sum_{ij}Q_{ij}\frac{\partial E_j}{\partial x_i}(0)", 3.2, 2.3, 30, w=6.8))
+        e1 = self.fix(E(r"\nabla\cdot\mathbf{E}=0\quad(\text{outside sources only})", 3.2, 0.9, 30))
+        e2 = self.fix(E(r"\frac{\partial E_x}{\partial x}=\frac{\partial E_y}{\partial y}=-\frac12\frac{\partial E_z}{\partial z}", 3.2, -0.4, 32, EC))
+        e3 = self.fix(E(r"Q_{33}=eQ,\qquad Q_{11}=Q_{22}=-\frac{eQ}{2}", 3.2, -1.9, 32, RHO))
         self.nar("Begin with the energy of a charge distribution in an outside field, term by term. The quadrupole term couples each component of the quadrupole tensor to a field gradient. The sources of the outside field are elsewhere, so its divergence vanishes at the nucleus. By symmetry the two transverse gradients are equal, so each is minus one half of the z gradient. These curves are the field lines of such a field. The off diagonal gradients vanish. On the nuclear side the tensor is traceless, with Q three three equal to e Q and the other two minus half of that.",
-                 [FadeIn(h), FadeIn(e0)],
+                 [FadeIn(h), FadeIn(e0), FadeIn(axz), FadeIn(lz)],
                  e0.animate.set_color(GLD),
                  FadeIn(e1),
-                 [FadeIn(e2), Create(axz), FadeIn(lz)],
-                 [Create(lines), FadeIn(cap)],
-                 e2.animate.set_color(WHITE),
-                 FadeIn(e3))
+                 FadeIn(e2),
+                 [Create(lines), FadeIn(heads), FadeIn(cap)] + self.go(4.0, 68, -60),
+                 [e2.animate.set_color(WHITE)] + self.go(4.0, 25, -90),
+                 [FadeIn(e3)] + self.go(3.0, 75, -105))
 
     def sc31c_contract(self):
-        h = head("Q31", "(a) Contract the two tensors")
+        h = H("(a) Contract the two tensors")
         e1 = E(r"W=-\frac16\left[Q_{11}\frac{\partial E_x}{\partial x}+Q_{22}\frac{\partial E_y}{\partial y}+Q_{33}\frac{\partial E_z}{\partial z}\right]", 0, 2.2, 36, w=12)
         e2 = E(r"=-\frac16\left[\left(-\frac{eQ}{2}\right)\left(-\frac G2\right)+\left(-\frac{eQ}{2}\right)\left(-\frac G2\right)+eQ\,G\right],\qquad G=\frac{\partial E_z}{\partial z}", 0, 0.6, 34, w=12)
         e3 = E(r"=-\frac16\cdot\frac32\,eQ\,G", 0, -0.8, 36)
@@ -449,32 +502,32 @@ class Q06(PH):
                  [FadeIn(e4), Create(bx)])
 
     def sc31d_spheroid(self):
-        h = head("Q31", "(b) Quadrupole moment of a spheroid")
-        c = (-3.9, -0.1)
+        self.look(76, -90, at=(-3.9, -0.1))
+        h = self.fix(H("(b) Quadrupole moment of a spheroid"))
         a, b = ValueTracker(1.8), ValueTracker(1.8)
-        el = always_redraw(lambda: Ellipse(width=2 * b.get_value(), height=2 * a.get_value(), color=RHO, stroke_width=4).set_fill(RHO, 0.25).move_to(P2(*c)))
-        la = always_redraw(lambda: vec(c, (c[0], c[1] + a.get_value()), WHITE, 3, 0.14))
-        lb = always_redraw(lambda: vec(c, (c[0] + b.get_value(), c[1]), GF, 3, 0.14))
-        ta = N("a", c[0] - 0.3, c[1] + 0.9, WHITE, 26)
-        tb = N("b", c[0] + 0.8, c[1] - 0.35, GF, 26)
-        cap = N("stretch a sphere along z", -3.9, -3.0, GREY_B, 20, 6)
-        e1 = E(r"eQ=\int(3z^2-r^2)\,\rho\,d^3x=\int(2z^2-x^2-y^2)\,\rho\,d^3x", 3.0, 2.3, 30, w=7.0)
-        e2 = E(r"\langle z^2\rangle=\frac{a^2}{5},\qquad\langle x^2\rangle=\langle y^2\rangle=\frac{b^2}{5}", 3.0, 1.0, 30, w=7.0)
-        e3 = E(r"eQ=\frac{2Ze}{5}\,(a^2-b^2)", 3.0, -0.3, 32)
-        e4 = E(r"a^2-b^2=(a-b)(a+b)=2R\,(a-b)", 3.0, -1.4, 30, w=7.0)
-        e5 = E(r"\frac{a-b}{R}=\frac{5Q}{4ZR^2}", 3.0, -2.7, 36, GLD)
-        bx = box(e5)
+        el = always_redraw(lambda: spheroid((0, 0, 0), b.get_value(), a.get_value(), RHO, 0.22, (10, 16)))
+        la = always_redraw(lambda: arrow3((0, 0, 0), (0, 0, a.get_value()), WHITE, 5, 0.18))
+        lb = always_redraw(lambda: arrow3((0, 0, 0), (b.get_value(), 0, 0), GF, 5, 0.18))
+        ta = self.face(Text("a", font_size=28).move_to(V(-0.3, 0, 0.9)))
+        tb = self.face(Text("b", font_size=28, color=GF).move_to(V(0.8, 0, -0.35)))
+        cap = self.fix(N("stretch a sphere along z", -3.9, -3.2, GREY_B, 20, 6))
+        e1 = self.fix(E(r"eQ=\int(3z^2-r^2)\,\rho\,d^3x=\int(2z^2-x^2-y^2)\,\rho\,d^3x", 3.0, 2.3, 30, w=7.0))
+        e2 = self.fix(E(r"\langle z^2\rangle=\frac{a^2}{5},\qquad\langle x^2\rangle=\langle y^2\rangle=\frac{b^2}{5}", 3.0, 1.0, 30, w=7.0))
+        e3 = self.fix(E(r"eQ=\frac{2Ze}{5}\,(a^2-b^2)", 3.0, -0.3, 32))
+        e4 = self.fix(E(r"a^2-b^2=(a-b)(a+b)=2R\,(a-b)", 3.0, -1.4, 30, w=7.0))
+        e5 = self.fix(E(r"\frac{a-b}{R}=\frac{5Q}{4ZR^2}", 3.0, -2.7, 36, GLD))
+        bx = self.fix(box(e5))
         self.nar("For a spheroid, take a as the semi axis along z and b as the two equal transverse ones. Stretching a sphere along the axis gives a positive quadrupole moment. By definition e Q is the integral of three z squared minus r squared. A uniform ellipsoid has a mean square coordinate equal to its semi axis squared over five. So e Q is two Z e over five, times a squared minus b squared. Factor the difference of squares, using the mean radius R, the average of a and b. Solving gives the fractional difference in terms of known numbers.",
                  [FadeIn(h), FadeIn(el), FadeIn(la), FadeIn(lb), FadeIn(ta), FadeIn(tb), FadeIn(cap)],
-                 [cont(a.animate.set_value(2.3), 3.0), cont(b.animate.set_value(1.35), 3.0)],
-                 FadeIn(e1),
-                 FadeIn(e2),
+                 [cont(ApplyMethod(a.set_value, 2.3), 3.0), cont(ApplyMethod(b.set_value, 1.35), 3.0)],
+                 [FadeIn(e1)] + self.go(3.0, 55, -90),
+                 [FadeIn(e2)] + self.go(3.0, 80, -90),
                  FadeIn(e3),
                  FadeIn(e4),
                  [FadeIn(e5), Create(bx)])
 
     def sc31e_numbers(self):
-        h = head("Q31", "Numbers for europium 153")
+        h = H("Numbers for europium 153")
         c = (-3.9, -0.1)
         k = 2.0
         d = 0.101
@@ -497,7 +550,7 @@ class Q06(PH):
 
     # ---------------- Q32 ----------------
     def sc32a_state(self):
-        h = head("Q32", "Which moments depend on the origin?")
+        h = H("Which moments depend on the origin?")
         O = (-5.4, -2.0)
         Op = (-3.6, -1.0)
         axes = VGroup(vec(O, (O[0] + 2.4, O[1]), GREY_B, 2.5), vec(O, (O[0], O[1] + 2.4), GREY_B, 2.5))
@@ -517,7 +570,7 @@ class Q06(PH):
                  FadeIn(t3))
 
     def sc32b_proof(self):
-        h = head("Q32", "(a) Shifting a solid harmonic")
+        h = H("(a) Shifting a solid harmonic")
         e1 = E(r"q_{lm}\ \text{is the integral of}\ \rho\ \text{against}\ f_{lm}^*(\mathbf{x}),\qquad f_{lm}=r^lY_{lm}", 0, 2.4, 32, w=12)
         e2 = E(r"f_{lm}(\mathbf{x}-\mathbf{R})=f_{lm}(\mathbf{x})-(\mathbf{R}\cdot\nabla)f_{lm}+\tfrac12(\mathbf{R}\cdot\nabla)^2f_{lm}-\dots", 0, 1.1, 32, w=12)
         cards = VGroup(pill("degree l", RHO, 2.4).move_to(P2(-3.4, -0.3)),
@@ -537,7 +590,7 @@ class Q06(PH):
                  FadeIn(e4))
 
     def sc32c_formulas(self):
-        h = head("Q32", "(b) The first three moments")
+        h = H("(b) The first three moments")
         e1 = E(r"q'=\int\rho\,d^3x=q", -2.6, 2.4, 34, RHO)
         e2 = E(r"\mathbf{p}'=\int(\mathbf{x}-\mathbf{R})\,\rho\,d^3x=\mathbf{p}-q\mathbf{R}", -2.6, 1.3, 34, EC)
         e3 = E(r"Q'_{ij}=\int\big[3(x_i-R_i)(x_j-R_j)-|\mathbf{x}-\mathbf{R}|^2\delta_{ij}\big]\rho\,d^3x", 0, -0.1, 32, w=12.5)
@@ -556,7 +609,7 @@ class Q06(PH):
                  e5.animate.set_color(WHITE))
 
     def sc32d_dipole(self):
-        h = head("Q32", "(c) Removing the dipole")
+        h = H("(c) Removing the dipole")
         cs = [(-5.2, 0.9, 2), (-2.6, -0.9, 1), (-4.0, -1.5, 1)]
         chs = VGroup(*[q(x, y, 1, 0.14 + 0.06 * s) for x, y, s in cs])
         labs = VGroup(N("+2", -5.2, 1.45, REDc, 22), N("+1", -2.6, -0.35, REDc, 22), N("+1", -4.0, -2.05, REDc, 22))
@@ -582,51 +635,55 @@ class Q06(PH):
                  [cont(ApplyMethod(px.set_value, cx), 3.0), cont(py.animate.set_value(cy), 3.0), FadeIn(t)])
 
     def sc32e_quad(self):
-        h = head("Q32", "(c) Can all of Q' vanish?")
+        h = H("(c) Can all of Q' vanish?")
         e1 = E(r"\mathbf{R}=\frac{\mathbf{p}}{q}+\mathbf{s}:\qquad Q'=Q^{c}+q\,\big(3\,\mathbf{s}\mathbf{s}^{T}-s^2\mathbf{1}\big)", 0, 2.4, 34, w=12)
         t0 = E(r"Q^c:\ \text{quadrupole about the centre of charge}", 0, 1.55, 24, GREY_B, 10)
-        t1 = pill("Q has 5 independent numbers", BC, 4.8).move_to(P2(-3.9, 0.6))
-        t2 = pill("s offers only 3", EC, 3.2).move_to(P2(-3.9, -0.4))
-        t3 = N("in general: impossible", -3.9, -1.3, GLD, 26, 5)
+        t1 = pill("Q has 5 independent numbers", BC, 4.8).move_to(P2(-3.9, 0.7))
+        t2 = pill("s offers only 3", EC, 3.2).move_to(P2(-3.9, -0.08))
+        t3 = N("in general: impossible", -3.9, -0.82, GLD, 26, 5)
         e2 = E(r"Q'=0\iff Q^c=-qs^2\,{\rm diag}(-1,-1,2)\ \text{(axis along }\mathbf{s})", 2.6, 0.4, 28, w=7.6)
         e3 = E(r"\text{needs two equal eigenvalues, and odd one }\lambda\text{ with }\lambda/q\le0", 2.6, -0.8, 28, GF, 7.6)
         e4 = E(r"s^2=-\frac{\lambda}{2q}", 2.6, -2.1, 34, GLD)
-        self.nar("Now the quadrupole. Measure the extra shift s from the centre of charge, where the dipole is already zero. The mixed terms drop out, and only the charge term remains. The tensor to be cancelled has five independent numbers, while the shift has three. So in general no origin exists. The exception is a tensor that looks exactly like a point charge displaced along one axis. It must have two equal eigenvalues, with the odd one of opposite sign to q. Then the shift along that axis follows.",
+        om, bub = self.narrator("thinking", "Can it ever be removed?", DL, RIGHT, 0.4)
+        self.nar("Now the quadrupole. Measure the extra shift s from the centre of charge, where the dipole is already zero. The mixed terms drop out, and only the charge term remains. The tensor to be cancelled has five independent numbers, while the shift has three. So in general no origin exists. The exception is a tensor exactly opposite to that of a point charge q displaced along one axis. It must have two equal eigenvalues, with the odd one of opposite sign to q. Then the shift along that axis follows.",
                  [FadeIn(h), FadeIn(e1), FadeIn(t0)],
                  ApplyMethod(e1.set_color, RHO),
                  ApplyMethod(e1.set_color, WHITE),
-                 FadeIn(t1),
-                 [FadeIn(t2), FadeIn(t3)],
-                 FadeIn(e2),
+                 [FadeIn(t1), FadeIn(t2)],
+                 [FadeIn(t3), FadeIn(om), FadeIn(bub)],
+                 [FadeOut(om), FadeOut(bub), FadeIn(e2)],
                  FadeIn(e3),
                  FadeIn(e4))
 
     def sc32f_ring(self):
-        h = head("Q32", "Check: a charged ring")
-        c = (-4.2, -0.3)
-        ring = Ellipse(width=3.4, height=1.0, color=REDc, stroke_width=7).move_to(P2(*c))
-        ax = vec((c[0], c[1] - 1.8), (c[0], c[1] + 2.4), GREY_B, 2, 0.14)
+        self.look(90, -90, at=(-4.2, -0.3))
+        h = self.fix(H("Check: a charged ring"))
+        b = 1.7
+        ring = key(path3([(b * np.cos(t), b * np.sin(t), 0) for t in np.linspace(0, TAU, 65)], REDc, 8))
+        ax = VGroup(line3((0, 0, -1.9), (0, 0, 2.3), GREY_B, 2), head3((0, 0, 2.5), (0, 0, 1), GREY_B))
+        rad = line3((0, 0, 0), (b, 0, 0), GREY_B, 2)
+        bl = self.face(Text("b", font_size=24, color=GREY_B).move_to(V(0.9, 0, -0.25)))
         s = ValueTracker(0.0)
-        org = always_redraw(lambda: dot(c[0], c[1] + 1.7 * s.get_value(), GF, 0.14))
-        cap = N("green: origin moved up the axis by s", -4.2, -2.5, GF, 20, 5)
+        org = always_redraw(lambda: Dot3D(V(0, 0, b * s.get_value()), radius=0.14, color=GF))
+        cap = self.fix(N("green: origin moved up the axis by s", -4.2, -2.7, GF, 20, 9))
         g = Graph(0.6, -0.9, 5.6, 2.8, (0, 1.2), (-1.3, 2.0))
-        axg = g.axes()
-        czz = g.plot(lambda t: 2 * t * t - 1, 0, 1.2, BC)
-        cxx = g.plot(lambda t: 0.5 - t * t, 0, 1.2, EC)
-        mark = DashedLine(g.P(1 / np.sqrt(2), -1.2), g.P(1 / np.sqrt(2), 1.6), color=GLD)
-        lz = N("Q'zz / qb²", 5.8, 1.9, BC, 22)
-        lx = N("Q'xx / qb²", 5.9, -1.0, EC, 22)
-        ls = N("s/b", 6.45, g.p(0, 0)[1] - 0.25, GREY_B, 20)
-        lm = N("1/√2", g.p(1 / np.sqrt(2), 0)[0], -1.35, GLD, 22)
-        e1 = E(r"Q^c_{zz}=-qb^2,\qquad s=\pm\frac{b}{\sqrt2}", 3.3, -2.3, 34, GLD)
-        tk = take("the first nonzero moment is intrinsic; all higher ones depend on where you stand")
+        axg = self.fix(g.axes())
+        czz = self.fix(g.plot(lambda t: 2 * t * t - 1, 0, 1.2, BC))
+        cxx = self.fix(g.plot(lambda t: 0.5 - t * t, 0, 1.2, EC))
+        mark = self.fix(DashedLine(g.P(1 / np.sqrt(2), -1.2), g.P(1 / np.sqrt(2), 1.6), color=GLD))
+        lz = self.fix(N("Q'zz / qb²", 5.8, 1.9, BC, 22))
+        lx = self.fix(N("Q'xx / qb²", 5.9, -1.0, EC, 22))
+        ls = self.fix(N("s/b", 6.45, g.p(0, 0)[1] - 0.25, GREY_B, 20))
+        lm = self.fix(N("1/√2", g.p(1 / np.sqrt(2), 0)[0], -1.35, GLD, 22))
+        e1 = self.fix(E(r"Q^c_{zz}=-qb^2,\qquad s=\pm\frac{b}{\sqrt2}", 3.3, -2.3, 34, GLD))
+        tk = self.fix(take("the first nonzero moment is intrinsic; higher ones depend on where you stand"))
         self.nar("A ring of positive charge of radius b is exactly the special case. Its quadrupole about the centre is flattened, with a negative z z component. Now move the origin up the axis. These curves show the two diagonal components of the new quadrupole. Both cross zero together, at a height b over root two. So the ring has two such origins, one above and one below. The lesson is that only the first nonzero moment belongs to the charges alone.",
-                 [FadeIn(h), Create(ring), Create(ax)],
+                 [FadeIn(h), Create(ring), FadeIn(ax), FadeIn(rad), FadeIn(bl)] + self.go(3.0, 68, -90),
                  [FadeIn(org), FadeIn(cap), Create(axg), FadeIn(ls)],
                  [cont(ApplyMethod(s.set_value, 1 / np.sqrt(2)), 3.0), FadeIn(e1)],
-                 [Create(czz), Create(cxx), FadeIn(lz), FadeIn(lx)],
+                 [Create(czz), Create(cxx), FadeIn(lz), FadeIn(lx)] + self.go(3.0, 78, -60),
                  [Create(mark), FadeIn(lm)],
-                 ApplyMethod(s.set_value, -1 / np.sqrt(2)),
+                 [ApplyMethod(s.set_value, -1 / np.sqrt(2))] + self.go(2.0, 70, -100),
                  FadeIn(tk))
 
     # ---------------- Q33 ----------------
@@ -636,7 +693,7 @@ class Q06(PH):
         return curve(f, 0, TAU, RHO, 200).set_fill(RHO, 0.18)
 
     def sc33a_state(self):
-        h = head("Q33", "Force and torque from the moments")
+        h = H("Force and torque from the moments")
         c = (-3.6, -0.3)
         src = (-6.0, 2.2)
         blob = self.blob33(c)
@@ -661,7 +718,7 @@ class Q06(PH):
                  FadeIn(e1))
 
     def sc33b_taylor(self):
-        h = head("Q33", "Expand the field about one point")
+        h = H("Expand the field about one point")
         g = Graph(-6.5, -1.6, 5.4, 3.6, (-2, 2), (0, 2.6))
         f = lambda x: 4.0 / (x - 3.2) ** 2 + 0.3
         f0, f1, f2 = f(0), 8.0 / 3.2 ** 3, 24.0 / 3.2 ** 4
@@ -686,7 +743,7 @@ class Q06(PH):
                  FadeIn(e3))
 
     def sc33c_force(self):
-        h = head("Q33", "Force: two facts about an outside field")
+        h = H("Force: two facts about an outside field")
         f1 = pill("curl E = 0", EC, 3.4).move_to(P2(-3.6, 2.3))
         f2 = pill("no sources here: div E = 0", GF, 5.4).move_to(P2(2.4, 2.3))
         e1 = E(r"\partial_jE_i=\partial_iE_j\;\Rightarrow\;p_j\partial_jE_i=\partial_i(\mathbf{p}\cdot\mathbf{E})", 0, 1.1, 34, w=11)
@@ -704,7 +761,7 @@ class Q06(PH):
                  [FadeIn(e4), Create(bx)])
 
     def sc33d_energy(self):
-        h = head("Q33", "Where the energy comes in")
+        h = H("Where the energy comes in")
         c = ValueTracker(-5.2)
         blob = always_redraw(lambda: self.blob33((c.get_value(), 0.2)).scale(0.6))
         g = Graph(-6.5, -3.0, 5.6, 1.8, (-5.6, -1.6), (0, 1))
@@ -712,47 +769,56 @@ class Q06(PH):
         ax = g.axes(False)
         cv = g.plot(W, -5.6, -1.6, PHI)
         pt = always_redraw(lambda: dot(*g.p(c.get_value(), W(c.get_value())), GLD, 0.11))
-        lw = N("energy W against position of the blob", -3.7, -3.5, PHI, 20, 6)
+        lw = N("W against blob position (illustrative)", -3.7, -3.5, PHI, 20, 9)
         e1 = E(r"W=q\Phi(0)-\mathbf{p}\cdot\mathbf{E}(0)-\tfrac16\textstyle\sum Q_{jk}\,\partial_kE_j(0)", 3.1, 2.3, 30)
         t1 = N("this is one number, with nothing left to differentiate", 3.1, 1.3, BC, 22)
         e2 = E(r"W(\mathbf{x})=q\Phi(\mathbf{x})-\mathbf{p}\cdot\mathbf{E}(\mathbf{x})-\tfrac16\textstyle\sum Q_{jk}\,\partial_kE_j(\mathbf{x})", 3.1, -0.1, 30, PHI)
         e3 = E(r"\mathbf{F}=-\nabla W(\mathbf{x})\Big|_{0}", 3.1, -1.7, 40, GLD)
         t2 = N("moments held fixed: the blob is moved rigidly", 3.1, -2.9, GREY_B, 22)
         bx = box(e3)
+        om, bub = self.narrator("surprised", "Differentiate a number?")
         self.nar("The energy expansion looks similar, but with the field evaluated at the origin it is just one number. A number cannot be differentiated. Instead, imagine carrying the blob rigidly to a nearby point x. Its moments are unchanged, and the field is now sampled at x, giving an energy function W of x. The force is minus the gradient of that function at the starting point. The minus sign turns minus p dot E back into plus the gradient of p dot E.",
                  [FadeIn(h), FadeIn(e1), FadeIn(blob)],
-                 FadeIn(t1),
-                 [Create(ax), Create(cv), FadeIn(pt), FadeIn(lw), cont(ApplyMethod(c.set_value, -3.0), 3.0)],
+                 [FadeIn(t1), FadeIn(om), FadeIn(bub)],
+                 [FadeOut(om), FadeOut(bub), Create(ax), Create(cv), FadeIn(pt), FadeIn(lw), cont(ApplyMethod(c.set_value, -3.0), 3.0)],
                  [FadeIn(e2), FadeIn(t2), cont(ApplyMethod(c.set_value, -4.2), 2.5)],
                  [FadeIn(e3), Create(bx)],
                  e2.animate.set_color(WHITE))
 
     def sc33e_torque(self):
-        h = head("Q33", "Torque, first component")
-        c = (-4.6, 0.1)
-        blob = self.blob33(c)
-        pv = vec((c[0] - 0.7, c[1] - 0.4), (c[0] + 0.6, c[1] + 0.5), WHITE, 5)
-        ev = vec((-6.4, -1.9), (-3.4, -1.9), EC, 5)
-        lp = N("p", c[0] + 0.85, c[1] + 0.65, WHITE, 26)
-        le = N("E(0)", -3.0, -1.9, EC, 24)
-        arc = CurvedArrow(P2(-5.6, 1.6), P2(-3.6, 1.6), angle=-1.4, color=GLD, stroke_width=4)
-        e1 = E(r"N_1=\int\rho\,(x_2E_3-x_3E_2)\,d^3x", 2.6, 2.4, 32, w=7.6)
-        e2 = E(r"N_1=p_2E_3-p_3E_2+S_{2k}\,\partial_kE_3-S_{3k}\,\partial_kE_2", 2.6, 1.1, 30, w=7.6)
-        e3 = E(r"=(\mathbf{p}\times\mathbf{E})_1+\partial_3(S_{2k}E_k)-\partial_2(S_{3k}E_k)", 2.6, -0.1, 30, w=7.6)
-        e4 = E(r"\text{trace part: }\tfrac13{\rm tr}\,S\,(\partial_3E_2-\partial_2E_3)=0", 2.6, -1.3, 28, GREY_B, 7.6)
-        e5 = E(r"N_1=[\mathbf{p}\times\mathbf{E}]_1+\frac13\Big[\partial_3\big(\textstyle\sum_jQ_{2j}E_j\big)-\partial_2\big(\sum_jQ_{3j}E_j\big)\Big]_0", 1.0, -2.8, 32, GLD, 11.5)
-        bx = box(e5)
+        self.look(90, -90, at=(-4.6, 0.0))
+        h = self.fix(H("Torque, first component"))
+        rng = np.random.default_rng(8)
+        pts = [p for p in rng.uniform(-1, 1, (700, 3)) if (p[0] / 0.95) ** 2 + (p[1] / 0.75) ** 2 + (p[2] / 0.75) ** 2 < 1][:170]
+        blob = cloud3(pts, RHO, 5, 0.45)
+        p, E0 = V(1.3, 0, 0.95), V(1.7, 0, -0.35)
+        tq = np.cross(p, E0)
+        pv = key(arrow3((0, 0, 0), p, WHITE, 7, 0.24))
+        ev = key(arrow3((0, 0, 0), E0, EC, 7, 0.24))
+        nv = key(arrow3((0, 0, 0), tq / np.linalg.norm(tq) * 1.7, GLD, 7, 0.24))
+        a0, a1 = np.arctan2(p[2], p[0]), np.arctan2(E0[2], E0[0])
+        arc = path3([(1.0 * np.cos(t), 0, 1.0 * np.sin(t)) for t in np.linspace(a0, a1, 20)], GLD, 4)
+        tip = head3((np.cos(a1), 0, np.sin(a1)), (np.sin(a1), 0, -np.cos(a1)), GLD, 0.2)
+        lp = self.face(Text("p", font_size=28).move_to(p * 1.2))
+        le = self.face(Text("E(0)", font_size=24, color=EC).move_to(E0 * 1.28))
+        ln = self.fix(N("gold: torque p × E, turning p towards E", -4.6, -1.9, GLD, 20, 5))
+        e1 = self.fix(E(r"N_1=\int\rho\,(x_2E_3-x_3E_2)\,d^3x", 2.6, 2.4, 32, w=7.6))
+        e2 = self.fix(E(r"N_1=p_2E_3-p_3E_2+S_{2k}\,\partial_kE_3-S_{3k}\,\partial_kE_2", 2.6, 1.1, 30, w=7.6))
+        e3 = self.fix(E(r"=(\mathbf{p}\times\mathbf{E})_1+\partial_3(S_{2k}E_k)-\partial_2(S_{3k}E_k)", 2.6, -0.1, 30, w=7.6))
+        e4 = self.fix(E(r"\text{trace part: }\tfrac13{\rm tr}\,S\,(\partial_3E_2-\partial_2E_3)=0", 2.6, -1.3, 28, GREY_B, 7.6))
+        e5 = self.fix(E(r"N_1=[\mathbf{p}\times\mathbf{E}]_1+\frac13\Big[\partial_3\big(\textstyle\sum_jQ_{2j}E_j\big)-\partial_2\big(\sum_jQ_{3j}E_j\big)\Big]_0", 1.0, -2.8, 32, GLD, 11.5))
+        bx = self.fix(box(e5))
         self.nar("Now the first component of the torque. Insert the same series, this time one order lower, because the lever arm already supplies one power of x. The first terms are simply p cross E, which twists the dipole into line with the field. For the next terms use zero curl once more, swapping the two indices. Replace S by the quadrupole tensor plus its trace. The trace part cancels, again because the curl vanishes. The result is p cross E plus one third of a quadrupole term.",
                  [FadeIn(h), FadeIn(blob), FadeIn(e1)],
                  FadeIn(e2),
-                 [Create(pv), Create(ev), FadeIn(lp), FadeIn(le), Create(arc)],
+                 [FadeIn(pv), FadeIn(ev), FadeIn(lp), FadeIn(le), Create(arc), FadeIn(tip), FadeIn(nv), FadeIn(ln)] + self.go(4.0, 68, -55),
                  FadeIn(e3),
-                 e3.animate.set_color(GF),
+                 [e3.animate.set_color(GF)] + self.go(4.0, 55, -110),
                  FadeIn(e4),
-                 [FadeIn(e5), Create(bx)])
+                 [FadeIn(e5), Create(bx)] + self.go(3.0, 75, -65))
 
     def sc33f_check(self):
-        h = head("Q33", "A numerical check")
+        h = H("A numerical check")
         rng = np.random.default_rng(0)
         pts = rng.normal(size=(6, 3))
         w = rng.normal(size=6)
