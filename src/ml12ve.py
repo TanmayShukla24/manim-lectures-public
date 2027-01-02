@@ -22,7 +22,7 @@ class E:
         self.say_n("11_2", Indicate(pl[4]), [Create(pl[1]["line_graph"]), F(pl[1]["vertex_dots"]), Create(pl[2]["line_graph"]), F(pl[2]["vertex_dots"])],
                    F(TT("both high, and close", -3.4, 0.6, WHITE, 22, 5)), F(TT("HIGH BIAS", -3.4, -3.4, REDc, 30, 5)), F(TT("more data will not help", -3.4, 1.15, GREY_B, 20, 5)), F(TT("richer model or features", -3.4, 0.15, GRNc, 20, 5)))
         self.say_n("11_3", [Create(pr[1]["line_graph"]), F(pr[1]["vertex_dots"])], [Create(pr[2]["line_graph"]), F(pr[2]["vertex_dots"])], F(TT("HIGH VARIANCE", 3.4, -3.4, GLD, 30, 5)),
-                   F(TT("more data, simpler model,\nor regularize", 4.5, 0.8, WHITE, 20, 3.4)), F(TT("both problems are possible", 0, -3.7, GREY_B, 20)))
+                   F(TT("more data, simpler model,\nor regularize", 4.7, 0.8, WHITE, 21, 4.0)), F(TT("both problems are possible", 0, -3.7, GREY_B, 20)))
         self.clear()
         self.H("The diagnosis rule")
         a = card("both errors high, curves meet\nhigh bias \u2192 richer model, more features, weaker \u03bb", REDc, w=11.0, h=1.5, fs=24).move_to(UP * 0.9)
@@ -44,8 +44,8 @@ class E:
                    F(TT("before touching hyperparameters", 3.4, -3.65, GREY_B, 20, 5)))
         self.play(*[FadeOut(m) for m in self.mobjects if m.get_center()[1] < -2.4], run_time=0.4)
         self.say_n("12_2", F(g[1]), F(g[2]), F(g[3]), F(g[4]))
-        self.say_n("12_3", F(TT("two habits keep debugging sane", 0, -2.5, GREY_B, 22)), F(TT("change one thing at a time", 0, -2.95, GLD, 26)),
-                   F(TT("always compare with a trivial baseline: predict the mean", 0, -3.4, WHITE, 24)), F(TT("cannot beat it? learn that early", 4.6, -3.75, REDc, 20, 4)))
+        self.say_n("12_3", F(TT("two habits keep debugging sane", 0, -2.4, GREY_B, 22)), F(TT("change one thing at a time", 0, -2.8, GLD, 26)),
+                   F(TT("always compare with a trivial baseline: predict the mean", 0, -3.2, WHITE, 24)), F(TT("cannot beat it? learn that early", 0, -3.62, REDc, 20.5, 5)))
 
     def sc13_paired(self):
         self.H("Is model A really better than model B?")

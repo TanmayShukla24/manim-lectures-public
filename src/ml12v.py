@@ -9,6 +9,12 @@ from components.omega import Omega, bubble
 N = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ml12_narration.json"), encoding="utf8"))
 F = FadeIn
 
+if os.environ.get("LAYOUT"):
+    # the render server draws Text in DejaVu Serif, which is wider than the local default: preview with it
+    import manimpango
+    manimpango.register_font(os.path.join(os.path.dirname(os.path.abspath(__file__)), "DejaVuSerif.ttf"))
+    Text.set_default(font="DejaVu Serif")
+
 
 from ml12h import *
 

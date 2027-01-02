@@ -22,7 +22,7 @@ class C:
         yl = Tx("mean squared error", 20).rotate(PI / 2).next_to(ax, LEFT, buff=0.12)
         k1 = TT("10-fold CV estimate\n(\u00b1 one standard error)", 4.5, 2.2, GLD, 22, 4.4)
         k2 = TT("true error on\n5000 fresh points", 4.5, 1.2, REDc, 22, 4.4)
-        self.say_n("07_1", F(TT("120 examples, 30 correlated features, ridge", 0, 2.6, WHITE, 22)), [F(ax), F(xl), F(yl)], [Create(c_cv["line_graph"]), F(c_cv["vertex_dots"]), F(eb), F(k1)],
+        self.say_n("07_1", F(TT("120 examples, 30 correlated features, ridge", -1.9, 2.6, WHITE, 22)), [F(ax), F(xl), F(yl)], [Create(c_cv["line_graph"]), F(c_cv["vertex_dots"]), F(eb), F(k1)],
                    [cont(Create(c_te["line_graph"]), 2.0), F(k2)])
         mk = Dot(ax.c2p(lx[ib], cvm[ib]), radius=0.12, color=GRNc)
         mt = Tx("best \u03bb \u2248 %.0f" % lams[ib], 22, GRNc).next_to(mk, UP, buff=0.45)
@@ -31,7 +31,7 @@ class C:
         ln = DashedLine(ax.c2p(0, thr), ax.c2p(5, thr), color=PUR, stroke_width=3)
         ob = Dot(ax.c2p(lx[i1], cvm[i1]), radius=0.12, color=PUR)
         self.play(*[FadeOut(m) for m in self.mobjects if isinstance(m, Text) and m.get_center()[0] > 2.5 and m.get_center()[1] < 0.5], run_time=0.4)
-        self.say_n("07_3", F(TT("a refinement: the minimum is flat", 4.5, 0.0, WHITE, 20, 4.4)), Create(ln), F(TT("one-standard-error rule:\nthe simplest model within 1 SE", 4.5, -0.9, PUR, 20, 4.4)),
+        self.say_n("07_3", F(TT("the minimum is flat", 4.5, 0.0, WHITE, 20, 4.4)), Create(ln), F(TT("one-standard-error rule:\nthe simplest model within 1 SE", 4.5, -0.9, PUR, 20, 4.4)),
                    [F(ob), F(TT("one-SE choice \u03bb \u2248 %.0f" % lams[i1], 4.5, -1.9, PUR, 22, 4.4))], F(TT("more regularized, more stable", 4.5, -2.6, GREY_B, 20, 4.4)))
 
     def sc08_loo(self):
@@ -120,7 +120,7 @@ class C:
                    F(TT("AIC picks %d, BIC picks %d, CV picks %d" % (b1, b2, b3), 0, -3.4, GLD, 24)))
         self.play(*[FadeOut(m) for m in self.mobjects if m.get_center()[1] < -2.5], run_time=0.4)
         self.say_n("08b_5", F(TT("criteria: one fit per model", -3.5, -2.8, BLUEc, 22, 6)), F(TT("but assume a likelihood, enough data, a count k", -3.0, -3.4, REDc, 20, 7)),
-                   F(TT("ridge and lasso need effective degrees of freedom", 3.6, -2.8, GREY_B, 20, 6)), F(TT("CV: more fits, no such assumptions", 3.6, -3.4, GRNc, 22, 6)))
+                   F(TT("ridge and lasso need effective degrees of freedom", 3.5, -3.0, GREY_B, 21, 7)), F(TT("CV: more fits, no such assumptions", 3.6, -3.55, GRNc, 22, 6)))
 
     def sc08c_boot(self):
         self.H("The bootstrap: resampling with replacement")

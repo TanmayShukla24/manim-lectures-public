@@ -8,7 +8,13 @@ def fitw(m, w):
 
 
 def TT(s, x, y, col=GREY_B, fs=21, w=12.4):
-    return fitw(Tx(s, fs, col), w).move_to(P2(x, y))
+    m = Tx(s, fs, col)
+    if m.width > w and fs * w / m.width < 20.2 and "\n" not in s:
+        # shrinking would go under the 20 point minimum: break into two lines instead
+        words = s.split(" ")
+        k = min(range(1, len(words)), key=lambda i: abs(len(" ".join(words[:i])) - len(s) / 2))
+        m = Tx(" ".join(words[:k]) + "\n" + " ".join(words[k:]), fs, col)
+    return fitw(m, w).move_to(P2(x, y))
 
 
 def EQ(s, y, fs=34, x=0.0, w=12.4):

@@ -171,8 +171,8 @@ class Ff:
 
     def sc21_summary(self):
         self.H("What to remember")
-        rows = [("Gaussian noise", "squared error", "least squares is maximum likelihood", BLUEc), ("+ Gaussian prior", "ridge", "closed form, smooth shrinkage, filter s\u00b2/(s\u00b2+\u03bb)", GRNc),
-                ("+ Laplace prior", "lasso", "soft thresholding, exact zeros, feature selection", GLD), ("+ both priors", "elastic net", "sparse, and shares credit among correlated features", PUR)]
+        rows = [("Gaussian noise", "squared error", "least squares is maximum likelihood", BLUEc), ("+ Gaussian prior", "ridge", "closed form, smooth shrinkage,\nfilter s\u00b2/(s\u00b2+\u03bb)", GRNc),
+                ("+ Laplace prior", "lasso", "soft thresholding, exact zeros,\nfeature selection", GLD), ("+ both priors", "elastic net", "sparse, and shares credit\namong correlated features", PUR)]
         g = VGroup()
         for a, b, c, col_ in rows:
             r = VGroup(card(a, col_, w=2.9, h=0.8, fs=20), Tx("\u2192", 24, col_), card(b, col_, w=2.2, h=0.8, fs=22), fitw(Tx(c, 20, WHITE), 6.3)).arrange(RIGHT, buff=0.25)
