@@ -23,8 +23,9 @@ class Demo3Dv2(ThreeDScene, Lec):
     def go(self, secs, phi, theta, zoom=1.0):
         return [cont(a, secs) for a in self.cam(phi, theta, zoom)]
 
-    def view(self, phi, theta, zoom=1.0):
-        self.set_camera_orientation(phi=phi * DEGREES, theta=theta * DEGREES, zoom=zoom)
+    def view(self, phi, theta, zoom=1.0, center=0.0):
+        self.set_camera_orientation(phi=phi * DEGREES, theta=theta * DEGREES, zoom=zoom,
+                                    frame_center=np.array([center, 0.0, 0.0]))
 
     def fix(self, m):
         self.camera.add_fixed_in_frame_mobjects(m)
@@ -102,7 +103,7 @@ class Demo3Dv2(ThreeDScene, Lec):
 
     # ------------------------------------------------------------ transformer stack
     def sc02_stack(self):
-        self.view(82, -103, 0.9)
+        self.view(82, -103, 0.9, center=0.9)
         self.title("Inside a transformer: a stack of layers")
         words = ["The", "cat", "sat", "on", "the", "warm"]
         R = np.random.RandomState(7)
@@ -143,7 +144,7 @@ class Demo3Dv2(ThreeDScene, Lec):
                  FadeIn(toks),
                  [FadeIn(slabs[0]), LaggedStart(*[FadeIn(c) for c in cols], lag_ratio=0.15), FadeIn(note)],
                  [cont(LaggedStart(*[FadeIn(s, shift=IN * 0.4) for s in slabs[1:]], lag_ratio=0.35), 3.0)],
-                 self.go(4.5, 72, -148, 0.75),
+                 self.go(4.5, 72, -148, 0.68),
                  self.go(3.5, 84, -92, 0.9) + [Create(glow), FadeIn(om)],
                  [om.to_pose("curious"), FadeIn(b1)],
                  [om.to_pose("happy"), ReplacementTransform(b1, b2)],
