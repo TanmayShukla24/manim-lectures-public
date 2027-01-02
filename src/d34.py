@@ -1,8 +1,36 @@
 from dsalib import *
 from a3h import *
+from dsa_up_l import Talk
+
+
+class Pages:
+    """a long listing shown one part at a time, in larger type; same calls as CP"""
+
+    def __init__(s, lines, cuts, x, y, fs=23, lh=0.44, w=6.5):
+        s.parts = [(a, b, CP(lines[a:b], x, y, fs=fs, lh=lh, w=w)) for a, b in cuts]
+        s.cur = s.parts[0]
+        s.g = s.cur[2].g
+
+    def show(s, k):
+        a, b, c = s.cur
+        if a <= k < b:
+            return c.show(k - a)
+        old = c
+        s.cur = next(pt for pt in s.parts if pt[0] <= k < pt[1])
+        a, b, c = s.cur
+        c.jump(k - a)
+        s.g = c.g
+        return AnimationGroup(FadeOut(old.g), FadeIn(c.g))
+
+    def off(s):
+        return s.cur[2].off()
 
 
 class D34(DS):
+    _om = None
+    ask = Talk.ask
+    hush = Talk.hush
+
     def sc00_title(self):
         self.title_card("DSA 3.4", "Arrays: medium problems II")
 
@@ -21,7 +49,7 @@ class D34(DS):
                  LaggedStart(*[FadeIn(t, shift=UP * 0.3) for t in tiles], lag_ratio=0.35))
 
     def sc01_permutation(self):
-        h = self.title_bar("1. Next permutation")
+        h = self.title_bar("Next permutation")
         vals = [2, 1, 5, 4, 3, 0, 0]
         n = len(vals)
         xs = [-5.75 + 0.85 * k for k in range(n)]
@@ -82,7 +110,7 @@ class D34(DS):
         def lookj(k):
             return lambda: [code.show(4), Jm.animate.set_x(xs[k])]
 
-        self.nar("Problem one, find the next arrangement in dictionary order. Generating all of them costs order n factorial. Look from the right for the first element smaller than its neighbour. Here that is the one.",
+        self.nar("We want the next arrangement in dictionary order. Generating all of them costs order n factorial. Look from the right for the first element smaller than its neighbour. Here that is the one.",
                  [FadeIn(h), *[FadeIn(x) for x in G]],
                  [FadeIn(br), FadeIn(bc)],
                  Q(lambda: [FadeOut(br), FadeOut(bc), FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(P)], *[look(k) for k in path[1:]]),
@@ -91,12 +119,16 @@ class D34(DS):
                  lambda: [FadeOut(msg), FadeIn(dec), Create(slope)] + [paint(k, REDc) for k in range(2, 7)],
                  Q(lambda: [FadeOut(dec), FadeOut(slope), FadeIn(Jm), code.show(3)], *[lookj(k) for k in jp[1:]],
                    lambda: [paint(4, GRNc), code.show(5)], swap(1, 4)))
-        self.nar("Then reverse the tail to make it as small as possible. The result is two, three, zero, zero, one, four, five.",
-                 Q(lambda: [FadeOut(P), FadeOut(Jm), code.show(7)], swap(2, 6), swap(3, 5)),
+        still = txt("tail 5, 4, 1, 0, 0 still never goes up", -3.2, -1.7, REDc, 24)
+        self.nar("After this swap the tail still never goes up. Reverse it to make it as small as possible. The result is two, three, zero, zero, one, four, five.",
+                 [FadeIn(still)],
+                 Q(lambda: [FadeOut(still), FadeOut(P), FadeOut(Jm), code.show(7)], swap(2, 6), swap(3, 5)),
                  lambda: [paint(k, GRNc) for k in range(7)] + [FadeIn(res)])
+        self.nar("What if the whole array never goes up, like three, two, one?", self.ask("What about 3, 2, 1?", "surprised"))
+        self.nar("Then no pivot exists, so we skip the swap, and reversing gives the smallest arrangement.", lambda: code.show(2))
 
     def sc02_leaders(self):
-        h = self.title_bar("2. Leaders")
+        h = self.title_bar("Leaders")
         vals = [10, 22, 12, 3, 0, 6]
         A = AV(vals, cx=-3.2, y=0.8, w=0.95, fs=32)
         br = tag("brute force", "scan right for each", REDc)
@@ -130,16 +162,18 @@ class D34(DS):
                 return [a_]
             return [a_, lambda: [code.show(5), mx.set(m_)]]
 
-        self.nar("Problem two, a leader is larger than everything to its right. Scanning right for each element costs order n squared. Instead, walk from the right and keep the maximum so far. An element that beats it is a leader. The leaders are twenty two, twelve and six.",
+        self.nar("A leader is larger than everything to its right. Scanning right for each element costs order n squared. Instead, walk from the right and keep the maximum so far. An element that beats it is a leader. The leaders are twenty two, twelve and six.",
                  [FadeIn(h), FadeIn(A.g)],
                  Q([FadeIn(br), FadeIn(bc), Create(scan)], lambda: Transform(scan, frame(A, 2, 5, REDc)), lambda: Transform(scan, frame(A, 3, 5, REDc))),
                  Q(lambda: [FadeOut(br), FadeOut(bc), FadeOut(scan), FadeIn(g), FadeIn(code.g), code.show(1), FadeIn(mx.t), FadeIn(P.g)],
                    *[s for e in st[:3] for s in step(*e)]),
                  Q(*[s for e in st[3:] for s in step(*e)]),
                  lambda: [code.show(8), FadeOut(P.g), FadeIn(out), FadeIn(c)])
+        self.nar("Is the last element always a leader?", self.ask("Is the last one always in?", x=6.35, side=-1))
+        self.nar("Yes, because nothing stands to its right, so nothing can beat it.", lambda: A.fill(5, GRNc, 0.8))
 
     def sc03_sequence(self):
-        h = self.title_bar("3. Longest consecutive sequence")
+        h = self.title_bar("Longest consecutive sequence")
         vals = [102, 4, 100, 1, 101, 3, 2, 1]
         A = AV(vals, cx=-3.25, y=1.4, w=0.76, fs=24, idx=False)
         br = tag("better", "sort, then count", GLD, -3.2, 2.55)
@@ -175,7 +209,7 @@ class D34(DS):
         def walk(v, k):
             return lambda: [code.show(6), on(v, GRNc), ln1.set(k)]
 
-        self.nar("Problem three, find the longest run of consecutive integers in any order. Sorting works in order n log n. With a set we can do order n. We only start counting at a number whose predecessor is missing. From one we reach two, three and four, a run of length four. Each number is visited at most twice.",
+        self.nar("Find the longest run of consecutive integers in any order. Sorting works in order n log n. With a set we can do order n. We only start counting at a number whose predecessor is missing. From one we reach two, three and four, a run of length four. Each number is visited at most twice.",
                  [FadeIn(h), FadeIn(A.g)],
                  Q([FadeIn(br), FadeIn(bc)], lambda: [A.t[k].animate(path_arc=PI * 0.4).move_to(A.c[p]) for p, k in enumerate(order)]),
                  lambda: [FadeOut(br), FadeOut(bc), FadeIn(g), FadeIn(code.g), code.show(0), FadeIn(ln), FadeIn(sl), *[FadeIn(d) for d in D.values()]],
@@ -184,12 +218,14 @@ class D34(DS):
                  Q(lambda: [code.show(5), FadeIn(ln1.t), FadeIn(bv.t), on(1, GRNc)], walk(2, 2), walk(3, 3), walk(4, 4), lambda: [code.show(7), bv.set(4)]),
                  Q(lambda: [code.show(5), ln1.set(1), on(100, BLUEc)], lambda: [code.show(6), on(101, BLUEc), ln1.set(2)], lambda: [code.show(6), on(102, BLUEc), ln1.set(3)],
                    lambda: [code.show(9), FadeIn(c)]))
+        self.nar("What breaks if we drop the predecessor check?", self.ask("Why not start everywhere?", "doubtful", x=6.35, side=-1))
+        self.nar("The answer stays right, but a long run is walked again from each member, costing order n squared.", lambda: code.show(4))
 
     def sc04_zeros(self):
-        h = self.title_bar("4. Set matrix zeros")
+        h = self.title_bar("Set matrix zeros")
         vals = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]
         G = MG(vals, -3.5, 0.2, w=0.95, fs=34)
-        code = CP(["int col0 = 1;",
+        code = Pages(["int col0 = 1;",
                    "for (int i = 0; i < r; i++)",
                    "  for (int j = 0; j < c; j++)",
                    "    if (m[i][j] == 0) {",
@@ -206,7 +242,7 @@ class D34(DS):
                    "    m[0][j] = 0;",
                    "if (col0 == 0)",
                    "  for (int i = 0; i < r; i++)",
-                   "    m[i][0] = 0;"], 0.55, 2.7, lh=0.345)
+                   "    m[i][0] = 0;"], [(0, 8), (8, 18)], 0.45, 2.3)
         bad = txt("zeros written at once spread everywhere", -3.2, 2.35, REDc, 26)
         later = txt("first mark, then clear", -3.2, 2.35, GLD, 28)
         cm = VGroup(*[VGroup(Square(side_length=0.6, color=PUR, stroke_width=3).move_to(P2(G.c[0][j][0], 1.9)), txt("1" if j != 1 else "0", G.c[0][j][0], 1.9, PUR, 24)) for j in range(3)])
@@ -248,23 +284,26 @@ class D34(DS):
         def restore():
             return [G.setv(i, j, vals[i][j]) for i in range(3) for j in range(3)] + [G.clr(i, j) for i in range(3) for j in range(3)]
 
-        self.nar("Problem four, if a cell is zero, its row and column become zero. Writing zeros immediately would spread them everywhere. So we first mark, then clear.",
+        self.nar("If a cell is zero, its row and column become zero. Writing zeros immediately would spread them everywhere. So we first mark, then clear.",
                  Q([FadeIn(h), FadeIn(G.g), G.fill(1, 1, REDc)], [G.fill(1, 0, GLD, 0.35), G.fill(1, 2, GLD, 0.35), G.fill(0, 1, GLD, 0.35), G.fill(2, 1, GLD, 0.35)]),
                  Q(lambda: [FadeIn(bad)], zero([(1, 0), (1, 2), (0, 1), (2, 1)], REDc), zero([(0, 0), (0, 2), (2, 0), (2, 2)], REDc)),
                  lambda: [FadeOut(bad), FadeIn(later)] + restore()[:9] + [G.clr(i, j) for i in range(3) for j in range(3) if (i, j) != (1, 1)] + [G.fill(1, 1, REDc)])
-        self.nar("Separate marker arrays use extra memory. The best method stores the marks in the first row and first column themselves. One extra variable remembers whether the first column needs clearing. We fill the inner cells first, and the first row and column last.",
+        self.nar("Separate marker arrays use extra memory. The best method stores the marks in the first row and first column themselves. One extra variable remembers whether the first column needs clearing.",
                  lambda: [FadeOut(later), FadeIn(cm), FadeIn(rm), FadeIn(em)],
                  Q(lambda: [FadeOut(cm), FadeOut(rm), FadeOut(em), FadeIn(g), FadeIn(code.g), code.show(3), G.clr(1, 1), G.fill(1, 1, REDc)],
                    lambda: [code.show(4), G.setv(1, 0, 0, GLD), G.fill(1, 0, GLD, 0.45)],
                    lambda: [code.show(6), G.setv(0, 1, 0, GLD), G.fill(0, 1, GLD, 0.45)]),
-                 lambda: [code.show(5), FadeIn(col0.t)],
-                 Q(*[cell(*e) for e in inner],
+                 lambda: [code.show(5), FadeIn(col0.t)])
+        self.nar("Why does the first column need its own variable?", self.ask("Why an extra variable?"))
+        self.nar("The corner cell can only remember one thing, so it marks the first row, and the variable marks the column.", lambda: G.fill(0, 0, PUR, 0.5))
+        self.nar("We fill the inner cells first, and the first row and column last.",
+                 Q(self.hush(), *[cell(*e) for e in inner],
                    lambda: [code.show(12), G.fill(0, 0, BLUEc, 0.4)],
                    lambda: [code.show(15), col0.t.animate.set_color(GRNc), FadeIn(txt("1: keep column 0", -0.9, -1.9, GRNc, 24))],
                    lambda: [code.off(), G.fill(0, 1, GRNc, 0.4), G.fill(1, 0, GRNc, 0.4), G.fill(1, 1, GRNc, 0.4), G.setv(0, 1, 0, GRNc), G.setv(1, 0, 0, GRNc), FadeIn(c)]))
 
     def sc05_rotate(self):
-        h = self.title_bar("5. Rotate a matrix by 90 degrees")
+        h = self.title_bar("Rotate a matrix by 90 degrees")
         vals = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
         G = MG(vals, -3.2, 0.3, w=0.95, fs=34)
         for t in G.t[0]:
@@ -290,15 +329,17 @@ class D34(DS):
         def sw(p, q, line):
             return lambda: mswap(G, p, q) + [code.show(line)]
 
-        self.nar("Problem five, rotate a square matrix clockwise in place. A copy would be easy but uses order n squared memory. Transposing swaps rows with columns. Then reverse every row. The first row one two three ends up as the last column.",
+        self.nar("Rotate a square matrix clockwise in place. A copy would be easy but uses order n squared memory. Transposing swaps rows with columns. Then reverse every row. The first row one two three ends up as the last column.",
                  [FadeIn(h), FadeIn(G.g)],
                  [FadeIn(cp.g), FadeIn(cl), FadeIn(em)],
                  Q(lambda: [FadeOut(cp.g), FadeOut(cl), FadeOut(em), FadeIn(g), FadeIn(code.g), code.show(0), Create(diag)], sw((0, 1), (1, 0), 2), sw((0, 2), (2, 0), 2), sw((1, 2), (2, 1), 2)),
                  Q(lambda: [FadeOut(diag), code.show(4)], sw((0, 0), (0, 2), 4), sw((1, 0), (1, 2), 4), sw((2, 0), (2, 2), 4)),
                  lambda: [G.fill(i, 2, GLD, 0.35) for i in range(3)] + [code.off(), FadeIn(c)])
+        self.nar("What breaks if the inner loop starts at zero?", self.ask("Why start j at i + 1?", "thinking", x=6.35, side=-1))
+        self.nar("Every pair would be swapped twice, so the transpose would undo itself.", lambda: code.show(1))
 
     def sc06_spiral(self):
-        h = self.title_bar("6. Print a matrix in a spiral")
+        h = self.title_bar("Print a matrix in a spiral")
         vals = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]
         w = 0.9
         G = MG(vals, -3.2, 0.7, w=w, fs=30)
@@ -318,7 +359,7 @@ class D34(DS):
                        txt("left", wx(0), wy(3) - 0.3, GRNc, 22), txt("right", wx(4), wy(3) - 0.3, REDc, 22))
         out = AV([" "] * 12, cx=-3.2, y=-2.3, w=0.52, fs=22, idx=False)
         ol = txt("v", -6.5, -2.3, GRNc, 26)
-        code = CP(["int top = 0, bot = r - 1;",
+        code = Pages(["int top = 0, bot = r - 1;",
                    "int lf = 0, rt = c - 1;",
                    "while (top <= bot && lf <= rt) {",
                    "  for (int j = lf; j <= rt; j++)",
@@ -337,7 +378,7 @@ class D34(DS):
                    "      v.push_back(m[i][lf]);",
                    "    lf++;",
                    "  }",
-                   "}"], 0.55, 2.8, lh=0.32)
+                   "}"], [(0, 9), (9, 20)], 0.45, 2.4)
         got = []
 
         def take(cells, line):
@@ -372,7 +413,7 @@ class D34(DS):
                 l_ += 1
         assert got == v and v == [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
 
-        self.nar("Problem six, print a matrix in a spiral. We keep four walls, top, bottom, left and right. Walk the top row and lower the top wall. Walk the right column and move the right wall in. Walk the bottom row and the left column the same way. Check the walls before the last two walks, so no row is printed twice.",
+        self.nar("Print a matrix in a spiral. We keep four walls, top, bottom, left and right. Walk the top row and lower the top wall. Walk the right column and move the right wall in. Walk the bottom row and the left column the same way. Check the walls before the last two walks, so no row is printed twice.",
                  [FadeIn(h), FadeIn(G.g)],
                  [Create(top), Create(bot), Create(lf), Create(rt), FadeIn(names), FadeIn(code.g), code.show(0), FadeIn(VGroup(*out.r)), FadeIn(ol)],
                  Q(s1, lambda: [code.show(5), top.animate.set_y(wy(1)), names[0].animate.set_y(wy(1))]),
@@ -384,7 +425,7 @@ class D34(DS):
                    lambda: [code.show(9)], lambda: [code.show(14)], lambda: [code.show(2)]))
 
     def sc07_count(self):
-        h = self.title_bar("7. Count subarrays with sum K")
+        h = self.title_bar("Count subarrays with sum K")
         vals = [1, 2, 3, -3, 1, 1, 1, 4, 2, -3]
         A = AV(vals, cx=-3.25, y=1.4, w=0.64, fs=26, idx=False)
         kt = txt("K = 3", -5.9, 2.3, GLD, 28)
@@ -442,13 +483,15 @@ class D34(DS):
                 return [code.show(6), FadeIn(K_[p_]), FadeIn(new)]
             return [a_, b_, c_]
 
-        self.nar("Problem seven, count the blocks whose sum is K. Negatives are allowed, so windows fail. A block ends here with sum K when an earlier prefix equals the current prefix minus K. This time the map stores how many times each prefix has occurred.",
+        self.nar("Count the blocks whose sum is K. Negatives are allowed, so windows fail. A block ends here with sum K when an earlier prefix equals the current prefix minus K. This time the map stores how many times each prefix has occurred.",
                  [FadeIn(h), FadeIn(A.g), FadeIn(kt)],
                  Q([Create(win), FadeIn(wl)], lambda: Transform(win, frame(A, 0, 2, REDc)), lambda: Transform(win, frame(A, 0, 3, REDc))),
                  lambda: [FadeOut(win), FadeOut(wl), FadeIn(g), Write(eq)],
                  [FadeIn(cells), FadeIn(lab), FadeIn(ml), FadeIn(code.g), code.show(0)])
+        self.nar("Why start with prefix zero already counted once?", self.ask("Why seen[0] = 1?", x=6.35, side=-1))
+        self.nar("A block that starts at the first element needs the empty prefix before it, whose sum is zero.", lambda: code.show(1))
         self.nar("We start with prefix zero counted once. We add the matching count, then record the current prefix. There are eight such blocks.",
-                 lambda: [code.show(1), FadeIn(K_[0]), FadeIn(V_[0]), FadeIn(pv.t), FadeIn(av.t), FadeIn(tv.t)],
+                 lambda: [*self.hush()(), code.show(1), FadeIn(K_[0]), FadeIn(V_[0]), FadeIn(pv.t), FadeIn(av.t), FadeIn(tv.t)],
                  Q(*[s for e in st[:4] for s in step(*e)]),
                  Q(*[s for e in st[4:] for s in step(*e)], lambda: [code.show(8), A.clr(9), tv.t.animate.scale(1.25), FadeIn(c)]))
 

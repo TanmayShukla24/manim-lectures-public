@@ -1,5 +1,6 @@
 from dsalib import *
 from chelp import *
+from dsa_up_l import Talk
 
 CODE_STR = [
     'string s = "code";',
@@ -114,6 +115,9 @@ def code(lines, y=2.2, fs=22, lh=0.44, x=0.4, w=6.2):
 
 class D50(DS):
     nar = lazy_nar
+    _om = None
+    ask = Talk.ask
+    hush = Talk.hush
 
     def sc00_title(self):
         self.title_card("DSA 5.0", "Strings: basics and easy problems")
@@ -126,7 +130,7 @@ class D50(DS):
                  lambda: [nums.setv(i, c) for i, c in enumerate("string")])
         tools = VGroup(badge("indexing", BLUEc), badge("two pointers", GLD), badge("sorting", GRNc), badge("counting", PUR)).arrange(RIGHT, buff=0.4).move_to(P2(0, 0.2))
         self.nar("Most array tools carry over.", lambda: cont(LaggedStart(*[FadeIn(t) for t in tools], lag_ratio=0.3), 2))
-        names = ["1. outer brackets", "2. reverse words", "bonus: palindrome", "3. odd number", "4. common prefix", "5. isomorphic", "6. rotation", "7. anagrams"]
+        names = ["outer brackets", "reverse words", "bonus: palindrome", "odd number", "common prefix", "isomorphic", "rotation", "anagrams"]
         chips = [badge(n, GLD if n.startswith("bonus") else PUR, 22) for n in names]
         r1 = VGroup(*chips[:4]).arrange(RIGHT, buff=0.3).move_to(P2(0, -1.3))
         r2 = VGroup(*chips[4:]).arrange(RIGHT, buff=0.3).move_to(P2(0, -2.2))
@@ -154,18 +158,22 @@ class D50(DS):
         self.nar("An array of twenty six counts can then replace a map.",
                  lambda: [FadeOut(ab), FadeOut(f), FadeOut(rng), FadeIn(C.g), FadeIn(labs), FadeIn(head)],
                  *[(lambda i=i, k=ord(c) - 97: [box(A, i, GLD), C.setv(k, 1), box(C, k, GLD)]) for i, c in enumerate("code")])
+        self.nar("What if the string has capital letters too?", self.ask("What about a capital A?", "doubtful"))
+        neg = mt(r"\text{'A'}-\text{'a'}=65-97=-32", 0, -2.2, 38, REDc)
+        self.nar("Capital A is sixty five, so A minus small a is negative, outside our array.", lambda: FadeIn(neg))
+        self.nar("For mixed text, use two hundred and fifty six counts and index by the character itself.", lambda: Indicate(neg))
         cp = CP(CODE_STR, -3.3, 1.9, fs=22, lh=0.46, w=6.6)
         out = [('n = 4', 1), ("c = 'c'", 2), ('t = "od"', 3), ('u = "coder"', 4)]
         res = [mono(s, 4.9, cp.top - cp.lh * k, 26, GRNc) for s, k in out]
         self.nar("The string type gives us size, indexing, substr and plus.",
-                 lambda: [FadeOut(A.g), FadeOut(VGroup(*nums)), FadeOut(C.g), FadeOut(labs), FadeOut(head), FadeIn(cp.g)],
+                 lambda: [*self.hush()(), FadeOut(neg), FadeOut(A.g), FadeOut(VGroup(*nums)), FadeOut(C.g), FadeOut(labs), FadeOut(head), FadeIn(cp.g)],
                  lambda: [cp.show(1), FadeIn(res[0])],
                  lambda: [cp.show(2), FadeIn(res[1])],
                  lambda: [cp.show(3), FadeIn(res[2])],
                  lambda: [cp.show(4), FadeIn(res[3])])
 
     def sc02_outer(self):
-        title = self.title_bar("1. Remove outer parentheses")
+        title = self.title_bar("Remove outer parentheses")
         s = "(()())(())"
         A = AV(list(s), cx=-3.3, y=1.9, w=0.6, fs=32)
 
@@ -221,7 +229,7 @@ class D50(DS):
                  lambda: [FadeIn(ans), cp.off(), FadeOut(mark)])
 
     def sc03_reverse(self):
-        title = self.title_bar("2. Reverse words")
+        title = self.title_bar("Reverse words")
         s = " the sky is blue "
         A = AV([c if c != " " else "_" for c in s], cx=-3.3, y=1.9, w=0.37, fs=24, idx=False)
         for i, c in enumerate(s):
@@ -300,7 +308,7 @@ class D50(DS):
         self.nar("This string is a palindrome.", lambda: [cp.show(8), FadeIn(ans), FadeOut(pl.g), FadeOut(pr.g)])
 
     def sc05_odd(self):
-        title = self.title_bar("3. Largest odd number in a string")
+        title = self.title_bar("Largest odd number in a string")
         s = "35420"
         A = AV(list(s), cx=-3.3, y=1.6, w=1.0, fs=40)
         self.nar("The largest odd substring ends at the last odd digit.",
@@ -309,6 +317,8 @@ class D50(DS):
         br = BraceBetweenPoints(P2(A.c[0][0] - 0.45, 2.15), P2(A.c[1][0] + 0.45, 2.15), UP, color=GRNc)
         bt = tx("keep the whole prefix", (A.c[0][0] + A.c[1][0]) / 2, 2.75, 24, GRNc)
         self.nar("Longer is bigger, so we keep the whole prefix.", lambda: [FadeIn(br), FadeIn(bt)])
+        self.nar("Why does only the ending digit matter?", self.ask("Why only the last digit?", "thinking"))
+        self.nar("A number is odd exactly when its last digit is odd, whatever digits come before.", lambda: Indicate(A.t[4]))
         cp = code(CODE_ODD, y=2.0, lh=0.5)
         ptr = Ptr(A, "i", 4, GLD)
         msg = [tx(m, -3.3, -1.5, 28, col) for m, col in (("0 is even", REDc), ("2 is even", REDc), ("4 is even", REDc), ("5 is odd", GRNc))]
@@ -326,14 +336,14 @@ class D50(DS):
                 return o
             return f
         self.nar("We scan from the right.",
-                 lambda: [FadeOut(br), FadeOut(bt), plain(A, 1), FadeIn(cp.g), cp.show(0)],
+                 lambda: [*self.hush()(), FadeOut(br), FadeOut(bt), plain(A, 1), FadeIn(cp.g), cp.show(0)],
                  scan(0), scan(1), scan(2), scan(3))
         ans = bdg('answer = "35"', -3.3, -2.5, GRNc, 34)
         self.nar("For three five four two zero, the last odd digit is five, so the answer is thirty five.",
                  lambda: [cp.show(2), box(A, 0, GRNc), box(A, 1, GRNc), FadeIn(ans)])
 
     def sc06_prefix(self):
-        title = self.title_bar("4. Longest common prefix")
+        title = self.title_bar("Longest common prefix")
         words = ["flower", "flow", "flight"]
         ys = [2.0, 1.2, 0.4]
         rows = [cells(list(w), -5.4 + (len(w) - 1) * 0.35, y, 0.7, GREY_B, None, 30) for w, y in zip(words, ys)]
@@ -356,9 +366,11 @@ class D50(DS):
                  lambda: [FadeIn(fl), rows[1].animate.set_opacity(0.25)])
         ans = bdg('prefix = "fl"', -3.6, -2.4, GRNc, 34)
         self.nar("The prefix is f l.", lambda: [FadeIn(ans)])
+        self.nar("What if one of the words is empty?", self.ask("And an empty word?", "surprised", x=6.35, side=-1))
+        self.nar("The size check fails at column zero, so we return an empty prefix without reading past the end.", lambda: cp.show(3))
 
     def sc07_isomorphic(self):
-        title = self.title_bar("5. Isomorphic strings")
+        title = self.title_bar("Isomorphic strings")
 
         def pair(s, t):
             S = AV(list(s), cx=-3.9, y=2.0, w=0.8, fs=32, idx=False)
@@ -408,19 +420,22 @@ class D50(DS):
                  chk(2, S, T, va, vb, 1, 1, True), put(2, S, T, va, vb, 1, 1))
         ok = bdg("egg, add: true", -0.95, 1.3, GRNc, 24)
         self.nar("Egg and add pass.", lambda: [cp.show(8), FadeIn(ok)])
+        self.nar("Why store a position instead of a simple seen flag?", self.ask("Why not just mark seen?", x=6.35, side=-1))
+        self.nar("A flag says both letters appeared before, but not that they appeared together.", lambda: [Indicate(ga), Indicate(gb)])
+        self.nar("Equal last positions mean the two letters were paired at that same index.", lambda: [Indicate(va[1][1]), Indicate(vb[1][1])])
         S2, T2 = pair("foo", "bar")
         ha, wa = table("fo", -5.0, "last in s", BLUEc)
         hb, wb = table("bar", -2.8, "last in t", PUR)
         bad = bdg("foo, bar: false", -0.95, 1.3, REDc, 24)
         self.nar("Foo and bar fail.",
-                 lambda: [FadeOut(S.g), FadeOut(T.g), FadeOut(ga), FadeOut(gb), FadeOut(ok), FadeIn(S2.g), FadeIn(T2.g), FadeIn(ha), FadeIn(hb), cp.show(1)],
+                 lambda: [*self.hush()(), FadeOut(S.g), FadeOut(T.g), FadeOut(ga), FadeOut(gb), FadeOut(ok), FadeIn(S2.g), FadeIn(T2.g), FadeIn(ha), FadeIn(hb), cp.show(1)],
                  chk(0, S2, T2, wa, wb, 0, 0, True), put(0, S2, T2, wa, wb, 0, 0),
                  chk(1, S2, T2, wa, wb, 1, 1, True), put(1, S2, T2, wa, wb, 1, 1),
                  chk(2, S2, T2, wa, wb, 1, 2, False),
                  lambda: [cp.show(4), box(S2, 2, REDc), box(T2, 2, REDc), FadeIn(bad)])
 
     def sc08_rotation(self):
-        title = self.title_bar("6. Rotate string")
+        title = self.title_bar("Rotate string")
         S = AV(list("abcde"), cx=-3.3, y=2.2, w=0.7, fs=30, idx=False)
         G = AV(list("cdeab"), cx=-3.3, y=1.0, w=0.7, fs=30, idx=False)
         ls = tx("s", -5.8, 2.2, 30, BLUEc)
@@ -450,9 +465,11 @@ class D50(DS):
                  lambda: [FadeIn(cp.g), cp.show(0), FadeIn(ln)],
                  lambda: [cp.show(1), FadeIn(win.move_to(D.c[2]))], slide(1), slide(2),
                  lambda: [*[box(D, k, GRNc) for k in range(2, 7)], FadeIn(ans)])
+        self.nar("What breaks if we skip the length check?", self.ask("Do lengths really matter?", "doubtful", x=6.35, side=-1))
+        self.nar("A short goal like c d also sits inside the doubled string, and would wrongly pass.", lambda: cp.show(0))
 
     def sc09_anagram(self):
-        title = self.title_bar("7. Valid anagram")
+        title = self.title_bar("Valid anagram")
         s, t = "listen", "silent"
         S = AV(list(s), cx=-3.3, y=2.3, w=0.7, fs=30, idx=False)
         T = AV(list(t), cx=-3.3, y=1.4, w=0.7, fs=30, idx=False)

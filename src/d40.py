@@ -1,5 +1,6 @@
 from dsalib import *
 from types import FunctionType
+from dsa_up_l import Talk
 
 
 def hold():
@@ -62,6 +63,10 @@ def mini(vals, pos, on=(), green=(), w=0.42):
 
 
 class BS(DS):
+    _om = None
+    ask = Talk.ask
+    hush = Talk.hush
+
     def play(self, *args, **kw):
         flat = []
         for a in args:
@@ -108,7 +113,7 @@ class D40(BS):
                  lambda: S.paint(4, 7), lambda: S.paint(6, 7))
 
     def sc01_guess(self):
-        title = self.title_bar("1. The guessing game")
+        title = self.title_bar("The guessing game")
         x = lambda v: -6.0 + (v - 1) * 12.0 / 99
         y = 0.2
         base = Line(P2(x(1), y), P2(x(100), y), color=GREY_B, stroke_width=4)
@@ -152,7 +157,7 @@ class D40(BS):
                  step(45, "found", GRNc, 45, 45, 7), FadeIn(form))
 
     def sc02_halve(self):
-        title = self.title_bar("2. Search a sorted array")
+        title = self.title_bar("Search a sorted array")
         W = Win([-1, 0, 3, 4, 5, 9, 12], 0, 0.7, w=1.0, fs=32)
         tgt = Var("target", 4, P2(-1.0, 2.4), PUR, 32)
         res = [note("middle value 4 equals the target", GRNc, 26).move_to(P2(0, -1.0))]
@@ -175,14 +180,16 @@ class D40(BS):
         self.nar("If it is larger, we throw away the right half.",
                  lambda: [tgt.set(0)] + say("suppose the target is 0:  4 > 0", GLD)() + W.paint(0, 6, 3),
                  lambda: W.paint(0, 2))
+        self.nar("What breaks if the array is not sorted?", self.ask("And if it is not sorted?", "doubtful", x=-6.35))
+        self.nar("Then a small middle value says nothing about its left side, so we might throw away the target.", lambda: W.paint(0, 6, 3))
         sizes = MathTex(r"7 \;\to\; 3 \;\to\; 1", font_size=48, color=GLD).move_to(P2(0, -1.0))
         c = VGroup(cost("scan", "O(n)", REDc, fs=40), cost("halving", r"O(\log n)", GRNc, fs=40)).arrange(RIGHT, buff=1.6).move_to(P2(0, -2.6))
         self.nar("Each look halves the candidates, so the cost is order log n.",
-                 lambda: [FadeOut(res[0]), tgt.set(3), FadeIn(sizes)] + W.paint(0, 6),
+                 [self.hush(), lambda: [FadeOut(res[0]), tgt.set(3), FadeIn(sizes)] + W.paint(0, 6)],
                  lambda: W.paint(0, 2), lambda: W.paint(2, 2), FadeIn(c))
 
     def sc03_code(self):
-        title = self.title_bar("3. Binary search in code")
+        title = self.title_bar("Binary search in code")
         W = Win([-1, 0, 3, 4, 5, 9, 12], -3.25, 1.3, w=0.78, fs=28)
         cp = CP(["int search(vector<int>& a, int t) {",
                  "    int lo = 0, hi = a.size() - 1;",
@@ -193,7 +200,7 @@ class D40(BS):
                  "        else hi = mid - 1;",
                  "    }",
                  "    return -1;",
-                 "}"], 0.3, 1.9, fs=20, lh=0.42, w=6.2)
+                 "}"], 0.3, 1.9, fs=22, lh=0.44, w=6.6)
         tgt = Var("target", 3, P2(-5.6, -1.55), PUR, 30)
         vm = Var("mid", "-", P2(-2.9, -1.55), BLUEc, 30)
         info = [VectorizedPoint(P2(-3.25, -2.4))]
@@ -212,8 +219,10 @@ class D40(BS):
                  lambda: cp.show(2),
                  lambda: [cp.show(3), FadeIn(W.md.g), FadeIn(vm.t)] + W.paint(0, 6, 3),
                  lambda: vm.set(3))
+        self.nar("Why not simply add lo and hi, then halve?", self.ask("Why not (lo + hi) / 2?", x=6.35, side=-1))
+        self.nar("For very large indices that sum can pass the int limit and turn negative.", lambda: cp.show(3))
         self.nar("Write it as lo plus half the gap, which cannot overflow.",
-                 say("0 + (6 - 0) / 2 = 3", BLUEc))
+                 [self.hush(), say("0 + (6 - 0) / 2 = 3", BLUEc)])
         self.nar("If the middle value equals the target, return mid.",
                  lambda: [cp.show(4)] + say("a[3] = 4, not 3", GLD)())
         self.nar("If it is too small, move lo past mid.",
@@ -232,6 +241,9 @@ class D40(BS):
                  lambda: [tgt.set(2), cp.show(6)] + say("if the target were 2:  3 > 2", GLD)() + W.paint(2, 2, 2),
                  lambda: W.lh(2, 1) + W.paint(2, 1) + [FadeOut(W.md.g), vm.set("-")],
                  lambda: [cp.show(8)] + say("lo = 2 passes hi = 1:  return -1", REDc)())
+        self.nar("What breaks if the loop says lo less than hi?", self.ask("What if it were lo < hi?", "thinking", x=6.35, side=-1))
+        self.nar("Then a window with one element is never checked, so the search can miss a target that is there.", lambda: cp.show(2))
+        self.play(self.hush())
 
     def lbcode(self, strict=False):
         name = "upperBound" if strict else "lowerBound"
@@ -247,10 +259,10 @@ class D40(BS):
                    "        } else lo = mid + 1;",
                    "    }",
                    "    return ans;",
-                   "}"], 0.3, 2.35, fs=20, lh=0.41, w=6.2)
+                   "}"], 0.3, 2.4, fs=22, lh=0.43, w=6.6)
 
     def sc04_lower(self):
-        title = self.title_bar("4. Lower bound")
+        title = self.title_bar("Lower bound")
         W = Win([1, 2, 4, 4, 4, 7, 9], -3.25, 1.3, w=0.78, fs=28)
         cp = self.lbcode()
         xv = Var("x", 4, P2(-5.6, -1.6), PUR, 30)
@@ -284,9 +296,13 @@ class D40(BS):
                  lambda: [cp.show(6), ans.set(2)],
                  lambda: W.lh(2, 1) + W.paint(2, 1) + [FadeOut(W.md.g)],
                  lambda: [cp.show(10)] + W.paint(2, 1, ans=(2,)) + say("return 2", GRNc)())
+        self.play(FadeOut(br))
+        self.nar("What if x is larger than every value?", self.ask("What if x = 100?", "surprised", x=6.35, side=-1))
+        self.nar("Then no index qualifies, so ans keeps its starting value, the array size.", [cp.show(2)])
+        self.play(self.hush())
 
     def sc05_upper(self):
-        title = self.title_bar("5. Upper bound and insert position")
+        title = self.title_bar("Upper bound and insert position")
         W = Win([1, 2, 4, 4, 4, 7, 9], -3.25, 1.3, w=0.78, fs=28)
         cp = self.lbcode()
         cp2 = self.lbcode(True)
@@ -323,7 +339,7 @@ class D40(BS):
                  lambda: new.animate.move_to(B.c[2]))
 
     def sc06_floorceil(self):
-        title = self.title_bar("6. Floor and ceil")
+        title = self.title_bar("Floor and ceil")
         W = Win([1, 2, 4, 4, 4, 7, 9], 0, 1.0, w=1.0, fs=32)
         xv = Var("x", 5, P2(-0.5, 2.4), PUR, 34)
 
@@ -350,11 +366,14 @@ class D40(BS):
         self.nar("For x equal five, the floor is four and the ceil is seven.",
                  lambda: [FadeOut(ub), cp.show(3)] + W.paint(0, 6, ans=(4,)),
                  lambda: [FadeIn(ce), cp.show(2)] + W.paint(0, 6, ans=(4, 5)))
+        self.nar("What if no value qualifies?", self.ask("What if x = 0 or 10?", side=1, x=-6.35, y=2.3))
+        self.nar("Then the index falls outside the array, and the code reports minus one instead of reading it.", [cp.show(3)])
+        self.play(self.hush())
 
     def sc07_count(self):
-        title = self.title_bar("7. First, last and count")
+        title = self.title_bar("First, last and count")
         W = Win([1, 2, 4, 4, 4, 7, 9], 0, 1.3, w=1.0, fs=32)
-        xv = Var("x", 4, P2(-0.5, 2.6), PUR, 32)
+        xv = Var("x", 4, P2(-0.5, 2.75), PUR, 32)
         lb = Ptr(W.A, "lb = 2", 2, GRNc)
         ub = Ptr(W.A, "ub = 5", 5, GLD)
         first = Var("first", "lb = 2", P2(-5.2, -1.7), GRNc, 30)
@@ -371,8 +390,10 @@ class D40(BS):
         self.nar("Their difference gives the count.",
                  lambda: [GrowFromCenter(br)] + W.paint(0, 6, ans=(2, 3, 4)))
         self.nar("Upper bound five minus lower bound two is three.", FadeIn(cnt))
+        self.nar("Why not find one four and walk outwards to count?", self.ask("Why not just walk and count?", "thinking", x=6.35, side=-1))
+        self.nar("With many equal values that walk costs order n, while two searches stay order log n.", Indicate(br))
         self.nar("If the lower bound does not hold the value, it is absent.",
-                 [xv.set(3), FadeOut(br), FadeOut(ub.g), FadeOut(last.t), FadeOut(first.t), FadeOut(cnt)],
+                 [self.hush(), xv.set(3), FadeOut(br), FadeOut(ub.g), FadeOut(last.t), FadeOut(first.t), FadeOut(cnt)],
                  lambda: [FadeIn(absent)] + W.paint(0, 6, 2))
 
     def sc90_recap(self):
