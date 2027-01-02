@@ -7,6 +7,8 @@
 Poses: neutral, curious, thinking, surprised, happy, doubtful. look=(x, y) aims the pupils (-1..1).
 Every pose has the same parts, so Transform between poses is clean. In a ThreeDScene, call
 self.camera.add_fixed_in_frame_mobjects(om) before adding it.
+Keep Omega and bubbles off the content being explained (see KIT.md); mark unlabelled key objects with
+obj.important = True so the layout checker is strict about them.
 """
 from manim import *
 import numpy as np
@@ -51,6 +53,7 @@ def _arm(side, hand):
 class Omega(VGroup):
     def __init__(self, pose="neutral", look=None, **kw):
         super().__init__(**kw)
+        self.is_narrator = True   # the layout checker reports anything Omega or a bubble hides
         lh, rh, (curve, opened), (bl, br), lk, size = POSES[pose]
         lk = np.array(look if look is not None else lk, dtype=float)
         eyes, brows = VGroup(), VGroup()
@@ -85,8 +88,12 @@ def bubble(text, who, side=LEFT, font_size=28):
     e = Ellipse(width=t.width + 1.0, height=t.height + 0.75).set_stroke(WHITE, 3).set_fill("#0d1117", 0.92)
     g = VGroup(e, t)
     g.next_to(who, UP, buff=0.45).shift(side * (g.width * 0.38))
+    limit = config.frame_width / 2 - 0.15   # never let the bubble leave the frame
+    g.shift(LEFT * max(0, g.get_right()[0] - limit) + RIGHT * max(0, -limit - g.get_left()[0]))
     end = who.get_top() + side * 0.35 + UP * 0.05
     base = e.get_bottom() - side * (e.width * 0.18) + UP * 0.08
     tail = VMobject().set_points_as_corners([base + LEFT * 0.17, end, base + RIGHT * 0.17])
     tail.set_stroke(WHITE, 3).set_fill("#0d1117", 0.92)
-    return VGroup(e, tail, t)
+    out = VGroup(e, tail, t)
+    out.is_narrator = True
+    return out
